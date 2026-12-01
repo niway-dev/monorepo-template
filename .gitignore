@@ -58,3 +58,10 @@ out/
 
 # lefthook per-developer overrides (never committed)
 lefthook-local.yml
+
+# Agent worktrees and session scratch
+.claude/worktrees/
+.session/
+
+# Convex local deployment state
+.convex/
