@@ -7,12 +7,12 @@ description: How environment variables are loaded across apps and a proposal for
 
 ## How Env Vars Are Loaded
 
-| App/Package                       | Method                                      | Source File                                | When                                   |
-| --------------------------------- | ------------------------------------------- | ------------------------------------------ | -------------------------------------- |
-| **Server**                        | `import { env } from "cloudflare:workers"`  | `.dev.vars` (dev), wrangler secrets (prod) | Runtime                                |
-| **Web**                           | Vite `import.meta.env` + Wrangler vars      | `.env`                                     | Build-time (client) / Runtime (server) |
-| **Mobile**                        | Expo `EXPO_PUBLIC_` prefix + Zod validation | `.env`                                     | Build-time                             |
-| **Infra-DB** (drizzle migrations) | `dotenv` loading `../../.env` (root)        | Root `.env`                                | Migration-time                         |
+| App/Package                       | Method                                      | Source File                           | When                                   |
+| --------------------------------- | ------------------------------------------- | ------------------------------------- | -------------------------------------- |
+| **Server**                        | `import { env } from "cloudflare:workers"`  | `.env` (dev), wrangler secrets (prod) | Runtime                                |
+| **Web**                           | Vite `import.meta.env` + Wrangler vars      | `.env`                                | Build-time (client) / Runtime (server) |
+| **Mobile**                        | Expo `EXPO_PUBLIC_` prefix + Zod validation | `.env`                                | Build-time                             |
+| **Infra-DB** (drizzle migrations) | `dotenv` loading `../../.env` (root)        | Root `.env`                           | Migration-time                         |
 
 ---
 
@@ -33,10 +33,10 @@ description: How environment variables are loaded across apps and a proposal for
 
 ## Current Pain Points
 
-1. **Multiple .env file locations** -- root `.env`, `apps/server/.dev.vars`, `apps/web/.env`, `apps/mobile/.env`
+1. **Multiple .env file locations** -- root `.env`, `apps/server/.env`, `apps/web/.env`, `apps/mobile/.env`
 2. **Manual sync** -- changing `DATABASE_URL` requires updating 3+ files
 3. **No encryption** -- secrets stored in plaintext
-4. **Wrangler uses `.dev.vars`** not `.env` -- different format/location from everything else
+4. **Wrangler reads dotenv files only when no `.dev.vars` exists** -- if that file exists, Wrangler ignores `.env` and `.env.local`, so never create it
 5. **Drizzle loads from root** -- `config({ path: "../../.env" })` is fragile
 6. **GitHub Actions works fine** -- secrets/vars managed in GitHub, no issue there
 
@@ -79,19 +79,19 @@ DOTENV_PRIVATE_KEY_PRODUCTION="f6e5d4c3..."
 
 ### Option A: dotenvx for Everything EXCEPT Server Dev (Recommended)
 
-Use dotenvx to manage `apps/web/.env`, `apps/mobile/.env`, and root `.env`. Keep `.dev.vars` for server development as-is.
+Use dotenvx to manage `apps/web/.env`, `apps/mobile/.env`, and root `.env`. Keep plain `apps/server/.env` for server development, which Wrangler reads natively.
 
 **Pros**: Least disruption, wrangler works natively
-**Cons**: Server secrets still unencrypted locally in `.dev.vars`
+**Cons**: Server secrets still unencrypted locally in `apps/server/.env`
 
-### Option B: Generate `.dev.vars` from dotenvx-managed `.env`
+### Option B: Generate a plain `.env.local` from dotenvx-managed `.env`
 
-Keep `apps/server/.env` managed by dotenvx. Script decrypts and writes to `.dev.vars`:
+Keep `apps/server/.env` managed by dotenvx. A script decrypts and writes the plain values to `apps/server/.env.local`, which Wrangler reads after `.env`:
 
 ```json
 {
   "scripts": {
-    "dev:sync": "dotenvx run -f .env -- sh -c 'printenv | grep -E \"^(DATABASE_URL|CORS_ORIGIN|BETTER_AUTH)\" > .dev.vars'",
+    "dev:sync": "dotenvx run -f .env -- sh -c 'printenv | grep -E \"^(DATABASE_URL|CORS_ORIGIN|BETTER_AUTH)\" > .env.local'",
     "dev": "bun run dev:sync && wrangler dev --port 3000"
   }
 }
@@ -125,14 +125,14 @@ Single encrypted `.env` at root. Each app loads from there:
 
 1. Zero risk to existing wrangler workflow
 2. Encrypts web, mobile, and root env files immediately
-3. `.dev.vars` already works for local server dev
+3. Plain `.env` files already work for local server dev
 4. Can migrate to Option B or C later
 
 ### Implementation Steps
 
 1. Install `@dotenvx/dotenvx` as root devDependency
 2. Encrypt existing `.env` files with `dotenvx encrypt`
-3. Update `.gitignore` to include `.env.keys` and `.dev.vars`
+3. Update `.gitignore` to include `.env.keys`
 4. Update `drizzle.config.ts` to not depend on root `.env` with relative path
 5. Update `package.json` scripts to use `dotenvx run`
 6. Store `DOTENV_PRIVATE_KEY` in 1Password for team sharing

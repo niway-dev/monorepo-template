@@ -62,9 +62,11 @@ here):
 - **Skill Configuration:** Skills in `.claude/skills/` may have a **Configuration** table with paths
   (e.g. `DOCS_BASE`). If a skill's configured path no longer matches the actual project path, update
   the skill's Configuration table directly so future sessions don't re-discover it.
-- **Env / Wrangler (sharp gotcha):** ALWAYS use `.env` (and `.dev.vars` for local Worker secrets).
-  NEVER add a `vars` / `[vars]` / `[env.*]` block to `wrangler.jsonc` — Wrangler auto-loads `.env`,
-  so a `vars` block drifts from the single source of truth. Wrangler is pinned in the root catalog;
+- **Env / Wrangler (sharp gotcha):** ALWAYS use dotenv files: `.env`, then `.env.local` (the later
+  one wins), next to each app's `wrangler.jsonc`; the template is that app's `.env.example`. NEVER
+  create a `.dev.vars` file: when it exists, Wrangler ignores the `.env` files, so the two sources
+  silently disagree. NEVER add a `vars` / `[vars]` / `[env.*]` block to `wrangler.jsonc` — Wrangler
+  auto-loads `.env`, so a `vars` block drifts from the single source of truth. Wrangler is pinned in the root catalog;
   keep `compatibility_date` current and identical across all `wrangler.jsonc`, and run
   `wrangler types` after editing one. Full rules in the hub link above.
 - **Desktop workspace deps are devDependencies, on purpose:** `externalizeDepsPlugin` externalizes
@@ -109,3 +111,4 @@ here):
 
 - `bun run db:push` — Push Drizzle schema to DB (run from monorepo root, NOT from `packages/infra-db/`)
 - `bun run db:studio` — Open Drizzle Studio to inspect DB
+- `bun run env:pull [--app=apps/<name>]` — generate that app's local dotenv file from Infisical `dev` (set `workspaceId` in `.infisical.json` first; refuses `--env=prod`; never writes the `.env.local` file)
