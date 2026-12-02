@@ -55,6 +55,5 @@ next-env.d.ts
 dev-dist
 
 .wrangler
-.dev.vars*
 
 .open-next
