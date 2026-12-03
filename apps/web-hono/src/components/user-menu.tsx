@@ -33,7 +33,7 @@ export default function UserMenu({ userName, userEmail, isAuthenticated }: UserM
   return (
     <DropdownMenu>
       <DropdownMenuTrigger render={<Button variant="outline" />}>{userName}</DropdownMenuTrigger>
-      <DropdownMenuContent className="bg-card min-w-[240px]">
+      <DropdownMenuContent>
         <DropdownMenuGroup>
           <DropdownMenuLabel>My Account</DropdownMenuLabel>
           <DropdownMenuSeparator />

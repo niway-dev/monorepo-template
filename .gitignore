@@ -65,3 +65,4 @@ lefthook-local.yml
 
 # Convex local deployment state
 .convex/
+.evidence/

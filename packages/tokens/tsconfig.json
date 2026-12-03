@@ -18,12 +18,12 @@
     "noUnusedParameters": true,
     "noFallthroughCasesInSwitch": true,
     "outDir": "./dist",
-    "rootDir": "./src",
+    "rootDir": "./",
     "declaration": true,
     "declarationMap": true,
     "sourceMap": true,
     "types": ["bun", "node"]
   },
-  "include": ["src/**/*"],
+  "include": ["src/**/*", "stylex/**/*"],
   "exclude": ["node_modules", "dist"]
 }

@@ -7,6 +7,7 @@ import { ReactQueryDevtools } from "@tanstack/react-query-devtools";
 import { HeadContent, Outlet, Scripts, createRootRouteWithContext } from "@tanstack/react-router";
 import { TanStackRouterDevtools } from "@tanstack/react-router-devtools";
 
+import * as stylex from "@stylexjs/stylex";
 import { Toaster } from "@monorepo-template/web-ui";
 
 import Header from "../components/header";
@@ -59,6 +60,16 @@ export const Route = createRootRouteWithContext<RouterAppContext>()({
   },
 });
 
+const styles = stylex.create({
+  shell: {
+    minHeight: "100svh",
+  },
+  // Clears the fixed header (48px).
+  main: {
+    paddingTop: "48px",
+  },
+});
+
 // Critical inline styles to prevent flash of unstyled content
 const criticalStyles = `
   html, body {
@@ -96,13 +107,13 @@ function RootDocument() {
           <HeadContent />
         </head>
         <body suppressHydrationWarning>
-          <div className="min-h-svh">
+          <div {...stylex.props(styles.shell)}>
             <Header
               isAuthenticated={isAuthenticated}
               userName={session?.user?.name ?? ""}
               userEmail={session?.user?.email ?? ""}
             />
-            <main className="pt-12">
+            <main {...stylex.props(styles.main)}>
               <Outlet />
             </main>
           </div>

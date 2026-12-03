@@ -18,14 +18,20 @@
     ".": "./src/index.ts",
     "./package.json": "./package.json",
     "./css": "./css/tokens.css",
-    "./css/desktop": "./css/tokens.desktop.css"
+    "./css/desktop": "./css/tokens.desktop.css",
+    "./stylex": "./stylex/tokens.stylex.ts",
+    "./tokens.stylex": "./stylex/tokens.stylex.ts",
+    "./css/theme.css": "./css/theme.css"
   },
   "publishConfig": {
     "exports": {
       ".": "./dist/index.mjs",
       "./package.json": "./package.json",
       "./css": "./css/tokens.css",
-      "./css/desktop": "./css/tokens.desktop.css"
+      "./css/desktop": "./css/tokens.desktop.css",
+      "./stylex": "./stylex/tokens.stylex.ts",
+      "./tokens.stylex": "./stylex/tokens.stylex.ts",
+      "./css/theme.css": "./css/theme.css"
     }
   },
   "scripts": {
@@ -35,7 +41,12 @@
     "test": "vitest run",
     "lint": "oxlint src"
   },
+  "dependencies": {
+    "@stylexjs/stylex": "catalog:"
+  },
   "devDependencies": {
+    "@babel/core": "^7.28.0",
+    "@stylexjs/babel-plugin": "catalog:",
     "@types/node": "^22.14.1",
     "tsdown": "catalog:",
     "typescript": "catalog:",

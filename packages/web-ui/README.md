@@ -90,5 +90,5 @@ function App() {
 
 - `dist/index.es.js` - Bundled ES module
 - `dist/index.d.ts` - TypeScript declarations
-- `dist/index.css` - Compiled Tailwind CSS
+- `dist/index.css` - Compiled stylesheet
 - Source maps are included for debugging

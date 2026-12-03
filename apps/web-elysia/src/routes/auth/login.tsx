@@ -1,17 +1,58 @@
 import { createFileRoute, Link, redirect } from "@tanstack/react-router";
+import * as stylex from "@stylexjs/stylex";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@monorepo-template/web-ui";
+import { tokens } from "@monorepo-template/tokens/tokens.stylex";
 
 import SignInForm from "@/components/sign-in-form";
 
+const styles = stylex.create({
+  page: {
+    display: "flex",
+    flexDirection: "column",
+    alignItems: "center",
+    paddingInline: tokens.space4,
+    paddingBlock: tokens.space10,
+  },
+  card: {
+    width: "100%",
+    maxWidth: "400px",
+  },
+  footer: {
+    marginTop: tokens.space4,
+    fontSize: tokens.fontSizeBodySm,
+    color: "var(--muted-foreground)",
+  },
+  link: {
+    color: "var(--primary)",
+    textDecoration: "none",
+    ":hover": { textDecoration: "underline" },
+  },
+});
+
 function LoginPage() {
   return (
-    <div className="mx-auto w-full mt-10 max-w-md p-6">
-      <SignInForm />
-      <div className="mt-4 text-center text-sm text-muted-foreground">
+    <div {...stylex.props(styles.page)}>
+      <Card style={styles.card}>
+        <CardHeader>
+          <CardTitle>Welcome back</CardTitle>
+          <CardDescription>Sign in to manage your todos.</CardDescription>
+        </CardHeader>
+        <CardContent>
+          <SignInForm />
+        </CardContent>
+      </Card>
+      <p {...stylex.props(styles.footer)}>
         Need an account?{" "}
-        <Link to="/auth/signup" className="text-primary hover:underline">
+        <Link to="/auth/signup" {...stylex.props(styles.link)}>
           Sign Up
         </Link>
-      </div>
+      </p>
     </div>
   );
 }
