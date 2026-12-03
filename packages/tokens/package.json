@@ -1,11 +1,12 @@
 {
   "name": "@monorepo-template/tokens",
   "version": "1.0.0",
-  "description": "Design tokens: one typed TS source generating the CSS custom properties (--mt-* prefixed) that feed web-ui's shadcn theme, dark + light",
+  "description": "Design tokens: Niway StyleX tokens (stylex/tokens.stylex.ts) and the shadcn CSS variables (css/theme.css) that web-ui components read, light and dark",
   "files": [
     "css",
     "dist",
-    "src"
+    "src",
+    "stylex"
   ],
   "type": "module",
   "sideEffects": [
@@ -18,14 +19,20 @@
     ".": "./src/index.ts",
     "./package.json": "./package.json",
     "./css": "./css/tokens.css",
-    "./css/desktop": "./css/tokens.desktop.css"
+    "./css/desktop": "./css/tokens.desktop.css",
+    "./stylex": "./stylex/tokens.stylex.ts",
+    "./tokens.stylex": "./stylex/tokens.stylex.ts",
+    "./css/theme.css": "./css/theme.css"
   },
   "publishConfig": {
     "exports": {
       ".": "./dist/index.mjs",
       "./package.json": "./package.json",
       "./css": "./css/tokens.css",
-      "./css/desktop": "./css/tokens.desktop.css"
+      "./css/desktop": "./css/tokens.desktop.css",
+      "./stylex": "./stylex/tokens.stylex.ts",
+      "./tokens.stylex": "./stylex/tokens.stylex.ts",
+      "./css/theme.css": "./css/theme.css"
     }
   },
   "scripts": {
@@ -35,7 +42,12 @@
     "test": "vitest run",
     "lint": "oxlint src"
   },
+  "dependencies": {
+    "@stylexjs/stylex": "catalog:"
+  },
   "devDependencies": {
+    "@babel/core": "^7.28.0",
+    "@stylexjs/babel-plugin": "catalog:",
     "@types/node": "^22.14.1",
     "tsdown": "catalog:",
     "typescript": "catalog:",

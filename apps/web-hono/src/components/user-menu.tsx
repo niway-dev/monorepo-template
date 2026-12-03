@@ -24,16 +24,16 @@ export default function UserMenu({ userName, userEmail, isAuthenticated }: UserM
 
   if (!isAuthenticated) {
     return (
-      <Link to="/auth/login">
-        <Button variant="outline">Sign In</Button>
-      </Link>
+      <Button variant="outline" render={<Link to="/auth/login" />}>
+        Sign In
+      </Button>
     );
   }
 
   return (
     <DropdownMenu>
       <DropdownMenuTrigger render={<Button variant="outline" />}>{userName}</DropdownMenuTrigger>
-      <DropdownMenuContent className="bg-card min-w-[240px]">
+      <DropdownMenuContent>
         <DropdownMenuGroup>
           <DropdownMenuLabel>My Account</DropdownMenuLabel>
           <DropdownMenuSeparator />

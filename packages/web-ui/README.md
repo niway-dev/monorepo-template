@@ -44,14 +44,24 @@ npx shadcn@latest add button
 npx shadcn@latest add button --cwd packages/web-ui
 ```
 
-Components will be added to `src/components/` and should be exported from `src/index.ts`.
+The components are shadcn-cssinjs registry components, stored in `src/components/ui/`
+(`aliases.ui` in `components.json`). Add one from the registry, then export it from
+`src/index.ts`:
+
+```bash
+bunx shadcn@latest add https://shadcn-cssinjs.com/r/<name>.json
+```
+
+Their colors come from the shadcn CSS variables in `@monorepo-template/tokens/css/theme.css`
+(Niway values, dark mode via the `.dark` class). To rebrand, change the values in
+`packages/tokens/stylex/tokens.stylex.ts` and `packages/tokens/css/theme.css`.
 
 ## Usage
 
 ### Import Components
 
 ```tsx
-import { Button, Card, TestComponent } from "@monorepo-template/web-ui";
+import { Button, Card } from "@monorepo-template/web-ui";
 ```
 
 ### Import Styles
@@ -60,35 +70,16 @@ import { Button, Card, TestComponent } from "@monorepo-template/web-ui";
 import "@monorepo-template/web-ui/styles.css";
 ```
 
-### Test Component
-
-A simple test component is included to verify the setup:
-
-```tsx
-import { TestComponent } from "@monorepo-template/web-ui";
-
-function App() {
-  return <TestComponent />;
-}
-```
-
 ## Components
 
-- Button
-- Card
-- Checkbox
-- DropdownMenu
-- Input
-- Label
-- Skeleton
-- Sonner (Toaster)
-- Table
-- Textarea
-- TestComponent
+Accordion, Alert, AlertDialog, Avatar, Badge, Button, Card, Checkbox, Dialog,
+DropdownMenu, Empty, Field, Input, Label, Select, Separator, Sheet, Sidebar,
+Skeleton, Sonner (Toaster), Table, Textarea, Tooltip, and MarkdownContent
+(`src/components/markdown-content.tsx`). `src/index.ts` is the source of truth.
 
 ## Build Output
 
 - `dist/index.es.js` - Bundled ES module
 - `dist/index.d.ts` - TypeScript declarations
-- `dist/index.css` - Compiled Tailwind CSS
+- `dist/index.css` - Compiled stylesheet
 - Source maps are included for debugging

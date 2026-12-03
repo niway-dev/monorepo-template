@@ -1,5 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { toast } from "sonner";
+import * as stylex from "@stylexjs/stylex";
+import { tokens } from "@monorepo-template/tokens/tokens.stylex";
 import {
   Badge,
   Button,
@@ -45,6 +47,203 @@ import {
   useDeleteConvexTodo,
 } from "@/hooks/use-convex-todos";
 
+const styles = stylex.create({
+  page: {
+    marginInline: "auto",
+    maxWidth: "1152px",
+    paddingInline: tokens.space4,
+    paddingBlock: tokens.space8,
+  },
+  header: {
+    display: "flex",
+    alignItems: "center",
+    justifyContent: "space-between",
+    marginBottom: tokens.space8,
+  },
+  cardHeaderRow: {
+    display: "flex",
+    alignItems: "center",
+    justifyContent: "space-between",
+    marginBottom: tokens.space3,
+  },
+  title: {
+    margin: 0,
+    fontSize: tokens.fontSizeDisplay,
+    lineHeight: tokens.lineHeightDisplay,
+    fontWeight: tokens.fontWeightSemibold,
+    color: "var(--foreground)",
+  },
+  columns: {
+    display: "grid",
+    gap: tokens.space6,
+    gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 480px), 1fr))",
+  },
+  columnTitle: {
+    margin: 0,
+    marginBottom: tokens.space4,
+    fontSize: tokens.fontSizeTitle2,
+    fontWeight: tokens.fontWeightSemibold,
+    color: "var(--foreground)",
+  },
+  cardMb4: {
+    marginBottom: tokens.space4,
+  },
+  cardMb6: {
+    marginBottom: tokens.space6,
+  },
+  padded4: {
+    padding: tokens.space4,
+  },
+  emptyState: {
+    padding: tokens.space8,
+    textAlign: "center",
+  },
+  skeletonList: {
+    display: "flex",
+    flexDirection: "column",
+    gap: tokens.space4,
+    padding: tokens.space4,
+  },
+  addForm: {
+    display: "flex",
+    alignItems: "flex-end",
+    gap: tokens.space3,
+  },
+  grow: {
+    flexGrow: 1,
+  },
+  skeletonRow: {
+    display: "flex",
+    alignItems: "center",
+    gap: tokens.space3,
+  },
+  skeletonDot: {
+    width: "20px",
+    height: "20px",
+    borderRadius: tokens.radiusControl,
+  },
+  skeletonLine: {
+    flexGrow: 1,
+    height: "20px",
+    borderRadius: tokens.radiusControl,
+  },
+  pillSkeleton: {
+    width: "64px",
+    height: "24px",
+    borderRadius: tokens.radiusPill,
+  },
+  errorText: {
+    margin: 0,
+    color: "var(--destructive)",
+  },
+  muted: {
+    margin: 0,
+    color: "var(--muted-foreground)",
+  },
+  smallMuted: {
+    margin: 0,
+    fontSize: tokens.fontSizeBodySm,
+    color: "var(--muted-foreground)",
+  },
+  labelText: {
+    fontSize: tokens.fontSizeBodySm,
+    fontWeight: tokens.fontWeightMedium,
+  },
+  colCheck: {
+    width: "48px",
+  },
+  colCategory: {
+    width: "112px",
+  },
+  colActions: {
+    width: "96px",
+    textAlign: "right",
+  },
+  colActionsNarrow: {
+    width: "80px",
+    textAlign: "right",
+  },
+  alignRight: {
+    textAlign: "right",
+  },
+  rowTitle: {
+    color: "var(--foreground)",
+  },
+  rowTitleDone: {
+    textDecoration: "line-through",
+    color: "var(--muted-foreground)",
+  },
+  badgeText: {
+    fontSize: "12px",
+  },
+  badgeGap: {
+    gap: "4px",
+  },
+  actionsRight: {
+    display: "flex",
+    justifyContent: "flex-end",
+    gap: tokens.space1,
+  },
+  pagination: {
+    display: "flex",
+    alignItems: "center",
+    justifyContent: "space-between",
+    marginTop: tokens.space4,
+  },
+  gap2: {
+    display: "flex",
+    gap: tokens.space2,
+  },
+  rowCenter: {
+    display: "flex",
+    alignItems: "center",
+    gap: tokens.space2,
+  },
+  icon: {
+    width: "16px",
+    height: "16px",
+  },
+  iconLeading: {
+    marginRight: tokens.space2,
+  },
+  iconLeadingSm: {
+    marginRight: tokens.space1,
+  },
+  iconTrailing: {
+    marginLeft: tokens.space1,
+  },
+  iconDanger: {
+    color: "var(--destructive)",
+  },
+  iconMuted: {
+    color: "var(--muted-foreground)",
+  },
+  formStack: {
+    display: "grid",
+    gap: tokens.space4,
+  },
+  fieldStack: {
+    display: "grid",
+    gap: tokens.space2,
+  },
+  fullWidth: {
+    width: "100%",
+  },
+  selectNarrow: {
+    width: "140px",
+  },
+  chips: {
+    display: "flex",
+    flexWrap: "wrap",
+    gap: tokens.space2,
+  },
+  removeButton: {
+    marginLeft: tokens.space1,
+    cursor: "pointer",
+    ":hover": { color: "var(--destructive)" },
+  },
+});
+
 const DEFAULT_PAGE_SIZE = 5;
 const NO_CATEGORY = "__none__";
 
@@ -56,14 +255,14 @@ export const Route = createFileRoute("/_authenticated/todos/")({
 
 function TodosPage() {
   return (
-    <div className="container mx-auto px-4 py-8 max-w-6xl">
-      <div className="flex items-center justify-between mb-8">
-        <h1 className="text-3xl font-bold">Todos</h1>
+    <div {...stylex.props(styles.page)}>
+      <div {...stylex.props(styles.header)}>
+        <h1 {...stylex.props(styles.title)}>Todos</h1>
       </div>
 
       <CategoriesSection />
 
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <div {...stylex.props(styles.columns)}>
         <PostgresTodosColumn />
         <ConvexTodosColumn />
       </div>
@@ -174,12 +373,12 @@ function PostgresTodosColumn() {
 
   return (
     <div>
-      <h2 className="text-lg font-semibold mb-4">PostgreSQL Todos</h2>
+      <h2 {...stylex.props(styles.columnTitle)}>PostgreSQL Todos</h2>
 
-      <Card className="mb-4">
-        <CardContent className="p-4">
-          <form onSubmit={handleCreate} className="flex gap-3 items-end">
-            <div className="flex-1">
+      <Card {...stylex.props(styles.cardMb4)}>
+        <CardContent {...stylex.props(styles.padded4)}>
+          <form onSubmit={handleCreate} {...stylex.props(styles.addForm)}>
+            <div {...stylex.props(styles.grow)}>
               <Input
                 placeholder="What needs to be done?"
                 value={newTitle}
@@ -191,11 +390,11 @@ function PostgresTodosColumn() {
                 categories={categories}
                 value={newCategoryId}
                 onValueChange={(val) => setNewCategoryId(val)}
-                className="w-[140px]"
+                className={stylex.props(styles.selectNarrow).className}
               />
             )}
             <Button type="submit" disabled={createTodo.isPending || !newTitle.trim()}>
-              <Plus className="h-4 w-4 mr-2" />
+              <Plus {...stylex.props(styles.icon, styles.iconLeading)} />
               Add
             </Button>
           </form>
@@ -204,25 +403,25 @@ function PostgresTodosColumn() {
 
       {isPending ? (
         <Card>
-          <CardContent className="p-4 space-y-4">
+          <CardContent {...stylex.props(styles.skeletonList)}>
             {Array.from({ length: 3 }).map((_, i) => (
-              <div key={`skeleton-${i}`} className="flex items-center gap-3">
-                <Skeleton className="h-5 w-5 rounded" />
-                <Skeleton className="h-5 flex-1" />
+              <div key={`skeleton-${i}`} {...stylex.props(styles.skeletonRow)}>
+                <Skeleton {...stylex.props(styles.skeletonDot)} />
+                <Skeleton {...stylex.props(styles.skeletonLine)} />
               </div>
             ))}
           </CardContent>
         </Card>
       ) : error ? (
         <Card>
-          <CardContent className="p-8 text-center">
-            <p className="text-destructive">Failed to load todos</p>
+          <CardContent {...stylex.props(styles.emptyState)}>
+            <p {...stylex.props(styles.errorText)}>Failed to load todos</p>
           </CardContent>
         </Card>
       ) : todos.length === 0 ? (
         <Card>
-          <CardContent className="p-8 text-center">
-            <p className="text-muted-foreground">No todos yet. Create one above!</p>
+          <CardContent {...stylex.props(styles.emptyState)}>
+            <p {...stylex.props(styles.muted)}>No todos yet. Create one above!</p>
           </CardContent>
         </Card>
       ) : (
@@ -230,10 +429,10 @@ function PostgresTodosColumn() {
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead className="w-12" />
+                <TableHead {...stylex.props(styles.colCheck)} />
                 <TableHead>Title</TableHead>
-                <TableHead className="w-28">Category</TableHead>
-                <TableHead className="w-24 text-right">Actions</TableHead>
+                <TableHead {...stylex.props(styles.colCategory)}>Category</TableHead>
+                <TableHead {...stylex.props(styles.colActions)}>Actions</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -248,19 +447,21 @@ function PostgresTodosColumn() {
                       />
                     </TableCell>
                     <TableCell>
-                      <span className={todo.completed ? "line-through text-muted-foreground" : ""}>
+                      <span
+                        {...stylex.props(styles.rowTitle, todo.completed && styles.rowTitleDone)}
+                      >
                         {todo.title}
                       </span>
                     </TableCell>
                     <TableCell>
                       {catName && (
-                        <Badge variant="outline" className="text-xs">
+                        <Badge variant="outline" {...stylex.props(styles.badgeText)}>
                           {catName}
                         </Badge>
                       )}
                     </TableCell>
-                    <TableCell className="text-right">
-                      <div className="flex justify-end gap-1">
+                    <TableCell {...stylex.props(styles.alignRight)}>
+                      <div {...stylex.props(styles.actionsRight)}>
                         <Button
                           variant="ghost"
                           size="sm"
@@ -272,7 +473,7 @@ function PostgresTodosColumn() {
                             })
                           }
                         >
-                          <Pencil className="h-4 w-4" />
+                          <Pencil {...stylex.props(styles.icon)} />
                         </Button>
                         <Button
                           variant="ghost"
@@ -280,7 +481,7 @@ function PostgresTodosColumn() {
                           onClick={() => handleDelete(todo.id)}
                           disabled={deleteTodo.isPending}
                         >
-                          <Trash2 className="h-4 w-4 text-destructive" />
+                          <Trash2 {...stylex.props(styles.icon, styles.iconDanger)} />
                         </Button>
                       </div>
                     </TableCell>
@@ -293,18 +494,18 @@ function PostgresTodosColumn() {
       )}
 
       {totalPages > 1 && (
-        <div className="flex items-center justify-between mt-4">
-          <p className="text-sm text-muted-foreground">
+        <div {...stylex.props(styles.pagination)}>
+          <p {...stylex.props(styles.smallMuted)}>
             Page {page} of {totalPages} ({paginationMeta?.total ?? 0} total)
           </p>
-          <div className="flex gap-2">
+          <div {...stylex.props(styles.gap2)}>
             <Button
               variant="outline"
               size="sm"
               onClick={() => setPagination((prev) => ({ ...prev, pageIndex: prev.pageIndex - 1 }))}
               disabled={pagination.pageIndex === 0}
             >
-              <ChevronLeft className="h-4 w-4 mr-1" />
+              <ChevronLeft {...stylex.props(styles.icon, styles.iconLeadingSm)} />
               Previous
             </Button>
             <Button
@@ -314,7 +515,7 @@ function PostgresTodosColumn() {
               disabled={page >= totalPages || isPlaceholderData}
             >
               Next
-              <ChevronRight className="h-4 w-4 ml-1" />
+              <ChevronRight {...stylex.props(styles.icon, styles.iconTrailing)} />
             </Button>
           </div>
         </div>
@@ -333,8 +534,8 @@ function PostgresTodosColumn() {
             <DialogDescription>Update the title and category.</DialogDescription>
           </DialogHeader>
           {editingTodo && (
-            <form onSubmit={handleEditSave} className="grid gap-4">
-              <div className="grid gap-2">
+            <form onSubmit={handleEditSave} {...stylex.props(styles.formStack)}>
+              <div {...stylex.props(styles.fieldStack)}>
                 <Label htmlFor="edit-title">Title</Label>
                 <Input
                   id="edit-title"
@@ -345,7 +546,7 @@ function PostgresTodosColumn() {
                   autoFocus
                 />
               </div>
-              <div className="grid gap-2">
+              <div {...stylex.props(styles.fieldStack)}>
                 <Label>Category</Label>
                 <CategorySelect
                   categories={categories ?? []}
@@ -355,7 +556,7 @@ function PostgresTodosColumn() {
                       prev ? { ...prev, categoryId: val === NO_CATEGORY ? null : val } : null,
                     )
                   }
-                  className="w-full"
+                  className={stylex.props(styles.fullWidth).className}
                 />
               </div>
               <DialogFooter>
@@ -411,12 +612,12 @@ function ConvexTodosColumn() {
 
   return (
     <div>
-      <h2 className="text-lg font-semibold mb-4">Convex Todos (Real-time)</h2>
+      <h2 {...stylex.props(styles.columnTitle)}>Convex Todos (Real-time)</h2>
 
-      <Card className="mb-4">
-        <CardContent className="p-4">
-          <form onSubmit={handleCreate} className="flex gap-3 items-end">
-            <div className="flex-1">
+      <Card {...stylex.props(styles.cardMb4)}>
+        <CardContent {...stylex.props(styles.padded4)}>
+          <form onSubmit={handleCreate} {...stylex.props(styles.addForm)}>
+            <div {...stylex.props(styles.grow)}>
               <Input
                 placeholder="Add a real-time todo..."
                 value={newTitle}
@@ -424,7 +625,7 @@ function ConvexTodosColumn() {
               />
             </div>
             <Button type="submit" disabled={!newTitle.trim()}>
-              <Plus className="h-4 w-4 mr-2" />
+              <Plus {...stylex.props(styles.icon, styles.iconLeading)} />
               Add
             </Button>
           </form>
@@ -433,25 +634,25 @@ function ConvexTodosColumn() {
 
       {isPending ? (
         <Card>
-          <CardContent className="p-4 space-y-4">
+          <CardContent {...stylex.props(styles.skeletonList)}>
             {Array.from({ length: 3 }).map((_, i) => (
-              <div key={`skeleton-${i}`} className="flex items-center gap-3">
-                <Skeleton className="h-5 w-5 rounded" />
-                <Skeleton className="h-5 flex-1" />
+              <div key={`skeleton-${i}`} {...stylex.props(styles.skeletonRow)}>
+                <Skeleton {...stylex.props(styles.skeletonDot)} />
+                <Skeleton {...stylex.props(styles.skeletonLine)} />
               </div>
             ))}
           </CardContent>
         </Card>
       ) : error ? (
         <Card>
-          <CardContent className="p-8 text-center">
-            <p className="text-destructive">Failed to load convex todos</p>
+          <CardContent {...stylex.props(styles.emptyState)}>
+            <p {...stylex.props(styles.errorText)}>Failed to load convex todos</p>
           </CardContent>
         </Card>
       ) : !todos || todos.length === 0 ? (
         <Card>
-          <CardContent className="p-8 text-center">
-            <p className="text-muted-foreground">No convex todos yet. Create one above!</p>
+          <CardContent {...stylex.props(styles.emptyState)}>
+            <p {...stylex.props(styles.muted)}>No convex todos yet. Create one above!</p>
           </CardContent>
         </Card>
       ) : (
@@ -459,9 +660,9 @@ function ConvexTodosColumn() {
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead className="w-12" />
+                <TableHead {...stylex.props(styles.colCheck)} />
                 <TableHead>Title</TableHead>
-                <TableHead className="w-20 text-right">Actions</TableHead>
+                <TableHead {...stylex.props(styles.colActionsNarrow)}>Actions</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -474,13 +675,13 @@ function ConvexTodosColumn() {
                     />
                   </TableCell>
                   <TableCell>
-                    <span className={todo.completed ? "line-through text-muted-foreground" : ""}>
+                    <span {...stylex.props(styles.rowTitle, todo.completed && styles.rowTitleDone)}>
                       {todo.title}
                     </span>
                   </TableCell>
-                  <TableCell className="text-right">
+                  <TableCell {...stylex.props(styles.alignRight)}>
                     <Button variant="ghost" size="sm" onClick={() => handleDelete(todo._id)}>
-                      <Trash2 className="h-4 w-4 text-destructive" />
+                      <Trash2 {...stylex.props(styles.icon, styles.iconDanger)} />
                     </Button>
                   </TableCell>
                 </TableRow>
@@ -527,16 +728,16 @@ function CategoriesSection() {
   };
 
   return (
-    <Card className="mb-6">
-      <CardContent className="p-4">
-        <div className="flex items-center justify-between mb-3">
-          <div className="flex items-center gap-2">
-            <Tag className="h-4 w-4 text-muted-foreground" />
-            <span className="text-sm font-medium">Categories</span>
+    <Card {...stylex.props(styles.cardMb6)}>
+      <CardContent {...stylex.props(styles.padded4)}>
+        <div {...stylex.props(styles.cardHeaderRow)}>
+          <div {...stylex.props(styles.rowCenter)}>
+            <Tag {...stylex.props(styles.icon, styles.iconMuted)} />
+            <span {...stylex.props(styles.labelText)}>Categories</span>
           </div>
           <Dialog open={open} onOpenChange={setOpen}>
             <DialogTrigger render={<Button variant="outline" size="sm" />}>
-              <Plus className="h-4 w-4 mr-1" />
+              <Plus {...stylex.props(styles.icon, styles.iconLeadingSm)} />
               Add Category
             </DialogTrigger>
             <DialogContent>
@@ -544,8 +745,8 @@ function CategoriesSection() {
                 <DialogTitle>New Category</DialogTitle>
                 <DialogDescription>Create a new category to organize your todos.</DialogDescription>
               </DialogHeader>
-              <form onSubmit={handleCreate} className="grid gap-4">
-                <div className="grid gap-2">
+              <form onSubmit={handleCreate} {...stylex.props(styles.formStack)}>
+                <div {...stylex.props(styles.fieldStack)}>
                   <Label htmlFor="category-name">Name</Label>
                   <Input
                     id="category-name"
@@ -555,13 +756,13 @@ function CategoriesSection() {
                     autoFocus
                   />
                 </div>
-                <div className="grid gap-2">
+                <div {...stylex.props(styles.fieldStack)}>
                   <Label>Type</Label>
                   <Select
                     value={type}
                     onValueChange={(val) => setType(val as "general" | "user-personal")}
                   >
-                    <SelectTrigger className="w-full">
+                    <SelectTrigger {...stylex.props(styles.fullWidth)}>
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
@@ -581,26 +782,26 @@ function CategoriesSection() {
         </div>
 
         {isPending ? (
-          <div className="flex gap-2">
-            <Skeleton className="h-6 w-16 rounded-full" />
-            <Skeleton className="h-6 w-20 rounded-full" />
-            <Skeleton className="h-6 w-14 rounded-full" />
+          <div {...stylex.props(styles.gap2)}>
+            <Skeleton {...stylex.props(styles.pillSkeleton)} />
+            <Skeleton {...stylex.props(styles.pillSkeleton)} />
+            <Skeleton {...stylex.props(styles.pillSkeleton)} />
           </div>
         ) : !categories || categories.length === 0 ? (
-          <p className="text-sm text-muted-foreground">No categories yet.</p>
+          <p {...stylex.props(styles.smallMuted)}>No categories yet.</p>
         ) : (
-          <div className="flex flex-wrap gap-2">
+          <div {...stylex.props(styles.chips)}>
             {categories.map((cat) => (
               <Badge
                 key={cat._id}
                 variant={cat.type === "general" ? "default" : "secondary"}
-                className="gap-1"
+                {...stylex.props(styles.badgeGap)}
               >
                 {cat.name}
                 <button
                   type="button"
                   onClick={() => handleDelete(cat._id)}
-                  className="ml-1 hover:text-destructive cursor-pointer"
+                  {...stylex.props(styles.removeButton)}
                 >
                   &times;
                 </button>

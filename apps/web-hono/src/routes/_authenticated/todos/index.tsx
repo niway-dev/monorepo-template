@@ -1,21 +1,22 @@
 import { createFileRoute } from "@tanstack/react-router";
+import * as stylex from "@stylexjs/stylex";
 import { toast } from "sonner";
 import {
   Button,
   Card,
   CardContent,
+  Empty,
+  EmptyDescription,
+  EmptyHeader,
+  EmptyTitle,
   Input,
   Checkbox,
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
+  Separator,
   Skeleton,
 } from "@monorepo-template/web-ui";
+import { tokens } from "@monorepo-template/tokens/tokens.stylex";
 import { Plus, Trash2, ChevronLeft, ChevronRight } from "lucide-react";
-import { useState } from "react";
+import { Fragment, useState } from "react";
 import {
   useTodos,
   todosQueryOptions,
@@ -25,6 +26,93 @@ import {
 } from "@/hooks/use-todos";
 
 const DEFAULT_PAGE_SIZE = 5;
+
+const styles = stylex.create({
+  page: {
+    marginInline: "auto",
+    maxWidth: "720px",
+    paddingInline: tokens.space4,
+    paddingBlock: tokens.space8,
+    display: "flex",
+    flexDirection: "column",
+    gap: tokens.space4,
+  },
+  title: {
+    fontSize: tokens.fontSizeDisplay,
+    lineHeight: tokens.lineHeightDisplay,
+    fontWeight: tokens.fontWeightSemibold,
+    color: "var(--foreground)",
+    margin: 0,
+  },
+  addRow: {
+    padding: tokens.space4,
+  },
+  addForm: {
+    display: "flex",
+    gap: tokens.space3,
+  },
+  flexGrow: {
+    flexGrow: 1,
+  },
+  stack: {
+    display: "flex",
+    flexDirection: "column",
+    gap: tokens.space4,
+    padding: tokens.space4,
+  },
+  skeletonRow: {
+    display: "flex",
+    alignItems: "center",
+    gap: tokens.space3,
+  },
+  skeletonBox: {
+    width: "20px",
+    height: "20px",
+    borderRadius: tokens.radiusControl,
+  },
+  stateMessage: {
+    padding: tokens.space8,
+    textAlign: "center",
+  },
+  errorText: {
+    margin: 0,
+    color: "var(--destructive)",
+  },
+  listContent: {
+    padding: 0,
+  },
+  row: {
+    display: "flex",
+    alignItems: "center",
+    gap: tokens.space3,
+    paddingBlock: tokens.space3,
+    paddingInline: tokens.space4,
+  },
+  rowTitle: {
+    flexGrow: 1,
+    fontSize: tokens.fontSizeBody,
+    color: "var(--foreground)",
+  },
+  rowTitleDone: {
+    textDecoration: "line-through",
+    color: "var(--muted-foreground)",
+  },
+  pagination: {
+    display: "flex",
+    alignItems: "center",
+    justifyContent: "space-between",
+    gap: tokens.space3,
+  },
+  mutedText: {
+    margin: 0,
+    fontSize: tokens.fontSizeBodySm,
+    color: "var(--muted-foreground)",
+  },
+  actions: {
+    display: "flex",
+    gap: tokens.space2,
+  },
+});
 
 export const Route = createFileRoute("/_authenticated/todos/")({
   loader: ({ context }) =>
@@ -98,22 +186,20 @@ function TodosPage() {
   };
 
   return (
-    <div className="container mx-auto px-4 py-8 max-w-3xl">
-      <div className="flex items-center justify-between mb-8">
-        <h1 className="text-3xl font-bold">Todos</h1>
-      </div>
+    <div {...stylex.props(styles.page)}>
+      <h1 {...stylex.props(styles.title)}>Todos</h1>
 
-      <Card className="mb-8">
-        <CardContent className="p-4">
-          <form onSubmit={handleCreate} className="flex gap-3">
+      <Card>
+        <CardContent style={styles.addRow}>
+          <form onSubmit={handleCreate} {...stylex.props(styles.addForm)}>
             <Input
               placeholder="What needs to be done?"
               value={newTitle}
               onChange={(e) => setNewTitle(e.target.value)}
-              className="flex-1"
+              style={styles.flexGrow}
             />
             <Button type="submit" disabled={createTodo.isPending || !newTitle.trim()}>
-              <Plus className="h-4 w-4 mr-2" />
+              <Plus />
               Add
             </Button>
           </form>
@@ -122,81 +208,75 @@ function TodosPage() {
 
       {isPending ? (
         <Card>
-          <CardContent className="p-4 space-y-4">
+          <CardContent style={styles.stack}>
             {Array.from({ length: 3 }).map((_, i) => (
-              <div key={`skeleton-${i}`} className="flex items-center gap-3">
-                <Skeleton className="h-5 w-5 rounded" />
-                <Skeleton className="h-5 flex-1" />
+              <div key={`skeleton-${i}`} {...stylex.props(styles.skeletonRow)}>
+                <Skeleton style={styles.skeletonBox} />
+                <Skeleton style={styles.flexGrow} />
               </div>
             ))}
           </CardContent>
         </Card>
       ) : error ? (
         <Card>
-          <CardContent className="p-8 text-center">
-            <p className="text-destructive">Failed to load todos</p>
+          <CardContent style={styles.stateMessage}>
+            <p {...stylex.props(styles.errorText)}>Failed to load todos</p>
           </CardContent>
         </Card>
       ) : todos.length === 0 ? (
         <Card>
-          <CardContent className="p-8 text-center">
-            <p className="text-muted-foreground">No todos yet. Create one above!</p>
+          <CardContent>
+            <Empty>
+              <EmptyHeader>
+                <EmptyTitle>No todos yet</EmptyTitle>
+                <EmptyDescription>Create one above to get started.</EmptyDescription>
+              </EmptyHeader>
+            </Empty>
           </CardContent>
         </Card>
       ) : (
         <Card>
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead className="w-12" />
-                <TableHead>Title</TableHead>
-                <TableHead className="w-20 text-right">Actions</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {todos.map((todo) => (
-                <TableRow key={todo.id}>
-                  <TableCell>
-                    <Checkbox
-                      checked={todo.completed}
-                      onCheckedChange={() => handleToggle(todo.id, todo.completed)}
-                    />
-                  </TableCell>
-                  <TableCell>
-                    <span className={todo.completed ? "line-through text-muted-foreground" : ""}>
-                      {todo.title}
-                    </span>
-                  </TableCell>
-                  <TableCell className="text-right">
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      onClick={() => handleDelete(todo.id)}
-                      disabled={deleteTodo.isPending}
-                    >
-                      <Trash2 className="h-4 w-4 text-destructive" />
-                    </Button>
-                  </TableCell>
-                </TableRow>
-              ))}
-            </TableBody>
-          </Table>
+          <CardContent style={styles.listContent}>
+            {todos.map((todo, index) => (
+              <Fragment key={todo.id}>
+                {index > 0 && <Separator />}
+                <div {...stylex.props(styles.row)}>
+                  <Checkbox
+                    checked={todo.completed}
+                    onCheckedChange={() => handleToggle(todo.id, todo.completed)}
+                  />
+                  <span {...stylex.props(styles.rowTitle, todo.completed && styles.rowTitleDone)}>
+                    {todo.title}
+                  </span>
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => handleDelete(todo.id)}
+                    disabled={deleteTodo.isPending}
+                    aria-label={`Delete ${todo.title}`}
+                  >
+                    <Trash2 />
+                  </Button>
+                </div>
+              </Fragment>
+            ))}
+          </CardContent>
         </Card>
       )}
 
       {totalPages > 1 && (
-        <div className="flex items-center justify-between mt-4">
-          <p className="text-sm text-muted-foreground">
+        <div {...stylex.props(styles.pagination)}>
+          <p {...stylex.props(styles.mutedText)}>
             Page {page} of {totalPages} ({paginationMeta?.total ?? 0} total)
           </p>
-          <div className="flex gap-2">
+          <div {...stylex.props(styles.actions)}>
             <Button
               variant="outline"
               size="sm"
               onClick={() => setPagination((prev) => ({ ...prev, pageIndex: prev.pageIndex - 1 }))}
               disabled={pagination.pageIndex === 0}
             >
-              <ChevronLeft className="h-4 w-4 mr-1" />
+              <ChevronLeft />
               Previous
             </Button>
             <Button
@@ -206,7 +286,7 @@ function TodosPage() {
               disabled={page >= totalPages || isPlaceholderData}
             >
               Next
-              <ChevronRight className="h-4 w-4 ml-1" />
+              <ChevronRight />
             </Button>
           </div>
         </div>

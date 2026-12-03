@@ -4,19 +4,18 @@ import dts from "vite-plugin-dts";
 import { resolve } from "node:path";
 import tsconfigPaths from "vite-tsconfig-paths";
 import { libInjectCss } from "vite-plugin-lib-inject-css";
-import tailwindcss from "@tailwindcss/vite";
+import { stylexBabel } from "./stylex.babel";
 
 export default defineConfig({
   plugins: [
     tsconfigPaths(),
-    react(),
+    react({ babel: { plugins: [stylexBabel] } }),
     dts({
       entryRoot: "src",
       outDir: "dist",
       insertTypesEntry: true,
     }),
     libInjectCss(),
-    tailwindcss(),
   ],
   resolve: {
     alias: {
