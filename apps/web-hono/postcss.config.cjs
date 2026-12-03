@@ -13,6 +13,7 @@ module.exports = {
       include: [
         "src/**/*.tsx",
         "../../packages/web-ui/src/components/**/*.tsx",
+        "../../packages/web-ui/src/lib/**/*.stylex.ts",
         "../../packages/tokens/stylex/*.stylex.ts",
       ],
       useCSSLayers: true,
