@@ -102,6 +102,22 @@ here):
   `_lib/my-helper.ts`) passes tsc, lint, and Vitest but fails the first `convex dev` push with
   `InvalidConfig: Invalid module path`. `packages/*/tests/modulePaths.test.ts` enforces it in
   `bun run verify`. Reasoning in the hub: [convex/](https://github.com/csdev19/general-knowledge/blob/main/convex/README.md).
+- **StyleX: every app's PostCSS `include` must cover web-ui (sharp gotcha):** each web app's
+  `postcss.config.cjs` lists `../../packages/web-ui/src/components/**/*.tsx`,
+  `../../packages/web-ui/src/lib/**/*.stylex.ts` and `../../packages/tokens/stylex/*.stylex.ts`.
+  Drop the `lib` glob and the `defineConsts` that registry components read are never compiled:
+  their rules point at undefined variables, and buttons and inputs render unstyled, while build,
+  type-check and tests stay green. A new web app copies these globs. Reasoning in
+  `docs/adr/0004-stylex-and-shadcn-cssinjs-for-web-styling.md`.
+- **Global CSS goes inside `@layer` (sharp gotcha):** the StyleX PostCSS plugin writes its rules
+  into CSS layers, and unlayered CSS beats every layer. A plain global rule (`a { color: inherit }`,
+  `* { border-color }`) silently overrides component styles. Put base rules in the `reset` layer of
+  `packages/web-ui/src/styles.css`, which is declared before StyleX's layers.
+- **Do not re-run `shadcn add` over an existing web-ui component:** the registry files in
+  `packages/web-ui/src/components/ui` are vendored and carry our fixes, so regenerating one
+  overwrites them. Add new components with
+  `bunx shadcn@latest add https://shadcn-cssinjs.com/r/<name>.json`, and diff before replacing an
+  existing one. Their upstream MIT license sits in that folder's `LICENSE`; keep it.
 - **web-ui needs `dist/`:** `@monorepo-template/web-ui` exports point to built files, and `dist/` is
   NOT committed — a fresh clone has none. Run `bun run build --filter='@monorepo-template/*'` before
   `bun run check-types`, or the apps that import web-ui fail with "Cannot find module". CI already

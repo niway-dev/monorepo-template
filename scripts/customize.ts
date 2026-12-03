@@ -162,8 +162,6 @@ function survivingUnusedPackages(config: PatternConfig, keepDesktop: boolean): s
 
 // Frontend build tooling — dead weight in a backend-only pattern.
 const WEB_TOOLING_CATALOG = [
-  "@tailwindcss/vite",
-  "tailwindcss",
   "@vitejs/plugin-react",
   "vite",
   "@orpc/client",
@@ -488,10 +486,7 @@ const PATTERNS: Record<Pattern, PatternConfig> = {
       ...ELYSIA_CATALOG,
       ...HONO_ORPC_CATALOG,
       ...CONVEX_CATALOG,
-      // Both desktop apps bring their own React toolchain in their package.json,
-      // and their renderers use CSS Modules rather than Tailwind.
-      "@tailwindcss/vite",
-      "tailwindcss",
+      // Both desktop apps bring their own React toolchain in their package.json.
       "wrangler",
       "@better-auth/expo",
       "better-auth",
@@ -682,7 +677,7 @@ const PACKAGE_PURPOSE: Record<string, string> = {
   "infra-env": "Zod env schemas (one per app)",
   "convex-api": "Convex functions for the web app (Convex pattern)",
   "convex-auth-api": "Convex functions + Better-Auth-in-Convex (mobile-convex)",
-  "web-ui": "Shared React UI (shadcn/ui, Tailwind) — exports built dist/",
+  "web-ui": "Shared React UI (shadcn-cssinjs on StyleX) — exports built dist/",
   i18n: "Message catalogs + React provider; the non-React core export serves email, push and the Electron main process, and the Tauri core embeds the JSON catalogs for its tray",
   tokens:
     "Design tokens: one TS source generating the prefixed (web) and unprefixed (desktop) stylesheets",

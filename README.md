@@ -206,22 +206,23 @@ The Todo CRUD example demonstrates this architecture end-to-end:
 
 ## Tech Stack
 
-| Layer         | Technology                                 |
-| ------------- | ------------------------------------------ |
-| Runtime       | Bun                                        |
-| Language      | TypeScript                                 |
-| Monorepo      | Turborepo + Bun Workspaces                 |
-| Frontend      | TanStack Start, React, TanStack Router     |
-| Backend       | Elysia (Eden) or Hono (oRPC), or serverFns |
-| Realtime      | Convex (optional pattern)                  |
-| Mobile        | Expo (React Native)                        |
-| Database      | Neon PostgreSQL, Drizzle ORM               |
-| Auth          | Better Auth                                |
-| UI Components | shadcn/ui, Tailwind CSS                    |
-| Linting       | oxlint                                     |
-| Formatting    | oxfmt                                      |
-| Deployment    | Cloudflare Workers (Wrangler)              |
-| Documentation | Astro Starlight                            |
+| Layer         | Technology                                                |
+| ------------- | --------------------------------------------------------- |
+| Runtime       | Bun                                                       |
+| Language      | TypeScript                                                |
+| Monorepo      | Turborepo + Bun Workspaces                                |
+| Frontend      | TanStack Start, React, TanStack Router                    |
+| Backend       | Elysia (Eden) or Hono (oRPC), or serverFns                |
+| Realtime      | Convex (optional pattern)                                 |
+| Mobile        | Expo (React Native)                                       |
+| Database      | Neon PostgreSQL, Drizzle ORM                              |
+| Auth          | Better Auth                                               |
+| UI Components | shadcn-cssinjs (shadcn/ui on StyleX + Base UI)            |
+| Styling       | StyleX, Niway design tokens (`@monorepo-template/tokens`) |
+| Linting       | oxlint                                                    |
+| Formatting    | oxfmt                                                     |
+| Deployment    | Cloudflare Workers (Wrangler)                             |
+| Documentation | Astro Starlight                                           |
 
 ## Deployment
 
