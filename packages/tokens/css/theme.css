@@ -7,7 +7,8 @@
  *   surface -> --card, --popover      textOnPrimary -> --primary-foreground
  *   surfaceMuted -> --muted, --secondary
  *   textMuted -> --muted-foreground   surfaceHover -> --accent
- *   dangerFill -> --destructive       border, borderStrong -> --border, --input
+ *   danger -> --destructive (light: dangerFill, same value)
+ *   border -> --border, --input (borderStrong is not mapped)
  *   focus -> --ring                   radiusControl -> --radius
  *   sidebar: surfaceMuted, text, primary, textOnPrimary, surfaceHover, border, focus
  *
@@ -59,7 +60,7 @@
   --muted-foreground: #a1a1aa;
   --accent: #232329;
   --accent-foreground: #f4f4f6;
-  --destructive: #b42327;
+  --destructive: #ff8a8d;
   --border: #2a2a30;
   --input: #2a2a30;
   --ring: rgba(169, 139, 255, 0.35);

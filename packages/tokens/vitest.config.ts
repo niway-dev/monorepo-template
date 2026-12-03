@@ -3,8 +3,10 @@ import { defineConfig, type Plugin } from "vitest/config";
 
 /**
  * `defineVars` is a compile-time call: the StyleX Babel plugin must transform
- * `*.stylex.ts` before the module runs. The options match every other StyleX
- * transform in this repo (`dev: false`), so the class names agree.
+ * `*.stylex.ts` before the module runs. This config only sets `dev: false`.
+ * It does not import the shared `packages/web-ui/stylex.options.cjs`, so the
+ * class names are not guaranteed to match web-ui. The tests only check that
+ * the properties exist, so that does not matter here.
  */
 const styleXTransform: Plugin = {
   name: "stylex-babel",

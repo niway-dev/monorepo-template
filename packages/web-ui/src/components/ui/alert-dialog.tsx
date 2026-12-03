@@ -64,14 +64,8 @@ const styles = stylex.create({
     maxWidth: "20rem",
   },
   description: {
-    ":is(a)": {
-      color: {
-        ":hover": colors.foreground,
-        default: "inherit",
-      },
-      textDecoration: "underline",
-      textUnderlineOffset: "3px",
-    },
+    // Link underline and hover are not set here: StyleX has no descendant selectors,
+    // so style links where they are rendered.
     color: colors.mutedForeground,
     fontFamily: "inherit",
     fontSize: "0.875rem",
@@ -155,10 +149,8 @@ const styles = stylex.create({
     },
   },
   media: {
-    ":is(svg)": {
-      height: "1.5rem",
-      width: "1.5rem",
-    },
+    // The icon size is not set here: StyleX has no descendant selectors, so size the
+    // icon at the call site (for example with className="size-6").
     alignItems: "center",
     backgroundColor: colors.muted,
     borderRadius: radius.md,
@@ -193,7 +185,7 @@ const styles = stylex.create({
     backdropFilter: "blur(4px)",
     backgroundColor: "color-mix(in oklab, black 10%, transparent)",
     inset: 0,
-    isolate: "isolate",
+    isolation: "isolate",
     position: "fixed",
     zIndex: 50,
   },

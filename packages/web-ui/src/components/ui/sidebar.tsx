@@ -73,6 +73,7 @@ const s = stylex.create({
     fontWeight: 500,
     height: "2rem",
     outline: "none",
+    boxShadow: { ":focus-visible": `0 0 0 2px ${colors.sidebarRing}`, default: "none" },
     paddingInline: "0.5rem",
   },
   header: {
@@ -119,6 +120,7 @@ const s = stylex.create({
     insetInlineEnd: "0.25rem",
     justifyContent: "center",
     outline: "none",
+    boxShadow: { ":focus-visible": `0 0 0 2px ${colors.sidebarRing}`, default: "none" },
     padding: 0,
     position: "absolute",
     top: "0.375rem",
@@ -157,6 +159,7 @@ const s = stylex.create({
     fontWeight: 400,
     gap: "0.5rem",
     outline: "none",
+    boxShadow: { ":focus-visible": `0 0 0 2px ${colors.sidebarRing}`, default: "none" },
     overflow: "hidden",
     padding: "0.5rem",
     textAlign: "start",
@@ -209,6 +212,7 @@ const s = stylex.create({
     height: "1.75rem",
     minWidth: 0,
     outline: "none",
+    boxShadow: { ":focus-visible": `0 0 0 2px ${colors.sidebarRing}`, default: "none" },
     overflow: "hidden",
     paddingInline: "0.5rem",
     textDecorationLine: "none",
@@ -415,7 +419,15 @@ const Sidebar = ({
           data-sidebar="sidebar"
           data-slot="sidebar"
           side={side}
-          style={s.mobileContent}
+          {...props}
+          className={className}
+          style={
+            {
+              ...s.mobileContent,
+              ...style,
+              "--sidebar-width": SIDEBAR_WIDTH,
+            } as React.CSSProperties as StyleXStyles
+          }
         >
           <SheetHeader style={s.mobileHeader}>
             <SheetTitle>Sidebar</SheetTitle>
@@ -436,18 +448,17 @@ const Sidebar = ({
   const offcanvas = collapsed && collapsible === "offcanvas";
 
   let width = "var(--sidebar-width)";
-  if (offcanvas) {
-    width = "0";
-  } else if (collapsed && collapsible === "icon") {
+  if (collapsed && collapsible === "icon") {
     width = "var(--sidebar-width-icon)";
   }
+  // The gap reserves layout space; an off-canvas panel reserves none.
+  const gapWidth = offcanvas ? "0" : width;
+  // An off-canvas panel keeps its full width and moves out by that width.
+  const offset: React.CSSProperties = offcanvas
+    ? { [side]: "calc(var(--sidebar-width) * -1)" }
+    : {};
 
   const gap = stylex.props(s.gap);
-  let offset: React.CSSProperties = {};
-  if (offcanvas) {
-    offset =
-      side === "left" ? { transform: "translateX(-100%)" } : { transform: "translateX(100%)" };
-  }
 
   return (
     <div
@@ -457,7 +468,11 @@ const Sidebar = ({
       data-state={state}
       data-variant={variant}
     >
-      <div className={gap.className} data-slot="sidebar-gap" style={{ ...gap.style, width }} />
+      <div
+        className={gap.className}
+        data-slot="sidebar-gap"
+        style={{ ...gap.style, width: gapWidth }}
+      />
       <div
         {...stylex.props(
           s.container,

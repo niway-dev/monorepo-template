@@ -5,18 +5,15 @@ import { mergeProps } from "@base-ui/react/merge-props";
 import { useRender } from "@base-ui/react/use-render";
 import { create, props as stylexProps } from "@stylexjs/stylex";
 import type { StyleXStyles } from "@stylexjs/stylex";
+import type * as React from "react";
 
 import { colors, radius } from "@/lib/tokens.stylex";
 import { customClassName } from "@/lib/utils.stylex";
 
+// Icon sizing is not set here: StyleX has no descendant selectors, so size the icon at
+// the call site (for example with className="size-4").
 const styles = create({
   base: {
-    ":is(svg)": {
-      flexShrink: 0,
-      height: "1rem",
-      pointerEvents: "none",
-      width: "1rem",
-    },
     alignItems: "center",
     backgroundClip: "padding-box",
     borderRadius: radius.md,
@@ -121,39 +118,23 @@ const styles = create({
     color: colors.secondaryForeground,
   },
   sizeDefault: {
-    ":is(svg)": {
-      height: "1rem",
-      width: "1rem",
-    },
     gap: "0.375rem",
     height: "2rem",
     paddingInline: "0.625rem",
   },
   sizeIcon: {
-    ":is(svg)": {
-      height: "1rem",
-      width: "1rem",
-    },
     height: "2rem",
     paddingBlock: 0,
     paddingInline: 0,
     width: "2rem",
   },
   sizeIconLg: {
-    ":is(svg)": {
-      height: "1.125rem",
-      width: "1.125rem",
-    },
     height: "2.25rem",
     paddingBlock: 0,
     paddingInline: 0,
     width: "2.25rem",
   },
   sizeIconSm: {
-    ":is(svg)": {
-      height: "0.875rem",
-      width: "0.875rem",
-    },
     borderRadius: `min(${radius.md}, 12px)`,
     height: "1.75rem",
     paddingBlock: 0,
@@ -161,10 +142,6 @@ const styles = create({
     width: "1.75rem",
   },
   sizeIconXs: {
-    ":is(svg)": {
-      height: "0.75rem",
-      width: "0.75rem",
-    },
     borderRadius: `min(${radius.md}, 10px)`,
     height: "1.5rem",
     paddingBlock: 0,
@@ -172,19 +149,11 @@ const styles = create({
     width: "1.5rem",
   },
   sizeLg: {
-    ":is(svg)": {
-      height: "1.125rem",
-      width: "1.125rem",
-    },
     gap: "0.375rem",
     height: "2.25rem",
     paddingInline: "0.625rem",
   },
   sizeSm: {
-    ":is(svg)": {
-      height: "1rem",
-      width: "1rem",
-    },
     borderRadius: `min(${radius.md}, 12px)`,
     fontSize: "0.8rem",
     gap: "0.25rem",
@@ -192,10 +161,6 @@ const styles = create({
     paddingInline: "0.625rem",
   },
   sizeXs: {
-    ":is(svg)": {
-      height: "0.75rem",
-      width: "0.75rem",
-    },
     borderRadius: `min(${radius.md}, 10px)`,
     fontSize: "0.75rem",
     gap: "0.25rem",
@@ -236,11 +201,12 @@ const sizeStyles: Record<ButtonSize, StyleXStyles> = {
   xs: styles.sizeXs,
 };
 
-export type ButtonProps = Omit<ButtonPrimitive.Props, "style"> & {
+export type ButtonProps = Omit<React.ComponentProps<"button">, "style"> & {
   variant?: ButtonVariant;
   size?: ButtonSize;
   className?: string;
   style?: StyleXStyles;
+  render?: ButtonPrimitive.Props["render"];
 };
 
 const Button = ({

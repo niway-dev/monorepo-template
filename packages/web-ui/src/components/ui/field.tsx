@@ -113,15 +113,23 @@ const styles = stylex.create({
 
 type FieldOrientation = "vertical" | "horizontal" | "responsive";
 
+// Props for a styled element: `style` is StyleX styles, not inline CSS, because it goes to stylex.props.
+type StyleXProps<T extends keyof React.JSX.IntrinsicElements> = Omit<
+  React.ComponentProps<T>,
+  "style"
+> & {
+  style?: StyleXStyles;
+};
+
 const orientationStyles: Record<FieldOrientation, StyleXStyles> = {
   horizontal: styles.horizontal,
   responsive: styles.responsive,
   vertical: styles.vertical,
 };
 
-const FieldSet = ({ className, style, ...props }: React.ComponentProps<"fieldset">) => (
+const FieldSet = ({ className, style, ...props }: StyleXProps<"fieldset">) => (
   <fieldset
-    {...stylex.props(styles.set, customClassName(className), style as StyleXStyles)}
+    {...stylex.props(styles.set, customClassName(className), style)}
     data-slot="field-set"
     {...props}
   />
@@ -132,13 +140,13 @@ const FieldLegend = ({
   style,
   variant = "legend",
   ...props
-}: React.ComponentProps<"legend"> & { variant?: "legend" | "label" }) => (
+}: StyleXProps<"legend"> & { variant?: "legend" | "label" }) => (
   <legend
     {...stylex.props(
       styles.legend,
       variant === "label" ? styles.legendLabel : styles.legendLegend,
       customClassName(className),
-      style as StyleXStyles,
+      style,
     )}
     data-slot="field-legend"
     data-variant={variant}
@@ -146,9 +154,9 @@ const FieldLegend = ({
   />
 );
 
-const FieldGroup = ({ className, style, ...props }: React.ComponentProps<"div">) => (
+const FieldGroup = ({ className, style, ...props }: StyleXProps<"div">) => (
   <div
-    {...stylex.props(styles.group, customClassName(className), style as StyleXStyles)}
+    {...stylex.props(styles.group, customClassName(className), style)}
     data-slot="field-group"
     {...props}
   />
@@ -159,13 +167,13 @@ const Field = ({
   style,
   orientation = "vertical",
   ...props
-}: React.ComponentProps<"div"> & { orientation?: FieldOrientation }) => (
+}: StyleXProps<"div"> & { orientation?: FieldOrientation }) => (
   <div
     {...stylex.props(
       styles.fieldBase,
       orientationStyles[orientation],
       customClassName(className),
-      style as StyleXStyles,
+      style,
     )}
     data-orientation={orientation}
     data-slot="field"
@@ -174,9 +182,9 @@ const Field = ({
   />
 );
 
-const FieldContent = ({ className, style, ...props }: React.ComponentProps<"div">) => (
+const FieldContent = ({ className, style, ...props }: StyleXProps<"div">) => (
   <div
-    {...stylex.props(styles.content, customClassName(className), style as StyleXStyles)}
+    {...stylex.props(styles.content, customClassName(className), style)}
     data-slot="field-content"
     {...props}
   />
@@ -190,28 +198,28 @@ const FieldLabel = ({ className, ...props }: React.ComponentProps<typeof Label>)
   />
 );
 
-const FieldTitle = ({ className, style, ...props }: React.ComponentProps<"div">) => (
+const FieldTitle = ({ className, style, ...props }: StyleXProps<"div">) => (
   <div
-    {...stylex.props(styles.title, customClassName(className), style as StyleXStyles)}
+    {...stylex.props(styles.title, customClassName(className), style)}
     data-slot="field-label"
     {...props}
   />
 );
 
-const FieldDescription = ({ className, style, ...props }: React.ComponentProps<"p">) => (
+const FieldDescription = ({ className, style, ...props }: StyleXProps<"p">) => (
   <p
-    {...stylex.props(styles.description, customClassName(className), style as StyleXStyles)}
+    {...stylex.props(styles.description, customClassName(className), style)}
     data-slot="field-description"
     {...props}
   />
 );
 
-const FieldSeparator = ({ children, className, style, ...props }: React.ComponentProps<"div">) => {
+const FieldSeparator = ({ children, className, style, ...props }: StyleXProps<"div">) => {
   const line = stylex.props(styles.separatorLine);
   const content = stylex.props(styles.separatorContent);
   return (
     <div
-      {...stylex.props(styles.separator, customClassName(className), style as StyleXStyles)}
+      {...stylex.props(styles.separator, customClassName(className), style)}
       data-content={Boolean(children)}
       data-slot="field-separator"
       {...props}
@@ -236,7 +244,7 @@ const FieldError = ({
   children,
   errors,
   ...props
-}: React.ComponentProps<"div"> & {
+}: StyleXProps<"div"> & {
   errors?: ({ message?: string } | undefined)[];
 }) => {
   const content = useMemo(() => {
@@ -264,7 +272,7 @@ const FieldError = ({
   }
   return (
     <div
-      {...stylex.props(styles.error, customClassName(className), style as StyleXStyles)}
+      {...stylex.props(styles.error, customClassName(className), style)}
       data-slot="field-error"
       role="alert"
       {...props}

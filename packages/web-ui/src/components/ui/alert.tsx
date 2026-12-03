@@ -14,12 +14,8 @@ const styles = stylex.create({
     top: "0.5rem",
   },
   base: {
-    ":is(svg)": {
-      flexShrink: 0,
-      height: "1rem",
-      marginTop: "0.125rem",
-      width: "1rem",
-    },
+    // Icon sizing is not set here: StyleX has no descendant selectors, so size the
+    // icon at the call site (for example lucide's `size={16}`).
     borderColor: colors.border,
     borderRadius: radius.md,
     borderStyle: "solid",
@@ -77,11 +73,17 @@ const AlertContext = React.createContext<{
   variant: "default",
 });
 
-const hasDirectSvgChild = (children: React.ReactNode): boolean =>
-  React.Children.toArray(children).some(
-    (child) =>
-      React.isValidElement(child) && (child.type === "svg" || typeof child.type === "function"),
-  );
+// A direct child counts as the icon when it is an <svg> or any component other than the
+// alert's own parts. Icon libraries (lucide's forwardRef objects) carry no reliable name,
+// so excluding AlertTitle, AlertDescription and AlertAction is the robust test.
+const hasDirectIconChild = (children: React.ReactNode): boolean =>
+  React.Children.toArray(children).some((child) => {
+    if (!React.isValidElement(child)) return false;
+    if (typeof child.type === "string") return child.type === "svg";
+    return (
+      child.type !== AlertTitle && child.type !== AlertDescription && child.type !== AlertAction
+    );
+  });
 
 export type AlertProps = Omit<React.ComponentProps<"div">, "style"> & {
   variant?: AlertVariant;
@@ -89,7 +91,7 @@ export type AlertProps = Omit<React.ComponentProps<"div">, "style"> & {
 };
 
 const Alert = ({ variant = "default", className, style, children, ...props }: AlertProps) => {
-  const hasIcon = hasDirectSvgChild(children);
+  const hasIcon = hasDirectIconChild(children);
   return (
     <AlertContext.Provider value={{ hasIcon, variant }}>
       <div

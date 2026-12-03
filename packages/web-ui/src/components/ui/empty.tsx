@@ -50,13 +50,9 @@ const styles = stylex.create({
     gap: "0.5rem",
     maxWidth: "24rem",
   },
+  // Icon sizing is not set here: StyleX has no descendant selectors, so size the icon at
+  // the call site (for example with className="size-4").
   mediaBase: {
-    ":is(svg)": {
-      flexShrink: 0,
-      height: "1rem",
-      pointerEvents: "none",
-      width: "1rem",
-    },
     alignItems: "center",
     display: "flex",
     flexShrink: 0,
@@ -67,12 +63,6 @@ const styles = stylex.create({
     backgroundColor: "transparent",
   },
   mediaIcon: {
-    ":is(svg)": {
-      flexShrink: 0,
-      height: "1rem",
-      pointerEvents: "none",
-      width: "1rem",
-    },
     alignItems: "center",
     backgroundColor: colors.muted,
     borderRadius: radius.md,
@@ -158,7 +148,7 @@ const EmptyTitle = ({ className, style, ...props }: EmptyTitleProps) => (
   />
 );
 
-export type EmptyDescriptionProps = Omit<React.ComponentProps<"p">, "style"> & {
+export type EmptyDescriptionProps = Omit<React.ComponentProps<"div">, "style"> & {
   className?: string;
   style?: StyleXStyles;
 };

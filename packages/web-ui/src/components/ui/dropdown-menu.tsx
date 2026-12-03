@@ -289,16 +289,11 @@ const DropdownMenuLabel = ({
   style,
   inset,
   ...props
-}: React.ComponentProps<"div"> & { inset?: boolean }) => (
+}: Omit<React.ComponentProps<"div">, "style"> & { inset?: boolean; style?: StyleXStyles }) => (
   <div
     data-slot="dropdown-menu-label"
     data-inset={inset ? "" : undefined}
-    {...stylex.props(
-      styles.label,
-      inset && styles.labelInset,
-      customClassName(className),
-      style as StyleXStyles,
-    )}
+    {...stylex.props(styles.label, inset && styles.labelInset, customClassName(className), style)}
     {...props}
   />
 );
@@ -307,20 +302,25 @@ const DropdownMenuSeparator = ({
   className,
   style,
   ...props
-}: Omit<React.ComponentProps<typeof MenuPrimitive.Separator>, "className"> & {
+}: Omit<React.ComponentProps<typeof MenuPrimitive.Separator>, "className" | "style"> & {
   className?: string;
+  style?: StyleXStyles;
 }) => (
   <MenuPrimitive.Separator
     data-slot="dropdown-menu-separator"
-    {...stylex.props(styles.separator, customClassName(className), style as StyleXStyles)}
+    {...stylex.props(styles.separator, customClassName(className), style)}
     {...props}
   />
 );
 
-const DropdownMenuShortcut = ({ className, style, ...props }: React.ComponentProps<"span">) => (
+const DropdownMenuShortcut = ({
+  className,
+  style,
+  ...props
+}: Omit<React.ComponentProps<"span">, "style"> & { style?: StyleXStyles }) => (
   <span
     data-slot="dropdown-menu-shortcut"
-    {...stylex.props(styles.shortcut, customClassName(className), style as StyleXStyles)}
+    {...stylex.props(styles.shortcut, customClassName(className), style)}
     {...props}
   />
 );

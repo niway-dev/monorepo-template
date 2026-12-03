@@ -1,68 +1,52 @@
 # @monorepo-template/tokens
 
-One typed TS source of truth for the design tokens, generating the CSS custom
-properties consumed by the web apps (and, once you connect it, a theme object
-for React Native). Dark + light, `--mt-*` prefixed so they never collide with
-shadcn's own variables.
+Design tokens for the monorepo, in two forms:
 
-This package ships **standalone** — nothing is wired into the apps yet. Connect
-it where you need it using the snippets below.
+- **StyleX tokens** (`stylex/tokens.stylex.ts`): the Niway light and dark values
+  as `defineVars` / `createTheme`. Web apps and web-ui components import them
+  with `stylex.props`.
+- **shadcn CSS variables** (`css/theme.css`): the `--background`, `--primary`,
+  `--destructive`… variables that the web-ui components read, with the Niway
+  values. Dark mode is the `.dark` class.
 
-## What's inside
+There is also an older `--mt-*` generator (`src/`, `css/tokens.css`) that is
+not wired into the apps.
 
-```
-src/
-  types.ts        # BASE_TOKEN_NAMES, THEME_TOKEN_NAMES, TokenSet (type-enforced parity)
-  base.ts         # theme-invariant tokens: radius, font-sans
-  themes/light.ts # default (:root)
-  themes/dark.ts  # applied under .dark
-  generate.ts     # TS -> CSS generator (zero deps)
-  index.ts        # exports base, light, dark, generateCss + types
-css/tokens.css    # GENERATED + committed (run `bun run generate` after editing tokens)
-```
+## Exports
 
-Exports: `@monorepo-template/tokens` (TS objects) · `@monorepo-template/tokens/css`
-(the stylesheet).
+| Import                                    | Resolves to                        |
+| ----------------------------------------- | ---------------------------------- |
+| `@monorepo-template/tokens/tokens.stylex` | `stylex/tokens.stylex.ts`          |
+| `@monorepo-template/tokens/stylex`        | same file as above                 |
+| `@monorepo-template/tokens/css/theme.css` | shadcn variables (light + `.dark`) |
+| `@monorepo-template/tokens/css`           | `--mt-*` stylesheet (generated)    |
+| `@monorepo-template/tokens`               | `--mt-*` TS objects                |
 
-## Editing tokens
+The `files` list publishes `css`, `dist`, `src` and `stylex`.
 
-Edit `src/base.ts` or `src/themes/*.ts`, then regenerate the CSS:
+## Rebranding
+
+Change the values in two places, and keep them equal:
+
+1. `stylex/tokens.stylex.ts`: the light `tokens` and the `darkTheme` overrides.
+2. `css/theme.css`: the `:root` and `.dark` blocks.
+
+`src/theme.test.ts` checks that `theme.css` defines every variable the
+components read, and pins the Niway values. Update the pinned values with the
+rebrand.
+
+## Using the shadcn components
+
+web-ui's components in `src/components/ui` come from the shadcn-cssinjs
+registry. Add a new one with:
 
 ```bash
-bun run generate   # rewrites css/tokens.css
-bun run test       # drift test fails if you forgot to regenerate
+bunx shadcn@latest add https://shadcn-cssinjs.com/r/<name>.json
 ```
 
-`light` and `dark` are both `TokenSet`, so a missing token is a compile error.
+Then export it from `packages/web-ui/src/index.ts`.
 
-## Connecting it (web — feed shadcn)
+## Editing the `--mt-*` tokens
 
-Import the token CSS in your web-ui stylesheet and map shadcn's semantic
-variables to the tokens. Because `--mt-*` already switches under `.dark`, the
-mapping is declared once in `:root` and follows the active theme:
-
-```css
-/* packages/web-ui/src/styles.css */
-@import "@monorepo-template/tokens/css";
-
-:root {
-  --background: var(--mt-background);
-  --foreground: var(--mt-foreground);
-  --primary: var(--mt-primary);
-  --border: var(--mt-border);
-  --radius: var(--mt-radius);
-  /* …map the rest of shadcn's vars the same way */
-}
-```
-
-Add `"@monorepo-template/tokens": "workspace:*"` to `web-ui`'s dependencies.
-
-## Connecting it (React Native — later)
-
-RN can't render `oklch()`, so the mobile theme needs hex-derived values. That
-consumption path (a resolved `{ light, dark }` theme object + an Expo
-`ThemeProvider`) is a follow-up. For now the raw typed objects are importable:
-
-```ts
-import { light, dark } from "@monorepo-template/tokens";
-```
+Edit `src/base.ts` or `src/themes/*.ts`, then run `bun run generate` to rewrite
+`css/tokens.css`. `bun run test` fails if the committed CSS is stale.

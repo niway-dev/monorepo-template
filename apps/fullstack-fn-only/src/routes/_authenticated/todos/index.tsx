@@ -65,6 +65,11 @@ const styles = stylex.create({
     alignItems: "center",
     gap: tokens.space3,
   },
+  skeletonLine: {
+    flexGrow: 1,
+    height: tokens.space5,
+    borderRadius: tokens.radiusControl,
+  },
   skeletonBox: {
     width: "20px",
     height: "20px",
@@ -206,7 +211,7 @@ function TodosPage() {
             {Array.from({ length: 3 }).map((_, i) => (
               <div key={`skeleton-${i}`} {...stylex.props(styles.skeletonRow)}>
                 <Skeleton style={styles.skeletonBox} />
-                <Skeleton style={styles.flexGrow} />
+                <Skeleton style={styles.skeletonLine} />
               </div>
             ))}
           </CardContent>

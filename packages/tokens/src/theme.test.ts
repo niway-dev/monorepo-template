@@ -66,4 +66,10 @@ describe("theme.css", () => {
     expect(valueOf(dark, "--background")).toBe("#0b0b0d");
     expect(valueOf(dark, "--foreground")).toBe("#f4f4f6");
   });
+
+  it("uses the text-safe danger color for dark --destructive", () => {
+    // web-ui reads --destructive as text color (alerts, field errors), so dark
+    // mode needs the readable `danger` token, not the darker `dangerFill` fill.
+    expect(valueOf(dark, "--destructive")).toBe("#ff8a8d");
+  });
 });

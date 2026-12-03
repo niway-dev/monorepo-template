@@ -1,11 +1,12 @@
 {
   "name": "@monorepo-template/tokens",
   "version": "1.0.0",
-  "description": "Design tokens: one typed TS source generating the CSS custom properties (--mt-* prefixed) that feed web-ui's shadcn theme, dark + light",
+  "description": "Design tokens: Niway StyleX tokens (stylex/tokens.stylex.ts) and the shadcn CSS variables (css/theme.css) that web-ui components read, light and dark",
   "files": [
     "css",
     "dist",
-    "src"
+    "src",
+    "stylex"
   ],
   "type": "module",
   "sideEffects": [
