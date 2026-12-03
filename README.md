@@ -123,7 +123,7 @@ monorepo-template/
 │   ├── infra-auth/        # Better Auth configuration
 │   ├── infra-cloudflare/  # Worker-to-Worker proxy + Service Binding fetch (client-server)
 │   ├── infra-env/         # Zod env schemas per app type
-│   ├── web-ui/            # Shared React UI components (shadcn/ui)
+│   ├── web-ui/            # Shared React UI components (shadcn-cssinjs on StyleX)
 │   ├── i18n/              # Message catalogs + React provider + non-React core
 │   ├── tokens/            # Design tokens -> CSS custom properties (web + desktop)
 │   └── config/            # Shared TypeScript configuration

@@ -162,6 +162,9 @@ function survivingUnusedPackages(config: PatternConfig, keepDesktop: boolean): s
 
 // Frontend build tooling — dead weight in a backend-only pattern.
 const WEB_TOOLING_CATALOG = [
+  // Only web apps and web-ui compile StyleX to CSS. @stylexjs/stylex and the Babel plugin stay:
+  // packages/tokens depends on them and survives in patterns that keep a desktop app.
+  "@stylexjs/postcss-plugin",
   "@vitejs/plugin-react",
   "vite",
   "@orpc/client",
@@ -486,7 +489,9 @@ const PATTERNS: Record<Pattern, PatternConfig> = {
       ...ELYSIA_CATALOG,
       ...HONO_ORPC_CATALOG,
       ...CONVEX_CATALOG,
-      // Both desktop apps bring their own React toolchain in their package.json.
+      // Both desktop apps bring their own React toolchain in their package.json, and their
+      // renderers use CSS Modules, so the StyleX PostCSS plugin goes with web-ui.
+      "@stylexjs/postcss-plugin",
       "wrangler",
       "@better-auth/expo",
       "better-auth",
