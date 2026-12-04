@@ -45,8 +45,6 @@ interface PatternConfig {
   remove: string[];
   scriptsRemove: string[];
   catalogRemove: string[];
-  envSchemasRemove: string[];
-  envFilesToDelete: string[];
   dbEnvSource: string;
   ciAppDir: string;
   ciNeedsBackend: boolean;
@@ -199,11 +197,6 @@ const PATTERNS: Record<Pattern, PatternConfig> = {
       "generate:convex-jwt-keys",
     ],
     catalogRemove: [...HONO_ORPC_CATALOG, ...CONVEX_CATALOG],
-    envSchemasRemove: ["fullstackServerEnvSchema", "fullstackConvexClientEnvSchema"],
-    envFilesToDelete: [
-      "packages/infra-env/src/fullstack-server.ts",
-      "packages/infra-env/src/fullstack-convex-client.ts",
-    ],
     dbEnvSource: "apps/server-elysia/.env",
     ciAppDir: "apps/web-elysia",
     ciNeedsBackend: true,
@@ -244,11 +237,6 @@ const PATTERNS: Record<Pattern, PatternConfig> = {
       "generate:convex-jwt-keys",
     ],
     catalogRemove: [...ELYSIA_CATALOG, ...CONVEX_CATALOG],
-    envSchemasRemove: ["fullstackServerEnvSchema", "fullstackConvexClientEnvSchema"],
-    envFilesToDelete: [
-      "packages/infra-env/src/fullstack-server.ts",
-      "packages/infra-env/src/fullstack-convex-client.ts",
-    ],
     dbEnvSource: "apps/server-hono/.env",
     ciAppDir: "apps/web-hono",
     ciNeedsBackend: true,
@@ -300,18 +288,6 @@ const PATTERNS: Record<Pattern, PatternConfig> = {
       ...WEB_TOOLING_CATALOG,
       "@better-auth/expo",
     ],
-    envSchemasRemove: [
-      "fullstackServerEnvSchema",
-      "fullstackConvexClientEnvSchema",
-      "webServerEnvSchema",
-      "webClientEnvSchema",
-    ],
-    envFilesToDelete: [
-      "packages/infra-env/src/fullstack-server.ts",
-      "packages/infra-env/src/fullstack-convex-client.ts",
-      "packages/infra-env/src/web-server.ts",
-      "packages/infra-env/src/web-client.ts",
-    ],
     dbEnvSource: "apps/server-hono/.env",
     // The Worker *is* the app here, so it deploys through the standard app step —
     // there is no separate backend to append.
@@ -352,18 +328,6 @@ const PATTERNS: Record<Pattern, PatternConfig> = {
       "generate:convex-jwt-keys",
     ],
     catalogRemove: [...ELYSIA_CATALOG, ...HONO_ORPC_CATALOG, ...CONVEX_CATALOG, "wrangler"],
-    envSchemasRemove: [
-      "serverEnvSchema",
-      "webServerEnvSchema",
-      "webClientEnvSchema",
-      "fullstackConvexClientEnvSchema",
-    ],
-    envFilesToDelete: [
-      "packages/infra-env/src/server.ts",
-      "packages/infra-env/src/web-server.ts",
-      "packages/infra-env/src/web-client.ts",
-      "packages/infra-env/src/fullstack-convex-client.ts",
-    ],
     dbEnvSource: "apps/fullstack-fn-only/.env",
     ciAppDir: "apps/fullstack-fn-only",
     ciNeedsBackend: false,
@@ -371,6 +335,12 @@ const PATTERNS: Record<Pattern, PatternConfig> = {
     ciBuildEnv: {
       DATABASE_URL: "postgresql://placeholder:placeholder@localhost:5432/placeholder",
       BETTER_AUTH_SECRET: "placeholder-secret-for-build-validation",
+      // Varlock validates every required schema item when Vite builds, so the build
+      // needs all of the app's variables, not only the ones the code reads at build time.
+      BETTER_AUTH_URL: "http://localhost:3002",
+      JWT_PRIVATE_JWK:
+        '{"kty":"RSA","n":"placeholder","e":"AQAB","kid":"placeholder","alg":"RS256","use":"sig"}',
+      JWT_KID: "placeholder-kid",
     },
     ciDeployVars: [],
     ciDeploySecrets: [
@@ -378,6 +348,9 @@ const PATTERNS: Record<Pattern, PatternConfig> = {
       "CLOUDFLARE_ACCOUNT_ID",
       "DATABASE_URL",
       "BETTER_AUTH_SECRET",
+      "BETTER_AUTH_URL",
+      "JWT_PRIVATE_JWK",
+      "JWT_KID",
     ],
     deploy: "cloudflare",
   },
@@ -405,12 +378,6 @@ const PATTERNS: Record<Pattern, PatternConfig> = {
     // NOTE: keep `wrangler` — the Convex fullstack app deploys to Cloudflare Workers
     // (apps/fullstack-fn-and-convex/wrangler.jsonc), unlike the fn-only pattern.
     catalogRemove: [...ELYSIA_CATALOG, ...HONO_ORPC_CATALOG],
-    envSchemasRemove: ["serverEnvSchema", "webServerEnvSchema", "webClientEnvSchema"],
-    envFilesToDelete: [
-      "packages/infra-env/src/server.ts",
-      "packages/infra-env/src/web-server.ts",
-      "packages/infra-env/src/web-client.ts",
-    ],
     dbEnvSource: "apps/fullstack-fn-and-convex/.env",
     ciAppDir: "apps/fullstack-fn-and-convex",
     ciNeedsBackend: false,
@@ -462,7 +429,6 @@ const PATTERNS: Record<Pattern, PatternConfig> = {
       "packages/infra-auth",
       "packages/infra-cloudflare",
       "packages/infra-db",
-      "packages/infra-env",
       "packages/config",
     ],
     scriptsRemove: [
@@ -495,10 +461,10 @@ const PATTERNS: Record<Pattern, PatternConfig> = {
       "wrangler",
       "@better-auth/expo",
       "better-auth",
+      // Varlock reads the Cloudflare apps' schemas; the desktop apps have none.
+      "varlock",
+      "@varlock/cloudflare-integration",
     ],
-    // infra-env is deleted wholesale, so there are no individual schemas to prune.
-    envSchemasRemove: [],
-    envFilesToDelete: [],
     // Nothing reads a database URL, but the field is required; it is unused
     // because every db:* script is removed above.
     dbEnvSource: "apps/desktop-electron/.env",
@@ -529,33 +495,6 @@ function resolvePatternConfig(pattern: Pattern, desktop: DesktopRuntime | null):
     ciAppDir: app.dir,
   };
 }
-
-// ---------------------------------------------------------------------------
-// Env schema -> file mapping
-// ---------------------------------------------------------------------------
-
-const ENV_SCHEMA_MAP: Record<string, { exportLine: string; file: string }> = {
-  fullstackServerEnvSchema: {
-    exportLine: 'export { fullstackServerEnvSchema } from "./fullstack-server";',
-    file: "packages/infra-env/src/fullstack-server.ts",
-  },
-  fullstackConvexClientEnvSchema: {
-    exportLine: 'export { fullstackConvexClientEnvSchema } from "./fullstack-convex-client";',
-    file: "packages/infra-env/src/fullstack-convex-client.ts",
-  },
-  serverEnvSchema: {
-    exportLine: 'export { serverEnvSchema } from "./server";',
-    file: "packages/infra-env/src/server.ts",
-  },
-  webClientEnvSchema: {
-    exportLine: 'export { webClientEnvSchema } from "./web-client";',
-    file: "packages/infra-env/src/web-client.ts",
-  },
-  webServerEnvSchema: {
-    exportLine: 'export { webServerEnvSchema } from "./web-server";',
-    file: "packages/infra-env/src/web-server.ts",
-  },
-};
 
 // ---------------------------------------------------------------------------
 // Helpers
@@ -641,7 +580,7 @@ Architecture, TypeScript, Bun, and Turborepo.
 
 \`\`\`bash
 bun install
-# copy each app's .env.example -> .env and fill it in${hasDatabase ? "\nbun run db:push" : ""}
+# fill in each app's .env (or .env.local) next to its .env.schema, or run \`bun run env:pull\`${hasDatabase ? "\nbun run db:push" : ""}
 bun run dev
 \`\`\`
 
@@ -679,7 +618,6 @@ const PACKAGE_PURPOSE: Record<string, string> = {
   "infra-db": "Drizzle schemas, repositories, mappers, Neon client",
   "infra-auth": "Better Auth base config",
   "infra-cloudflare": "Service Binding fetch + proxy handler (client-server patterns)",
-  "infra-env": "Zod env schemas (one per app)",
   "convex-api": "Convex functions for the web app (Convex pattern)",
   "convex-auth-api": "Convex functions + Better-Auth-in-Convex (mobile-convex)",
   "web-ui": "Shared React UI (shadcn-cssinjs on StyleX) — exports built dist/",
@@ -695,7 +633,6 @@ const PACKAGE_ORDER = [
   "infra-db",
   "infra-auth",
   "infra-cloudflare",
-  "infra-env",
   "convex-api",
   "convex-auth-api",
   "web-ui",
@@ -1498,48 +1435,21 @@ async function main() {
 
   await writeJson("package.json", pkg);
 
-  // --- Step 4: Clean up infra-env ---
-
-  console.log("\n[4/8] Cleaning up infra-env schemas...");
-  // A pattern can delete infra-env wholesale (desktop-local-first has no env to
-  // validate); rewriting its index.ts would then recreate the package.
-  const infraEnvSurvives = !toDelete.includes("packages/infra-env");
-  for (const schema of config.envSchemasRemove) {
-    const info = ENV_SCHEMA_MAP[schema];
-    if (info && removeFile(info.file)) {
-      console.log(`  Deleted ${info.file}`);
-    }
-  }
-
-  // Regenerate index.ts with only the kept exports
-  const keepExports = ['export { commaSeparatedList } from "./transforms";'];
-  for (const [schemaName, info] of Object.entries(ENV_SCHEMA_MAP)) {
-    if (!config.envSchemasRemove.includes(schemaName)) {
-      keepExports.push(info.exportLine);
-    }
-  }
-  if (infraEnvSurvives) {
-    await writeText("packages/infra-env/src/index.ts", keepExports.join("\n") + "\n");
-    console.log("  Updated packages/infra-env/src/index.ts");
-  } else {
-    console.log("  Skipped (infra-env is not part of this pattern)");
-  }
-
-  // --- Step 4b: Pattern-specific source fixups ---
+  // --- Step 4: Pattern-specific source fixups ---
 
   if (config.postProcess) {
-    console.log("\n[4b/8] Applying pattern-specific fixups...");
+    console.log("\n[4/8] Applying pattern-specific fixups...");
     await config.postProcess();
   }
 
-  // --- Step 4c: Drop Expo wiring when a client-server pattern loses mobile ---
+  // --- Step 4b: Drop Expo wiring when a client-server pattern loses mobile ---
   // Only client-server patterns keep a server-* app AND pair with mobile
   // (mobileApp !== null). The backend-only pattern (mobileApp === null) already
   // strips Expo in its own postProcess, so it is excluded here.
   if (!keepMobile && config.mobileApp !== null) {
     const serverApp = config.keep.find((k) => k.startsWith("apps/server"));
     if (serverApp) {
-      console.log("\n[4c/8] Dropping Expo wiring (mobile removed)...");
+      console.log("\n[4b/8] Dropping Expo wiring (mobile removed)...");
       await stripExpoFromServerApp(serverApp);
     }
   }

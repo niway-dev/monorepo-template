@@ -97,6 +97,9 @@ jobs:
         env:
           DATABASE_URL: postgresql://placeholder:placeholder@localhost:5432/placeholder
           BETTER_AUTH_SECRET: placeholder-secret-for-build-validation
+          BETTER_AUTH_URL: http://localhost:3002
+          JWT_PRIVATE_JWK: '{"kty":"RSA","n":"placeholder","e":"AQAB","kid":"placeholder","alg":"RS256","use":"sig"}'
+          JWT_KID: placeholder-kid
         run: bun run build
 
       - name: Build fullstack-fn-and-convex

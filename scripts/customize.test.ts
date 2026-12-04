@@ -398,6 +398,61 @@ describe("customizer produces a clean project per pattern", () => {
       expect(existsSync(deployPath), "deploy-production.yml vs deployable pattern").toBe(
         c.pattern !== "desktop-local-first",
       );
+
+      // 14. The Zod env package is gone from the template, so no pattern may
+      // recreate it or reference it, and no generated text may point at the old
+      // example files the schemas replaced.
+      expect(existsSync(path.join(dir, "packages/infra-env")), "packages/infra-env").toBe(false);
+      // The ADR and spec that record the removal name it, so they are exempt, as is
+      // this file (it holds the needle) and the TASKS.md work log.
+      const infraEnvRefs = allFiles(dir).filter((f) => {
+        const rel = path.relative(dir, f);
+        if (rel.startsWith("docs/adr/") || rel.startsWith("docs/specs/")) return false;
+        if (rel === "scripts/customize.test.ts" || rel === "TASKS.md") return false;
+        try {
+          return readFileSync(f, "utf-8").includes("infra-env");
+        } catch {
+          return false;
+        }
+      });
+      expect(infraEnvRefs.map((f) => path.relative(dir, f))).toEqual([]);
+      const readme = readFileSync(path.join(dir, "README.md"), "utf-8");
+      expect(readme, "README still tells the user to copy .env.example").not.toContain(
+        ".env.example ->",
+      );
+
+      // 15. A kept Cloudflare app keeps its Varlock schema and generated types,
+      // and every `catalog:` dependency of a kept app still resolves (a Varlock
+      // entry removed while an app needs it breaks `bun install`).
+      for (const app of c.keep) {
+        const pkgPath = path.join(dir, app, "package.json");
+        if (!existsSync(pkgPath)) continue;
+        const appPkg = JSON.parse(readFileSync(pkgPath, "utf-8"));
+        const usesVarlock = Boolean(appPkg.dependencies?.varlock);
+        if (usesVarlock) {
+          expect(existsSync(path.join(dir, app, ".env.schema")), `${app} .env.schema`).toBe(true);
+          expect(
+            existsSync(path.join(dir, app, "src/env.generated.ts")),
+            `${app} src/env.generated.ts`,
+          ).toBe(true);
+        }
+        const appDeps = { ...appPkg.dependencies, ...appPkg.devDependencies } as Record<
+          string,
+          string
+        >;
+        for (const [name, version] of Object.entries(appDeps)) {
+          if (!version.startsWith("catalog:")) continue;
+          expect(rootPkg.workspaces.catalog[name], `${app} catalog entry ${name}`).toBeDefined();
+        }
+      }
+      // The desktop-only pattern has no Cloudflare app, so Varlock leaves the catalog.
+      if (c.pattern === "desktop-local-first") {
+        expect(rootPkg.workspaces.catalog.varlock, "varlock catalog entry").toBeUndefined();
+        expect(
+          rootPkg.workspaces.catalog["@varlock/cloudflare-integration"],
+          "cloudflare-integration catalog entry",
+        ).toBeUndefined();
+      }
     }, 60_000);
   }
 });

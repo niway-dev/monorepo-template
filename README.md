@@ -81,7 +81,7 @@ A desktop app is **also available as an add-on to any other pattern** (`customiz
 
    **With dotenvx (recommended):** get the `.env.keys` file from your team lead and place it at the repo root. The encrypted `.env` files are already committed — dotenvx decrypts them at runtime.
 
-   **Manual setup:** copy the `.env.example` of each kept app and fill it in. Which vars you need depends on the pattern:
+   **Manual setup:** each kept Cloudflare app declares its variables in a committed `.env.schema` (types, required, sensitive; read by [Varlock](https://varlock.dev)). Create `.env` or `.env.local` next to it and fill in the values, or run `bun run env:pull`. `varlock load` in the app checks them. After editing a schema run `bun run env:generate` in that app and commit `src/env.generated.ts` (`bun run env:check` fails when it is stale). Which vars you need depends on the pattern:
 
    | Variable              | Where                   | Description                                   |
    | --------------------- | ----------------------- | --------------------------------------------- |
@@ -122,7 +122,6 @@ monorepo-template/
 │   ├── infra-db/          # Drizzle schemas, repositories, mappers
 │   ├── infra-auth/        # Better Auth configuration
 │   ├── infra-cloudflare/  # Worker-to-Worker proxy + Service Binding fetch (client-server)
-│   ├── infra-env/         # Zod env schemas per app type
 │   ├── web-ui/            # Shared React UI components (shadcn-cssinjs on StyleX)
 │   ├── i18n/              # Message catalogs + React provider + non-React core
 │   ├── tokens/            # Design tokens -> CSS custom properties (web + desktop)

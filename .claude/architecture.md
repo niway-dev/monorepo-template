@@ -19,7 +19,6 @@ packages/
 ├── infra-db/        # Drizzle schemas, repositories, mappers, Neon client
 ├── infra-auth/      # Better Auth base config
 ├── infra-cloudflare/# Service Binding fetch + proxy handler (client-server patterns only)
-├── infra-env/       # Zod env schemas (one per app pattern)
 ├── convex-api/      # Convex functions for the web app (Convex pattern)
 ├── convex-auth-api/ # Convex functions + Better-Auth-in-Convex (mobile-convex)
 ├── web-ui/          # Shared React UI (shadcn-cssinjs on StyleX) — exports built dist/

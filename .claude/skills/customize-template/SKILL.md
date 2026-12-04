@@ -58,7 +58,6 @@ bun run rename raiko  # @monorepo-template -> @raiko everywhere
 | `@monorepo-template/infra-db`         | `packages/infra-db/`         | Drizzle ORM, Neon PostgreSQL, repositories       |
 | `@monorepo-template/infra-auth`       | `packages/infra-auth/`       | Better Auth configuration                        |
 | `@monorepo-template/infra-cloudflare` | `packages/infra-cloudflare/` | Service Binding fetch + proxy handler            |
-| `@monorepo-template/infra-env`        | `packages/infra-env/`        | Zod env validation schemas                       |
 | `@monorepo-template/i18n`             | `packages/i18n/`             | use-intl en/es catalogs, provider, core          |
 | `@monorepo-template/web-ui`           | `packages/web-ui/`           | Shared React UI components (shadcn-cssinjs)      |
 | `@monorepo-template/tokens`           | `packages/tokens/`           | Design tokens (web + desktop stylesheets)        |
@@ -95,8 +94,10 @@ protects the catalog entries it references (`catalogRefs`), so backend-only + de
 `deploy-production.yml`: there is no Worker to deploy, and the app ships from a
 `desktop-electron-v*` or `desktop-tauri-v*` tag through its committed release workflow. Its kept
 app, label and CI directory follow the runtime (`resolvePatternConfig`; Electron by default). It is
-also the only pattern that deletes `packages/infra-env` outright, so step 4 skips rewriting that
-package's `index.ts`.
+also the only pattern with no Cloudflare app, so it drops the `varlock` and
+`@varlock/cloudflare-integration` catalog entries. Every other pattern keeps each kept app's
+`.env.schema` and committed `src/env.generated.ts`: environment config is per app (Varlock), so
+there is no env package to prune.
 
 ### The backend-only pattern
 
