@@ -3,7 +3,7 @@ import { tanstackStart } from "@tanstack/react-start/plugin/vite";
 import viteReact from "@vitejs/plugin-react";
 import { defineConfig } from "vite";
 import tsconfigPaths from "vite-tsconfig-paths";
-import { cloudflare } from "@cloudflare/vite-plugin";
+import { varlockCloudflareVitePlugin } from "@varlock/cloudflare-integration";
 
 // The StyleX options are shared with babel.config.cjs and postcss.config.cjs.
 const require = createRequire(import.meta.url);
@@ -15,7 +15,7 @@ export default defineConfig({
   plugins: [
     tsconfigPaths(),
     tanstackStart(),
-    cloudflare({ viteEnvironment: { name: "ssr" }, inspectorPort: 9232 }),
+    varlockCloudflareVitePlugin({ viteEnvironment: { name: "ssr" }, inspectorPort: 9232 }),
     viteReact({
       babel: {
         plugins: [["@stylexjs/babel-plugin", stylexOptions]],

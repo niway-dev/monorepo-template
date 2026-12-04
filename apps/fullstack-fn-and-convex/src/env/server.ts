@@ -1,3 +1,1 @@
-import { fullstackServerEnvSchema } from "@monorepo-template/infra-env";
-
-export const env = fullstackServerEnvSchema.parse(process.env);
+export { ENV as env } from "../env.generated";

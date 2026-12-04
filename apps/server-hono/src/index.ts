@@ -1,3 +1,5 @@
+import "@varlock/cloudflare-integration/init";
+
 import { Hono } from "hono";
 import { cors } from "hono/cors";
 import { OpenAPIHandler } from "@orpc/openapi/fetch";

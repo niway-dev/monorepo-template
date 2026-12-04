@@ -9,8 +9,8 @@
     "dev": "varlock-wrangler dev --port 3000 --inspector-port 9229",
     "deploy": "varlock-wrangler deploy",
     "cf:gen-types": "varlock-wrangler types --env-interface CloudflareBindings",
-    "test:integration": "dotenvx run -f .env.test -- vitest run --config vitest.integration.config.ts",
-    "test:integration:ci": "vitest run --config vitest.integration.config.ts",
+    "test:integration": "dotenvx run -f .env.test -- varlock run -- vitest run --config vitest.integration.config.ts",
+    "test:integration:ci": "varlock run -- vitest run --config vitest.integration.config.ts",
     "env:generate": "varlock codegen"
   },
   "dependencies": {

@@ -4,17 +4,17 @@ Spec: docs/specs/2026-12-03-varlock-env-design.md (criteria VL-1..VL-8).
 
 ## Done
 
-- Catalog pins (varlock 1.25.0, @varlock/cloudflare-integration 1.6.4), `env = false` in bunfig.toml.
-- packages/infra-env deleted; app package.json files switched to varlock deps and varlock-wrangler scripts.
-- `.env.schema` in the six apps; `.env.example` removed; app .gitignore files allow `.env.schema`.
-- oxfmt/oxlint ignore `**/env.generated.ts` (the file itself stays committed).
-- server-hono `src/env.generated.ts` generated (`varlock codegen` works with no values).
+- Catalog pins (varlock 1.25.0, @varlock/cloudflare-integration 1.6.4), Bun's own dotenv loading off.
+- packages/infra-env deleted; per-app schemas, committed generated files, one-line env re-exports
+  (client modules read `ENV.X` explicitly so the Vite plugin can inline it).
+- Vite plugin in 4 apps, `init` import and varlock-wrangler scripts in 2 servers; server-hono
+  integration scripts run through `varlock run`.
+- `bun run env:check` (scripts/env-check.ts + test) in `verify`; oxfmt/oxlint ignore generated files.
+- Dummy-value checks: `varlock load` ok/missing, 4 Vite builds, sentinel grep of client bundle.
 
 ## Left
 
-1. Generate `src/env.generated.ts` for the other five apps; rewrite env modules as re-exports.
-2. Wire Vite plugin (4 apps) and `init` import (2 servers); server-hono integration test scripts.
-3. `env:check` staleness gate in scripts/ with a test, wired into root `verify`.
-4. scripts/customize.ts: remove infra-env pruning and references; update tests.
-5. Docs (CLAUDE.md, README, .claude/architecture.md, customize skill and command, docs site).
-6. Run `bun run verify`; VL-5/VL-6 checks with dummy values.
+1. scripts/customize.ts: remove infra-env pruning and references; update tests.
+2. Docs (CLAUDE.md, README, .claude/architecture.md, customize skill and command, docs site).
+3. CI workflow envs (pr-validation builds need BETTER_AUTH_URL for fullstack-fn-only).
+4. Run `bun run verify` and record the exit code.
