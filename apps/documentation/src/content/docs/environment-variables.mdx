@@ -1,6 +1,6 @@
 ---
 title: Environment Variables
-description: How environment variables are loaded across apps and a proposal for encrypted env management with dotenvx
+description: How each app declares, validates and receives its environment variables with Varlock
 ---
 
 # Environment Variables
@@ -23,140 +23,36 @@ generates the typed `ENV` object in `src/env.generated.ts` (committed; `bun run 
 
 ---
 
-## Variables by Context
+## Variables by App
 
-| Variable              | Server | Web | Mobile | Infra-DB | Sensitive? |
-| --------------------- | ------ | --- | ------ | -------- | ---------- |
-| `DATABASE_URL`        | Yes    | Yes | -      | Yes      | **Yes**    |
-| `BETTER_AUTH_SECRET`  | Yes    | Yes | -      | -        | **Yes**    |
-| `BETTER_AUTH_URL`     | Yes    | -   | -      | -        | No         |
-| `CORS_ORIGIN`         | Yes    | -   | -      | -        | No         |
-| `VITE_SERVER_URL`     | -      | Yes | -      | -        | No         |
-| `EXPO_PUBLIC_API_URL` | -      | -   | Yes    | -        | No         |
-| `ENVIRONMENT`         | -      | Yes | -      | -        | No         |
+Each app's `.env.schema` is the full list. Today they declare:
 
----
+| App                            | Variables                                                                                                | Public (`@public`)                   |
+| ------------------------------ | -------------------------------------------------------------------------------------------------------- | ------------------------------------ |
+| `server-hono`, `server-elysia` | `DATABASE_URL`, `BETTER_AUTH_SECRET`, `CORS_ORIGIN`                                                      | `CORS_ORIGIN`                        |
+| `web-hono`, `web-elysia`       | `VITE_SERVER_URL`                                                                                        | `VITE_SERVER_URL`                    |
+| `fullstack-fn-only`            | `DATABASE_URL`, `BETTER_AUTH_SECRET`, `BETTER_AUTH_URL`                                                  | `BETTER_AUTH_URL`                    |
+| `fullstack-fn-and-convex`      | `DATABASE_URL`, `BETTER_AUTH_SECRET`, `BETTER_AUTH_URL`, `VITE_CONVEX_URL`, `JWT_PRIVATE_JWK`, `JWT_KID` | `BETTER_AUTH_URL`, `VITE_CONVEX_URL` |
+| `mobile`, `mobile-convex`      | `EXPO_PUBLIC_*` (Expo, not Varlock)                                                                      | all                                  |
 
-## Current Pain Points
-
-1. **Multiple .env file locations** -- root `.env`, `apps/server/.env`, `apps/web/.env`, `apps/mobile/.env`
-2. **Manual sync** -- changing `DATABASE_URL` requires updating 3+ files
-3. **No encryption** -- secrets stored in plaintext
-4. **Never create a `.dev.vars` file** -- Varlock refuses to run when one exists (its dotenv values and `.dev.vars` would disagree), and never add a `vars` block to `wrangler.jsonc`
-5. **Drizzle loads from root** -- `config({ path: "../../.env" })` is fragile
-6. **GitHub Actions works fine** -- secrets/vars managed in GitHub, no issue there
+Everything not marked `@public` is sensitive: Varlock redacts it from logs, never inlines it into a
+client bundle, and uploads it as a Cloudflare secret on deploy.
 
 ---
 
-## Proposal: dotenvx for Encrypted Env Management
+## Rules
 
-[dotenvx](https://dotenvx.com) is the next-generation replacement for dotenv, by the same author. Free and open source (BSD-3).
+- **Never create a `.dev.vars` file.** Varlock refuses to run when one exists, because its values
+  and the dotenv files would disagree.
+- **Never add a `vars` block to `wrangler.jsonc`.** The schema is the single source of truth.
+- **Deploy with `bun run deploy`** (`varlock-wrangler deploy`). A bare `wrangler deploy` ships a
+  Worker without its resolved env, and the first `ENV` read throws.
+- **After editing a schema**, run `bun run env:generate` in that app and commit
+  `src/env.generated.ts`.
 
-### Key Features
+## Getting values
 
-- **Encryption** -- AES-256 + secp256k1. Values encrypted inline in `.env` files
-- **Safe to commit** -- encrypted `.env` files can live in git
-- **Per-environment keys** -- `.env.production` gets its own key pair
-- **Asymmetric crypto** -- public key in `.env` (anyone can add secrets), private key in `.env.keys` (only holders can decrypt)
-- **Language-agnostic CLI** -- wraps any command: `dotenvx run -- bun run dev`
-- **Monorepo support** -- `-f` flag to specify which `.env` file
-
-### How Encryption Works
-
-```bash
-# Before encryption
-DATABASE_URL=postgresql://user:pass@host/db
-
-# After `dotenvx encrypt`
-DOTENV_PUBLIC_KEY="03f98bf6e00bce..."
-DATABASE_URL="encrypted:BCV9qZmblsUm77..."
-```
-
-A separate `.env.keys` file holds private keys (never committed):
-
-```bash
-DOTENV_PRIVATE_KEY="a1b2c3d4..."
-DOTENV_PRIVATE_KEY_PRODUCTION="f6e5d4c3..."
-```
-
----
-
-## Options
-
-### Option A: dotenvx for Everything EXCEPT Server Dev (Recommended)
-
-Use dotenvx to manage `apps/web/.env`, `apps/mobile/.env`, and root `.env`. Keep plain `apps/server/.env` for server development, which Wrangler reads natively.
-
-**Pros**: Least disruption, wrangler works natively
-**Cons**: Server secrets still unencrypted locally in `apps/server/.env`
-
-### Option B: Generate a plain `.env.local` from dotenvx-managed `.env`
-
-Keep `apps/server/.env` managed by dotenvx. A script decrypts and writes the plain values to `apps/server/.env.local`, which Wrangler reads after `.env`:
-
-```json
-{
-  "scripts": {
-    "dev:sync": "dotenvx run -f .env -- sh -c 'printenv | grep -E \"^(DATABASE_URL|CORS_ORIGIN|BETTER_AUTH)\" > .env.local'",
-    "dev": "bun run dev:sync && wrangler dev --port 3000"
-  }
-}
-```
-
-### Option C: Use `wrangler dev --env-file .env` (Wrangler v4+)
-
-Wrangler supports `--env-file` flag or `env_file` in `wrangler.jsonc`:
-
-```jsonc
-{
-  "env_file": ".env"
-}
-```
-
-### Option D: Consolidate to Root `.env` + dotenvx
-
-Single encrypted `.env` at root. Each app loads from there:
-
-```json
-{
-  "dev": "dotenvx run -f ../../.env -- wrangler dev --port 3000"
-}
-```
-
----
-
-## Recommended Approach
-
-**Start with Option A** because:
-
-1. Zero risk to existing wrangler workflow
-2. Encrypts web, mobile, and root env files immediately
-3. Plain `.env` files already work for local server dev
-4. Can migrate to Option B or C later
-
-### Implementation Steps
-
-1. Install `@dotenvx/dotenvx` as root devDependency
-2. Encrypt existing `.env` files with `dotenvx encrypt`
-3. Update `.gitignore` to include `.env.keys`
-4. Update `drizzle.config.ts` to not depend on root `.env` with relative path
-5. Update `package.json` scripts to use `dotenvx run`
-6. Store `DOTENV_PRIVATE_KEY` in 1Password for team sharing
-7. Optionally add `dotenvx ext precommit` as a `pre-commit` job in `lefthook.yml` to prevent committing unencrypted secrets
-
-### Onboarding a New Developer
-
-1. Clone repo (gets encrypted `.env` files)
-2. Receive `.env.keys` from team lead (via 1Password, etc.)
-3. Place `.env.keys` at repo root
-4. Run `bun run dev` -- everything decrypts automatically
-
-### CI/CD (GitHub Actions)
-
-```yaml
-- run: bunx dotenvx run -f apps/server/.env -- wrangler deploy
-  env:
-    DOTENV_PRIVATE_KEY: ${{ secrets.DOTENV_PRIVATE_KEY }}
-```
-
-Or keep using current GitHub secrets approach (no change needed).
+- **Locally:** put values in `.env` or `.env.local` next to the app's schema (both git-ignored), or
+  run `bun run env:pull --app=apps/<name>` to write them from Infisical.
+- **In CI:** the deploy workflow passes each app's variables from GitHub `vars.*` (public items) and
+  `secrets.*` (sensitive items) to `bun run deploy`.

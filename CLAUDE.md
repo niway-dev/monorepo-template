@@ -72,7 +72,8 @@ here):
   Vite apps use `varlockCloudflareVitePlugin` instead of `cloudflare()` (never both); client code
   reads `ENV.X` (not `import.meta.env`) so `@public` values are inlined. Wrangler is pinned in the
   root catalog; keep `compatibility_date` current and identical across all `wrangler.jsonc`, and run
-  the app's `cf:gen-types` / `wrangler:types` script after editing one. Full rules in the hub link above.
+  `bunx varlock-wrangler types` in that app after editing one (the servers wrap it as
+  `cf:gen-types`, the web apps as `wrangler:types`). Full rules in the hub link above.
 - **`src/env.generated.ts` is generated and committed (sharp gotcha):** after editing an app's
   `.env.schema`, run `bun run env:generate` in that app and commit the result. Never edit it by
   hand. `bun run env:check` (part of `verify`) regenerates every app's file and fails when it

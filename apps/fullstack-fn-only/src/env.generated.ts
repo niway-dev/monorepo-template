@@ -24,22 +24,9 @@ export type CoercedEnvSchema = {
    */
   BETTER_AUTH_URL: string;
   
-  /**
-   * **JWT_PRIVATE_JWK** 🔐 _sensitive_  
-   * Private key (a JWK as JSON) that signs the JWTs handed to Convex. Generate the key pair  
-   * with: bun run generate:convex-jwt-keys  
-   */
-  JWT_PRIVATE_JWK: string;
-  
-  /**
-   * **JWT_KID** 🔐 _sensitive_  
-   * Key id (kid) published with the matching public key.  
-   */
-  JWT_KID: string;
-  
 };
 
-type _CoercedEnvSchema_5eb92dfc = CoercedEnvSchema;
+type _CoercedEnvSchema_53e5f15a = CoercedEnvSchema;
 
 export type EnvSchemaAsStrings = {
   [Property in keyof CoercedEnvSchema]:
@@ -47,7 +34,7 @@ export type EnvSchemaAsStrings = {
       : (NonNullable<CoercedEnvSchema[Property]> extends boolean ? ('true' | 'false') : string)
 };
 
-type _EnvSchemaAsStrings_5eb92dfc = EnvSchemaAsStrings;
+type _EnvSchemaAsStrings_53e5f15a = EnvSchemaAsStrings;
 
 export type PublicCoercedEnvSchema = Readonly<Pick<CoercedEnvSchema, 'BETTER_AUTH_URL'>>;
 

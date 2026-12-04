@@ -334,19 +334,13 @@ const PATTERNS: Record<Pattern, PatternConfig> = {
       // Varlock validates every required schema item when Vite builds, so the build
       // needs all of the app's variables, not only the ones the code reads at build time.
       BETTER_AUTH_URL: "http://localhost:3002",
-      JWT_PRIVATE_JWK:
-        '{"kty":"RSA","n":"placeholder","e":"AQAB","kid":"placeholder","alg":"RS256","use":"sig"}',
-      JWT_KID: "placeholder-kid",
     },
-    ciDeployVars: [],
+    ciDeployVars: ["BETTER_AUTH_URL"],
     ciDeploySecrets: [
       "CLOUDFLARE_API_TOKEN",
       "CLOUDFLARE_ACCOUNT_ID",
       "DATABASE_URL",
       "BETTER_AUTH_SECRET",
-      "BETTER_AUTH_URL",
-      "JWT_PRIVATE_JWK",
-      "JWT_KID",
     ],
     deploy: "cloudflare",
   },
@@ -386,13 +380,12 @@ const PATTERNS: Record<Pattern, PatternConfig> = {
       JWT_KID: "placeholder-kid",
       VITE_CONVEX_URL: "https://placeholder.convex.cloud",
     },
-    ciDeployVars: ["VITE_CONVEX_URL"],
+    ciDeployVars: ["VITE_CONVEX_URL", "BETTER_AUTH_URL"],
     ciDeploySecrets: [
       "CLOUDFLARE_API_TOKEN",
       "CLOUDFLARE_ACCOUNT_ID",
       "DATABASE_URL",
       "BETTER_AUTH_SECRET",
-      "BETTER_AUTH_URL",
       "JWT_PRIVATE_JWK",
       "JWT_KID",
     ],
