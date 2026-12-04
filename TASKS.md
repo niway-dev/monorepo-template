@@ -4,17 +4,14 @@ Spec: docs/specs/2026-12-03-varlock-env-design.md (criteria VL-1..VL-8).
 
 ## Done
 
-- Catalog pins (varlock 1.25.0, @varlock/cloudflare-integration 1.6.4), Bun's own dotenv loading off.
-- packages/infra-env deleted; per-app schemas, committed generated files, one-line env re-exports
-  (client modules read `ENV.X` explicitly so the Vite plugin can inline it).
-- Vite plugin in 4 apps, `init` import and varlock-wrangler scripts in 2 servers; server-hono
-  integration scripts run through `varlock run`.
-- `bun run env:check` (scripts/env-check.ts + test) in `verify`; oxfmt/oxlint ignore generated files.
-- Dummy-value checks: `varlock load` ok/missing, 4 Vite builds, sentinel grep of client bundle.
+- Varlock pinned in the catalog, per-app schemas and committed generated types, integrations wired,
+  `env:check` gate in `verify`, customizer and docs updated, `bun run verify` exits 0.
 
-## Left
+## Left (follow-ups, not part of this unit)
 
-1. scripts/customize.ts: remove infra-env pruning and references; update tests.
-2. Docs (CLAUDE.md, README, .claude/architecture.md, customize skill and command, docs site).
-3. CI workflow envs (pr-validation builds need BETTER_AUTH_URL for fullstack-fn-only).
-4. Run `bun run verify` and record the exit code.
+1. `.github/workflows/deploy-production.yml` and its generator in scripts/customize.ts still deploy
+   with `cloudflare/wrangler-action` and `wrangler secret put`. That skips `varlock-wrangler`, so a
+   deployed Worker has no `__VARLOCK_ENV`. Switch those steps to `bun run deploy` with the schema
+   variables in the step environment.
+2. `worker-configuration.d.ts` files were not regenerated (see the PR notes).
+3. Run the server-hono integration tests against a real database (`bun run test:integration`).
