@@ -207,12 +207,7 @@ const PATTERNS: Record<Pattern, PatternConfig> = {
       BETTER_AUTH_SECRET: "placeholder-secret-for-build-validation",
     },
     ciDeployVars: ["VITE_SERVER_URL"],
-    ciDeploySecrets: [
-      "CLOUDFLARE_API_TOKEN",
-      "CLOUDFLARE_ACCOUNT_ID",
-      "DATABASE_URL",
-      "BETTER_AUTH_SECRET",
-    ],
+    ciDeploySecrets: ["CLOUDFLARE_API_TOKEN", "CLOUDFLARE_ACCOUNT_ID"],
     deploy: "cloudflare",
   },
   "client-server-hono": {
@@ -247,12 +242,7 @@ const PATTERNS: Record<Pattern, PatternConfig> = {
       BETTER_AUTH_SECRET: "placeholder-secret-for-build-validation",
     },
     ciDeployVars: ["VITE_SERVER_URL"],
-    ciDeploySecrets: [
-      "CLOUDFLARE_API_TOKEN",
-      "CLOUDFLARE_ACCOUNT_ID",
-      "DATABASE_URL",
-      "BETTER_AUTH_SECRET",
-    ],
+    ciDeploySecrets: ["CLOUDFLARE_API_TOKEN", "CLOUDFLARE_ACCOUNT_ID"],
     deploy: "cloudflare",
   },
   "server-only-hono": {
@@ -298,8 +288,14 @@ const PATTERNS: Record<Pattern, PatternConfig> = {
       DATABASE_URL: "postgresql://placeholder:placeholder@localhost:5432/placeholder",
       BETTER_AUTH_SECRET: "placeholder-secret-for-build-validation",
     },
-    ciDeployVars: ["CORS_ORIGIN", "BETTER_AUTH_URL"],
-    ciDeploySecrets: ["DATABASE_URL", "DATABASE_URL_DIRECT", "BETTER_AUTH_SECRET"],
+    // Exactly what apps/server-hono/.env.schema declares, plus the Cloudflare credentials.
+    ciDeployVars: ["CORS_ORIGIN"],
+    ciDeploySecrets: [
+      "CLOUDFLARE_API_TOKEN",
+      "CLOUDFLARE_ACCOUNT_ID",
+      "DATABASE_URL",
+      "BETTER_AUTH_SECRET",
+    ],
     deploy: "cloudflare",
     postProcess: serverOnlyFixups,
   },
@@ -327,7 +323,7 @@ const PATTERNS: Record<Pattern, PatternConfig> = {
       "dev:convex:setup",
       "generate:convex-jwt-keys",
     ],
-    catalogRemove: [...ELYSIA_CATALOG, ...HONO_ORPC_CATALOG, ...CONVEX_CATALOG, "wrangler"],
+    catalogRemove: [...ELYSIA_CATALOG, ...HONO_ORPC_CATALOG, ...CONVEX_CATALOG],
     dbEnvSource: "apps/fullstack-fn-only/.env",
     ciAppDir: "apps/fullstack-fn-only",
     ciNeedsBackend: false,
@@ -375,8 +371,7 @@ const PATTERNS: Record<Pattern, PatternConfig> = {
       "dev:server-hono",
       "dev:fullstack-fn",
     ],
-    // NOTE: keep `wrangler` — the Convex fullstack app deploys to Cloudflare Workers
-    // (apps/fullstack-fn-and-convex/wrangler.jsonc), unlike the fn-only pattern.
+    // NOTE: keep `wrangler` — every Worker app deploys through `varlock-wrangler`, which spawns it.
     catalogRemove: [...ELYSIA_CATALOG, ...HONO_ORPC_CATALOG],
     dbEnvSource: "apps/fullstack-fn-and-convex/.env",
     ciAppDir: "apps/fullstack-fn-and-convex",
@@ -984,45 +979,37 @@ ${backendStep}`;
 }
 
 function generateDeployProduction(config: PatternConfig, scope: string): string {
-  // Build env uses secrets/vars references
-  const buildEnvLines = Object.keys(config.ciBuildEnv)
-    .map((k) => {
-      if (config.ciDeployVars.includes(k)) return `          ${k}: \${{ vars.${k} }}`;
-      return `          ${k}: \${{ secrets.${k} }}`;
-    })
-    .join("\n");
+  // `bun run deploy` is `varlock-wrangler deploy`: it resolves the app's schema from
+  // the process env and uploads the __VARLOCK_ENV secret. wrangler-action's `secrets:`
+  // list would skip that, leaving the Worker without its resolved env. So each step
+  // receives exactly the variables the app's schema declares (public ones from
+  // `vars.*`, the rest from `secrets.*`), and the build step gets them too because
+  // Varlock validates required items at build time.
+  const CLOUDFLARE_KEYS = ["CLOUDFLARE_API_TOKEN", "CLOUDFLARE_ACCOUNT_ID"];
+  const envBlock = (keys: string[], publicKeys: string[]) =>
+    keys
+      .map((k) => `          ${k}: \${{ ${publicKeys.includes(k) ? "vars" : "secrets"}.${k} }}`)
+      .join("\n");
 
-  // Deploy secrets list (for wrangler-action)
-  const allDeploySecrets = [...config.ciDeployVars, ...config.ciDeploySecrets];
-  const deploySecretsList = allDeploySecrets.map((s) => `            ${s}`).join("\n");
-
-  // Deploy env vars
-  const deployEnvEntries = [
-    "          ENVIRONMENT: production",
-    ...config.ciDeployVars.map((v) => `          ${v}: \${{ vars.${v} }}`),
-    ...config.ciDeploySecrets.map((s) => `          ${s}: \${{ secrets.${s} }}`),
-  ];
-  const deployEnvLines = deployEnvEntries.join("\n");
+  const appKeys = [...config.ciDeployVars, ...config.ciDeploySecrets].filter(
+    (k) => !CLOUDFLARE_KEYS.includes(k),
+  );
+  const appEnvLines = envBlock(appKeys, config.ciDeployVars);
+  const deployEnvLines = envBlock([...CLOUDFLARE_KEYS, ...appKeys], config.ciDeployVars);
 
   let backendStep = "";
   if (config.ciNeedsBackend && config.ciBackendDir) {
+    // The server's schema declares these three; the web app's schema declares none of them.
+    const backendEnvLines = envBlock(
+      [...CLOUDFLARE_KEYS, "DATABASE_URL", "CORS_ORIGIN", "BETTER_AUTH_SECRET"],
+      ["CORS_ORIGIN"],
+    );
     backendStep = `
       - name: Deploy Backend to Cloudflare Workers
-        uses: cloudflare/wrangler-action@v3.14.1
-        with:
-          apiToken: \${{ secrets.CLOUDFLARE_API_TOKEN }}
-          accountId: \${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          workingDirectory: ${config.ciBackendDir}
-          secrets: |
-            DATABASE_URL
-            DATABASE_URL_DIRECT
-            BETTER_AUTH_SECRET
-            CORS_ORIGIN
+        working-directory: ${config.ciBackendDir}
         env:
-          DATABASE_URL: \${{ secrets.DATABASE_URL }}
-          DATABASE_URL_DIRECT: \${{ secrets.DATABASE_URL_DIRECT }}
-          CORS_ORIGIN: \${{ vars.CORS_ORIGIN }}
-          BETTER_AUTH_SECRET: \${{ secrets.BETTER_AUTH_SECRET }}
+${backendEnvLines}
+        run: bun run deploy
 `;
   }
 
@@ -1051,28 +1038,18 @@ jobs:
       - name: Install dependencies
         run: bun install --frozen-lockfile
 
-      - name: Install Wrangler
-        run: bun add -g wrangler
-
       - name: Build packages only
         run: bun run build --filter='${scope}/*'
 
       - name: Build app
         working-directory: ${config.ciAppDir}
-        env:
-${buildEnvLines}
-        run: bun run build
+${appEnvLines ? `        env:\n${appEnvLines}\n` : ""}        run: bun run build
 
       - name: Deploy to Cloudflare Workers
-        uses: cloudflare/wrangler-action@v3.14.1
-        with:
-          apiToken: \${{ secrets.CLOUDFLARE_API_TOKEN }}
-          accountId: \${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          workingDirectory: ${config.ciAppDir}
-          secrets: |
-${deploySecretsList}
+        working-directory: ${config.ciAppDir}
         env:
 ${deployEnvLines}
+        run: bun run deploy
 ${backendStep}`;
 }
 

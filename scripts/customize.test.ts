@@ -399,6 +399,23 @@ describe("customizer produces a clean project per pattern", () => {
         c.pattern !== "desktop-local-first",
       );
 
+      // 13b. Deploys go through `varlock-wrangler deploy` (the app's `deploy` script),
+      // the only path that uploads the __VARLOCK_ENV secret. wrangler-action's
+      // `secrets:` list would skip it, so the Worker would have no resolved env.
+      if (c.pattern !== "desktop-local-first") {
+        const deploy = readFileSync(deployPath, "utf-8");
+        expect(deploy, "deploy workflow vs wrangler-action").not.toContain("wrangler-action");
+        const deployRuns = deploy.split("run: bun run deploy").length - 1;
+        const deployedApps = c.keep.filter((a) => existsSync(path.join(dir, a, "wrangler.jsonc")));
+        expect(deployRuns, "bun run deploy steps").toBe(deployedApps.length);
+        for (const app of deployedApps) {
+          const pkg = JSON.parse(readFileSync(path.join(dir, app, "package.json"), "utf-8"));
+          expect(pkg.scripts.deploy, `${app} deploy script`).toBe("varlock-wrangler deploy");
+          expect(pkg.devDependencies?.wrangler, `${app} wrangler devDependency`).toBeDefined();
+          expect(deploy, `${app} deploy step`).toContain(`working-directory: ${app}`);
+        }
+      }
+
       // 14. The Zod env package is gone from the template, so no pattern may
       // recreate it or reference it, and no generated text may point at the old
       // example files the schemas replaced.
