@@ -19,7 +19,7 @@ generates the typed `ENV` object in `src/env.generated.ts` (committed; `bun run 
 | **Plain Workers** (servers)       | `@varlock/cloudflare-integration/init`, run by `varlock-wrangler` | `.env` (dev), `varlock-wrangler deploy` (prod) | Runtime                                |
 | **Vite apps** (web, fullstack)    | `varlockCloudflareVitePlugin`; client code reads `ENV.X`          | `.env`; `@public` values are inlined at build  | Build-time (client) / Runtime (server) |
 | **Mobile**                        | Expo `EXPO_PUBLIC_` prefix + Zod validation                       | `.env`                                         | Build-time                             |
-| **Infra-DB** (drizzle migrations) | `dotenv` loading `../../.env` (root)                              | Root `.env`                                    | Migration-time                         |
+| **Infra-DB** (drizzle migrations) | root `db:*` scripts run `varlock run --filter=DATABASE_URL`       | The owning app's `.env` / `.env.local`         | Migration-time                         |
 
 ---
 
@@ -28,7 +28,6 @@ generates the typed `ENV` object in `src/env.generated.ts` (committed; `bun run 
 | Variable              | Server | Web | Mobile | Infra-DB | Sensitive? |
 | --------------------- | ------ | --- | ------ | -------- | ---------- |
 | `DATABASE_URL`        | Yes    | Yes | -      | Yes      | **Yes**    |
-| `DATABASE_URL_DIRECT` | Yes    | Yes | -      | -        | **Yes**    |
 | `BETTER_AUTH_SECRET`  | Yes    | Yes | -      | -        | **Yes**    |
 | `BETTER_AUTH_URL`     | Yes    | -   | -      | -        | No         |
 | `CORS_ORIGIN`         | Yes    | -   | -      | -        | No         |
