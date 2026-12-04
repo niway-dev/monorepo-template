@@ -45,9 +45,7 @@ interface PatternConfig {
   remove: string[];
   scriptsRemove: string[];
   catalogRemove: string[];
-  envSchemasRemove: string[];
-  envFilesToDelete: string[];
-  dbEnvSource: string;
+  dbAppDir: string;
   ciAppDir: string;
   ciNeedsBackend: boolean;
   ciBackendDir: string | null;
@@ -199,12 +197,7 @@ const PATTERNS: Record<Pattern, PatternConfig> = {
       "generate:convex-jwt-keys",
     ],
     catalogRemove: [...HONO_ORPC_CATALOG, ...CONVEX_CATALOG],
-    envSchemasRemove: ["fullstackServerEnvSchema", "fullstackConvexClientEnvSchema"],
-    envFilesToDelete: [
-      "packages/infra-env/src/fullstack-server.ts",
-      "packages/infra-env/src/fullstack-convex-client.ts",
-    ],
-    dbEnvSource: "apps/server-elysia/.env",
+    dbAppDir: "apps/server-elysia",
     ciAppDir: "apps/web-elysia",
     ciNeedsBackend: true,
     ciBackendDir: "apps/server-elysia",
@@ -214,12 +207,7 @@ const PATTERNS: Record<Pattern, PatternConfig> = {
       BETTER_AUTH_SECRET: "placeholder-secret-for-build-validation",
     },
     ciDeployVars: ["VITE_SERVER_URL"],
-    ciDeploySecrets: [
-      "CLOUDFLARE_API_TOKEN",
-      "CLOUDFLARE_ACCOUNT_ID",
-      "DATABASE_URL",
-      "BETTER_AUTH_SECRET",
-    ],
+    ciDeploySecrets: ["CLOUDFLARE_API_TOKEN", "CLOUDFLARE_ACCOUNT_ID"],
     deploy: "cloudflare",
   },
   "client-server-hono": {
@@ -244,12 +232,7 @@ const PATTERNS: Record<Pattern, PatternConfig> = {
       "generate:convex-jwt-keys",
     ],
     catalogRemove: [...ELYSIA_CATALOG, ...CONVEX_CATALOG],
-    envSchemasRemove: ["fullstackServerEnvSchema", "fullstackConvexClientEnvSchema"],
-    envFilesToDelete: [
-      "packages/infra-env/src/fullstack-server.ts",
-      "packages/infra-env/src/fullstack-convex-client.ts",
-    ],
-    dbEnvSource: "apps/server-hono/.env",
+    dbAppDir: "apps/server-hono",
     ciAppDir: "apps/web-hono",
     ciNeedsBackend: true,
     ciBackendDir: "apps/server-hono",
@@ -259,12 +242,7 @@ const PATTERNS: Record<Pattern, PatternConfig> = {
       BETTER_AUTH_SECRET: "placeholder-secret-for-build-validation",
     },
     ciDeployVars: ["VITE_SERVER_URL"],
-    ciDeploySecrets: [
-      "CLOUDFLARE_API_TOKEN",
-      "CLOUDFLARE_ACCOUNT_ID",
-      "DATABASE_URL",
-      "BETTER_AUTH_SECRET",
-    ],
+    ciDeploySecrets: ["CLOUDFLARE_API_TOKEN", "CLOUDFLARE_ACCOUNT_ID"],
     deploy: "cloudflare",
   },
   "server-only-hono": {
@@ -300,19 +278,7 @@ const PATTERNS: Record<Pattern, PatternConfig> = {
       ...WEB_TOOLING_CATALOG,
       "@better-auth/expo",
     ],
-    envSchemasRemove: [
-      "fullstackServerEnvSchema",
-      "fullstackConvexClientEnvSchema",
-      "webServerEnvSchema",
-      "webClientEnvSchema",
-    ],
-    envFilesToDelete: [
-      "packages/infra-env/src/fullstack-server.ts",
-      "packages/infra-env/src/fullstack-convex-client.ts",
-      "packages/infra-env/src/web-server.ts",
-      "packages/infra-env/src/web-client.ts",
-    ],
-    dbEnvSource: "apps/server-hono/.env",
+    dbAppDir: "apps/server-hono",
     // The Worker *is* the app here, so it deploys through the standard app step —
     // there is no separate backend to append.
     ciAppDir: "apps/server-hono",
@@ -322,8 +288,14 @@ const PATTERNS: Record<Pattern, PatternConfig> = {
       DATABASE_URL: "postgresql://placeholder:placeholder@localhost:5432/placeholder",
       BETTER_AUTH_SECRET: "placeholder-secret-for-build-validation",
     },
-    ciDeployVars: ["CORS_ORIGIN", "BETTER_AUTH_URL"],
-    ciDeploySecrets: ["DATABASE_URL", "DATABASE_URL_DIRECT", "BETTER_AUTH_SECRET"],
+    // Exactly what apps/server-hono/.env.schema declares, plus the Cloudflare credentials.
+    ciDeployVars: ["CORS_ORIGIN"],
+    ciDeploySecrets: [
+      "CLOUDFLARE_API_TOKEN",
+      "CLOUDFLARE_ACCOUNT_ID",
+      "DATABASE_URL",
+      "BETTER_AUTH_SECRET",
+    ],
     deploy: "cloudflare",
     postProcess: serverOnlyFixups,
   },
@@ -351,28 +323,19 @@ const PATTERNS: Record<Pattern, PatternConfig> = {
       "dev:convex:setup",
       "generate:convex-jwt-keys",
     ],
-    catalogRemove: [...ELYSIA_CATALOG, ...HONO_ORPC_CATALOG, ...CONVEX_CATALOG, "wrangler"],
-    envSchemasRemove: [
-      "serverEnvSchema",
-      "webServerEnvSchema",
-      "webClientEnvSchema",
-      "fullstackConvexClientEnvSchema",
-    ],
-    envFilesToDelete: [
-      "packages/infra-env/src/server.ts",
-      "packages/infra-env/src/web-server.ts",
-      "packages/infra-env/src/web-client.ts",
-      "packages/infra-env/src/fullstack-convex-client.ts",
-    ],
-    dbEnvSource: "apps/fullstack-fn-only/.env",
+    catalogRemove: [...ELYSIA_CATALOG, ...HONO_ORPC_CATALOG, ...CONVEX_CATALOG],
+    dbAppDir: "apps/fullstack-fn-only",
     ciAppDir: "apps/fullstack-fn-only",
     ciNeedsBackend: false,
     ciBackendDir: null,
     ciBuildEnv: {
       DATABASE_URL: "postgresql://placeholder:placeholder@localhost:5432/placeholder",
       BETTER_AUTH_SECRET: "placeholder-secret-for-build-validation",
+      // Varlock validates every required schema item when Vite builds, so the build
+      // needs all of the app's variables, not only the ones the code reads at build time.
+      BETTER_AUTH_URL: "http://localhost:3002",
     },
-    ciDeployVars: [],
+    ciDeployVars: ["BETTER_AUTH_URL"],
     ciDeploySecrets: [
       "CLOUDFLARE_API_TOKEN",
       "CLOUDFLARE_ACCOUNT_ID",
@@ -402,16 +365,9 @@ const PATTERNS: Record<Pattern, PatternConfig> = {
       "dev:server-hono",
       "dev:fullstack-fn",
     ],
-    // NOTE: keep `wrangler` — the Convex fullstack app deploys to Cloudflare Workers
-    // (apps/fullstack-fn-and-convex/wrangler.jsonc), unlike the fn-only pattern.
+    // NOTE: keep `wrangler` — every Worker app deploys through `varlock-wrangler`, which spawns it.
     catalogRemove: [...ELYSIA_CATALOG, ...HONO_ORPC_CATALOG],
-    envSchemasRemove: ["serverEnvSchema", "webServerEnvSchema", "webClientEnvSchema"],
-    envFilesToDelete: [
-      "packages/infra-env/src/server.ts",
-      "packages/infra-env/src/web-server.ts",
-      "packages/infra-env/src/web-client.ts",
-    ],
-    dbEnvSource: "apps/fullstack-fn-and-convex/.env",
+    dbAppDir: "apps/fullstack-fn-and-convex",
     ciAppDir: "apps/fullstack-fn-and-convex",
     ciNeedsBackend: false,
     ciBackendDir: null,
@@ -424,19 +380,18 @@ const PATTERNS: Record<Pattern, PatternConfig> = {
       JWT_KID: "placeholder-kid",
       VITE_CONVEX_URL: "https://placeholder.convex.cloud",
     },
-    ciDeployVars: ["VITE_CONVEX_URL"],
+    ciDeployVars: ["VITE_CONVEX_URL", "BETTER_AUTH_URL"],
     ciDeploySecrets: [
       "CLOUDFLARE_API_TOKEN",
       "CLOUDFLARE_ACCOUNT_ID",
       "DATABASE_URL",
       "BETTER_AUTH_SECRET",
-      "BETTER_AUTH_URL",
       "JWT_PRIVATE_JWK",
       "JWT_KID",
     ],
     deploy: "cloudflare",
   },
-  // `keep`, `label`, `dbEnvSource` and `ciAppDir` below describe the Electron
+  // `keep`, `label`, `dbAppDir` and `ciAppDir` below describe the Electron
   // default; `resolvePatternConfig` swaps them for the runtime `--desktop` picks.
   "desktop-local-first": {
     label: "Desktop local-first (apps/desktop-electron)",
@@ -462,7 +417,6 @@ const PATTERNS: Record<Pattern, PatternConfig> = {
       "packages/infra-auth",
       "packages/infra-cloudflare",
       "packages/infra-db",
-      "packages/infra-env",
       "packages/config",
     ],
     scriptsRemove: [
@@ -495,13 +449,13 @@ const PATTERNS: Record<Pattern, PatternConfig> = {
       "wrangler",
       "@better-auth/expo",
       "better-auth",
+      // Varlock reads the Cloudflare apps' schemas; the desktop apps have none.
+      "varlock",
+      "@varlock/cloudflare-integration",
     ],
-    // infra-env is deleted wholesale, so there are no individual schemas to prune.
-    envSchemasRemove: [],
-    envFilesToDelete: [],
     // Nothing reads a database URL, but the field is required; it is unused
     // because every db:* script is removed above.
-    dbEnvSource: "apps/desktop-electron/.env",
+    dbAppDir: "apps/desktop-electron",
     ciAppDir: DESKTOP_APPS.electron.dir,
     ciNeedsBackend: false,
     ciBackendDir: null,
@@ -525,37 +479,10 @@ function resolvePatternConfig(pattern: Pattern, desktop: DesktopRuntime | null):
     ...config,
     label: `Desktop local-first (${app.dir})`,
     keep: [app.dir],
-    dbEnvSource: `${app.dir}/.env`,
+    dbAppDir: app.dir,
     ciAppDir: app.dir,
   };
 }
-
-// ---------------------------------------------------------------------------
-// Env schema -> file mapping
-// ---------------------------------------------------------------------------
-
-const ENV_SCHEMA_MAP: Record<string, { exportLine: string; file: string }> = {
-  fullstackServerEnvSchema: {
-    exportLine: 'export { fullstackServerEnvSchema } from "./fullstack-server";',
-    file: "packages/infra-env/src/fullstack-server.ts",
-  },
-  fullstackConvexClientEnvSchema: {
-    exportLine: 'export { fullstackConvexClientEnvSchema } from "./fullstack-convex-client";',
-    file: "packages/infra-env/src/fullstack-convex-client.ts",
-  },
-  serverEnvSchema: {
-    exportLine: 'export { serverEnvSchema } from "./server";',
-    file: "packages/infra-env/src/server.ts",
-  },
-  webClientEnvSchema: {
-    exportLine: 'export { webClientEnvSchema } from "./web-client";',
-    file: "packages/infra-env/src/web-client.ts",
-  },
-  webServerEnvSchema: {
-    exportLine: 'export { webServerEnvSchema } from "./web-server";',
-    file: "packages/infra-env/src/web-server.ts",
-  },
-};
 
 // ---------------------------------------------------------------------------
 // Helpers
@@ -641,7 +568,7 @@ Architecture, TypeScript, Bun, and Turborepo.
 
 \`\`\`bash
 bun install
-# copy each app's .env.example -> .env and fill it in${hasDatabase ? "\nbun run db:push" : ""}
+# fill in each app's .env (or .env.local) next to its .env.schema, or run \`bun run env:pull\`${hasDatabase ? "\nbun run db:push" : ""}
 bun run dev
 \`\`\`
 
@@ -679,7 +606,6 @@ const PACKAGE_PURPOSE: Record<string, string> = {
   "infra-db": "Drizzle schemas, repositories, mappers, Neon client",
   "infra-auth": "Better Auth base config",
   "infra-cloudflare": "Service Binding fetch + proxy handler (client-server patterns)",
-  "infra-env": "Zod env schemas (one per app)",
   "convex-api": "Convex functions for the web app (Convex pattern)",
   "convex-auth-api": "Convex functions + Better-Auth-in-Convex (mobile-convex)",
   "web-ui": "Shared React UI (shadcn-cssinjs on StyleX) — exports built dist/",
@@ -695,7 +621,6 @@ const PACKAGE_ORDER = [
   "infra-db",
   "infra-auth",
   "infra-cloudflare",
-  "infra-env",
   "convex-api",
   "convex-auth-api",
   "web-ui",
@@ -1047,45 +972,37 @@ ${backendStep}`;
 }
 
 function generateDeployProduction(config: PatternConfig, scope: string): string {
-  // Build env uses secrets/vars references
-  const buildEnvLines = Object.keys(config.ciBuildEnv)
-    .map((k) => {
-      if (config.ciDeployVars.includes(k)) return `          ${k}: \${{ vars.${k} }}`;
-      return `          ${k}: \${{ secrets.${k} }}`;
-    })
-    .join("\n");
+  // `bun run deploy` is `varlock-wrangler deploy`: it resolves the app's schema from
+  // the process env and uploads the __VARLOCK_ENV secret. wrangler-action's `secrets:`
+  // list would skip that, leaving the Worker without its resolved env. So each step
+  // receives exactly the variables the app's schema declares (public ones from
+  // `vars.*`, the rest from `secrets.*`), and the build step gets them too because
+  // Varlock validates required items at build time.
+  const CLOUDFLARE_KEYS = ["CLOUDFLARE_API_TOKEN", "CLOUDFLARE_ACCOUNT_ID"];
+  const envBlock = (keys: string[], publicKeys: string[]) =>
+    keys
+      .map((k) => `          ${k}: \${{ ${publicKeys.includes(k) ? "vars" : "secrets"}.${k} }}`)
+      .join("\n");
 
-  // Deploy secrets list (for wrangler-action)
-  const allDeploySecrets = [...config.ciDeployVars, ...config.ciDeploySecrets];
-  const deploySecretsList = allDeploySecrets.map((s) => `            ${s}`).join("\n");
-
-  // Deploy env vars
-  const deployEnvEntries = [
-    "          ENVIRONMENT: production",
-    ...config.ciDeployVars.map((v) => `          ${v}: \${{ vars.${v} }}`),
-    ...config.ciDeploySecrets.map((s) => `          ${s}: \${{ secrets.${s} }}`),
-  ];
-  const deployEnvLines = deployEnvEntries.join("\n");
+  const appKeys = [...config.ciDeployVars, ...config.ciDeploySecrets].filter(
+    (k) => !CLOUDFLARE_KEYS.includes(k),
+  );
+  const appEnvLines = envBlock(appKeys, config.ciDeployVars);
+  const deployEnvLines = envBlock([...CLOUDFLARE_KEYS, ...appKeys], config.ciDeployVars);
 
   let backendStep = "";
   if (config.ciNeedsBackend && config.ciBackendDir) {
+    // The server's schema declares these three; the web app's schema declares none of them.
+    const backendEnvLines = envBlock(
+      [...CLOUDFLARE_KEYS, "DATABASE_URL", "CORS_ORIGIN", "BETTER_AUTH_SECRET"],
+      ["CORS_ORIGIN"],
+    );
     backendStep = `
       - name: Deploy Backend to Cloudflare Workers
-        uses: cloudflare/wrangler-action@v3.14.1
-        with:
-          apiToken: \${{ secrets.CLOUDFLARE_API_TOKEN }}
-          accountId: \${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          workingDirectory: ${config.ciBackendDir}
-          secrets: |
-            DATABASE_URL
-            DATABASE_URL_DIRECT
-            BETTER_AUTH_SECRET
-            CORS_ORIGIN
+        working-directory: ${config.ciBackendDir}
         env:
-          DATABASE_URL: \${{ secrets.DATABASE_URL }}
-          DATABASE_URL_DIRECT: \${{ secrets.DATABASE_URL_DIRECT }}
-          CORS_ORIGIN: \${{ vars.CORS_ORIGIN }}
-          BETTER_AUTH_SECRET: \${{ secrets.BETTER_AUTH_SECRET }}
+${backendEnvLines}
+        run: bun run deploy
 `;
   }
 
@@ -1114,28 +1031,18 @@ jobs:
       - name: Install dependencies
         run: bun install --frozen-lockfile
 
-      - name: Install Wrangler
-        run: bun add -g wrangler
-
       - name: Build packages only
         run: bun run build --filter='${scope}/*'
 
       - name: Build app
         working-directory: ${config.ciAppDir}
-        env:
-${buildEnvLines}
-        run: bun run build
+${appEnvLines ? `        env:\n${appEnvLines}\n` : ""}        run: bun run build
 
       - name: Deploy to Cloudflare Workers
-        uses: cloudflare/wrangler-action@v3.14.1
-        with:
-          apiToken: \${{ secrets.CLOUDFLARE_API_TOKEN }}
-          accountId: \${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          workingDirectory: ${config.ciAppDir}
-          secrets: |
-${deploySecretsList}
+        working-directory: ${config.ciAppDir}
         env:
 ${deployEnvLines}
+        run: bun run deploy
 ${backendStep}`;
 }
 
@@ -1471,13 +1378,16 @@ async function main() {
     console.log(`  Repointed dev:native -> ${mobileName}`);
   }
 
-  // Update db:* env source path
+  // Point db:* at the kept app, whose Varlock schema (and dotenv files) define DATABASE_URL
   for (const key of ["db:push", "db:studio", "db:generate", "db:migrate"]) {
     if (pkg.scripts?.[key]) {
-      pkg.scripts[key] = pkg.scripts[key].replace(/apps\/[^/]+\/.env/, config.dbEnvSource);
+      pkg.scripts[key] = pkg.scripts[key].replace(
+        /--path apps\/[^/\s]+\//,
+        `--path ${config.dbAppDir}/`,
+      );
     }
   }
-  console.log(`  Updated db:* scripts -> ${config.dbEnvSource}`);
+  console.log(`  Updated db:* scripts -> ${config.dbAppDir}`);
 
   // Remove catalog entries
   const catalogToRemove = [...config.catalogRemove];
@@ -1490,6 +1400,8 @@ async function main() {
       delete pkg.workspaces.catalog[entry];
       console.log(`  Removed catalog: ${entry}`);
     }
+    // The root also installs varlock (for the db:* scripts) from the catalog.
+    if (pkg.devDependencies?.[entry] === "catalog:") delete pkg.devDependencies[entry];
   }
 
   // Remove the customize/rename scripts (they'll be cleaned up later)
@@ -1498,48 +1410,21 @@ async function main() {
 
   await writeJson("package.json", pkg);
 
-  // --- Step 4: Clean up infra-env ---
-
-  console.log("\n[4/8] Cleaning up infra-env schemas...");
-  // A pattern can delete infra-env wholesale (desktop-local-first has no env to
-  // validate); rewriting its index.ts would then recreate the package.
-  const infraEnvSurvives = !toDelete.includes("packages/infra-env");
-  for (const schema of config.envSchemasRemove) {
-    const info = ENV_SCHEMA_MAP[schema];
-    if (info && removeFile(info.file)) {
-      console.log(`  Deleted ${info.file}`);
-    }
-  }
-
-  // Regenerate index.ts with only the kept exports
-  const keepExports = ['export { commaSeparatedList } from "./transforms";'];
-  for (const [schemaName, info] of Object.entries(ENV_SCHEMA_MAP)) {
-    if (!config.envSchemasRemove.includes(schemaName)) {
-      keepExports.push(info.exportLine);
-    }
-  }
-  if (infraEnvSurvives) {
-    await writeText("packages/infra-env/src/index.ts", keepExports.join("\n") + "\n");
-    console.log("  Updated packages/infra-env/src/index.ts");
-  } else {
-    console.log("  Skipped (infra-env is not part of this pattern)");
-  }
-
-  // --- Step 4b: Pattern-specific source fixups ---
+  // --- Step 4: Pattern-specific source fixups ---
 
   if (config.postProcess) {
-    console.log("\n[4b/8] Applying pattern-specific fixups...");
+    console.log("\n[4/8] Applying pattern-specific fixups...");
     await config.postProcess();
   }
 
-  // --- Step 4c: Drop Expo wiring when a client-server pattern loses mobile ---
+  // --- Step 4b: Drop Expo wiring when a client-server pattern loses mobile ---
   // Only client-server patterns keep a server-* app AND pair with mobile
   // (mobileApp !== null). The backend-only pattern (mobileApp === null) already
   // strips Expo in its own postProcess, so it is excluded here.
   if (!keepMobile && config.mobileApp !== null) {
     const serverApp = config.keep.find((k) => k.startsWith("apps/server"));
     if (serverApp) {
-      console.log("\n[4c/8] Dropping Expo wiring (mobile removed)...");
+      console.log("\n[4b/8] Dropping Expo wiring (mobile removed)...");
       await stripExpoFromServerApp(serverApp);
     }
   }

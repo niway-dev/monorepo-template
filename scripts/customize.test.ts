@@ -306,6 +306,24 @@ describe("customizer produces a clean project per pattern", () => {
         "test:integration vs server-hono presence",
       ).toBe(keepsServerHono);
 
+      // 9b. The db scripts resolve DATABASE_URL through Varlock from the kept
+      // data app, exactly as the app does (dotenv files, then process env). The
+      // desktop-only pattern has no infra-db, so it has no db scripts at all.
+      const dbApp = c.keep.find((a) => /^apps\/(server|fullstack)-/.test(a));
+      for (const key of ["db:push", "db:studio", "db:generate", "db:migrate"]) {
+        const script = rootPkg.scripts?.[key];
+        if (c.pattern === "desktop-local-first") {
+          expect(script, `${key} on desktop`).toBeUndefined();
+          continue;
+        }
+        expect(script, key).toStartWith(`varlock run --path ${dbApp}/ `);
+        expect(script, `${key} still uses dotenvx`).not.toContain("dotenvx");
+      }
+      expect(
+        Boolean(rootPkg.devDependencies?.varlock),
+        "root varlock devDependency vs desktop-only",
+      ).toBe(c.pattern !== "desktop-local-first");
+
       // 10. The desktop apps are the only consumers of i18n and tokens, so those
       // packages survive exactly when one does — otherwise they are weeds. The
       // backend-only pattern is the documented exception: it keeps i18n for
@@ -398,6 +416,78 @@ describe("customizer produces a clean project per pattern", () => {
       expect(existsSync(deployPath), "deploy-production.yml vs deployable pattern").toBe(
         c.pattern !== "desktop-local-first",
       );
+
+      // 13b. Deploys go through `varlock-wrangler deploy` (the app's `deploy` script),
+      // the only path that uploads the __VARLOCK_ENV secret. wrangler-action's
+      // `secrets:` list would skip it, so the Worker would have no resolved env.
+      if (c.pattern !== "desktop-local-first") {
+        const deploy = readFileSync(deployPath, "utf-8");
+        expect(deploy, "deploy workflow vs wrangler-action").not.toContain("wrangler-action");
+        const deployRuns = deploy.split("run: bun run deploy").length - 1;
+        const deployedApps = c.keep.filter((a) => existsSync(path.join(dir, a, "wrangler.jsonc")));
+        expect(deployRuns, "bun run deploy steps").toBe(deployedApps.length);
+        for (const app of deployedApps) {
+          const pkg = JSON.parse(readFileSync(path.join(dir, app, "package.json"), "utf-8"));
+          expect(pkg.scripts.deploy, `${app} deploy script`).toBe("varlock-wrangler deploy");
+          expect(pkg.devDependencies?.wrangler, `${app} wrangler devDependency`).toBeDefined();
+          expect(deploy, `${app} deploy step`).toContain(`working-directory: ${app}`);
+        }
+      }
+
+      // 14. The Zod env package is gone from the template, so no pattern may
+      // recreate it or reference it, and no generated text may point at the old
+      // example files the schemas replaced.
+      expect(existsSync(path.join(dir, "packages/infra-env")), "packages/infra-env").toBe(false);
+      // The ADR and spec that record the removal name it, so they are exempt, as is
+      // this file (it holds the needle) and the TASKS.md work log.
+      const infraEnvRefs = allFiles(dir).filter((f) => {
+        const rel = path.relative(dir, f);
+        if (rel.startsWith("docs/adr/") || rel.startsWith("docs/specs/")) return false;
+        if (rel === "scripts/customize.test.ts" || rel === "TASKS.md") return false;
+        try {
+          return readFileSync(f, "utf-8").includes("infra-env");
+        } catch {
+          return false;
+        }
+      });
+      expect(infraEnvRefs.map((f) => path.relative(dir, f))).toEqual([]);
+      const readme = readFileSync(path.join(dir, "README.md"), "utf-8");
+      expect(readme, "README still tells the user to copy .env.example").not.toContain(
+        ".env.example ->",
+      );
+
+      // 15. A kept Cloudflare app keeps its Varlock schema and generated types,
+      // and every `catalog:` dependency of a kept app still resolves (a Varlock
+      // entry removed while an app needs it breaks `bun install`).
+      for (const app of c.keep) {
+        const pkgPath = path.join(dir, app, "package.json");
+        if (!existsSync(pkgPath)) continue;
+        const appPkg = JSON.parse(readFileSync(pkgPath, "utf-8"));
+        const usesVarlock = Boolean(appPkg.dependencies?.varlock);
+        if (usesVarlock) {
+          expect(existsSync(path.join(dir, app, ".env.schema")), `${app} .env.schema`).toBe(true);
+          expect(
+            existsSync(path.join(dir, app, "src/env.generated.ts")),
+            `${app} src/env.generated.ts`,
+          ).toBe(true);
+        }
+        const appDeps = { ...appPkg.dependencies, ...appPkg.devDependencies } as Record<
+          string,
+          string
+        >;
+        for (const [name, version] of Object.entries(appDeps)) {
+          if (!version.startsWith("catalog:")) continue;
+          expect(rootPkg.workspaces.catalog[name], `${app} catalog entry ${name}`).toBeDefined();
+        }
+      }
+      // The desktop-only pattern has no Cloudflare app, so Varlock leaves the catalog.
+      if (c.pattern === "desktop-local-first") {
+        expect(rootPkg.workspaces.catalog.varlock, "varlock catalog entry").toBeUndefined();
+        expect(
+          rootPkg.workspaces.catalog["@varlock/cloudflare-integration"],
+          "cloudflare-integration catalog entry",
+        ).toBeUndefined();
+      }
     }, 60_000);
   }
 });

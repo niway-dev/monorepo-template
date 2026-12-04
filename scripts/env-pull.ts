@@ -100,7 +100,7 @@ export function tagFor(packageName: string, appLabel: string): string {
 
 /**
  * The app that receives `.env`: the given `apps/<name>` folder, or the only app that ships an
- * `.env.example`. With several candidates the caller must say which one.
+ * `.env.schema` (or a legacy `.env.example`). With several candidates the caller must say which one.
  */
 export function resolveApp(
   repoRoot: string,
@@ -108,7 +108,11 @@ export function resolveApp(
 ): { label: string; dir: string } | { error: string } {
   const withExample = existsSync(join(repoRoot, "apps"))
     ? readdirSync(join(repoRoot, "apps"))
-        .filter((name) => existsSync(join(repoRoot, "apps", name, ".env.example")))
+        .filter((name) =>
+          [".env.schema", ".env.example"].some((file) =>
+            existsSync(join(repoRoot, "apps", name, file)),
+          ),
+        )
         .sort()
         .map((name) => `apps/${name}`)
     : [];
@@ -117,11 +121,15 @@ export function resolveApp(
     if (withExample.length === 1) {
       return { label: withExample[0]!, dir: join(repoRoot, withExample[0]!) };
     }
-    return { error: `pass --app=apps/<name>. Apps with an .env.example: ${candidates}.` };
+    return {
+      error: `pass --app=apps/<name>. Apps with an .env.schema or .env.example: ${candidates}.`,
+    };
   }
   const label = app.replace(/\/+$/, "");
   if (!withExample.includes(label)) {
-    return { error: `${app} is not an app with an .env.example. Apps with one: ${candidates}.` };
+    return {
+      error: `${app} is not an app with an .env.schema or .env.example. Apps with one: ${candidates}.`,
+    };
   }
   return { label, dir: join(repoRoot, label) };
 }

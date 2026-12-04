@@ -6,20 +6,16 @@
 bun install
 ```
 
-We have to create a `.env` file in the root of the project. Wrangler reads `.env` (then `.env.local`) for local
-Worker variables; never create a `.dev.vars` file, because when it exists Wrangler ignores the `.env` files.
+The variables this Worker needs are declared in `.env.schema` (type, required, sensitive). Create a
+`.env` (then `.env.local`) file next to it with the values; [Varlock](https://varlock.dev) reads
+them, `bun run dev` runs Wrangler through `varlock-wrangler`, and `bunx varlock load` checks them.
+Never create a `.dev.vars` file: Varlock refuses to run when one exists.
 
-```
-cp .env.example .env
-```
+To deploy from a local machine, use the `deploy` script. `varlock-wrangler deploy` sends the
+non-sensitive values as vars and the sensitive ones as secrets, so there is no `wrangler secret put`
+step. A bare `wrangler deploy` skips that and the Worker fails on its first `ENV` read.
 
-If we want to deploy to Cloudflare Workers from local machine, we have to set up the environment variables.
-
-```
-wrangler secret put DATABASE_URL
-wrangler secret put BETTER_AUTH_SECRET
-wrangler secret put BETTER_AUTH_URL
-```
+After editing `.env.schema`, run `bun run env:generate` and commit `src/env.generated.ts`.
 
 ## Run the server
 

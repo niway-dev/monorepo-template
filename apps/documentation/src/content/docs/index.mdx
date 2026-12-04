@@ -35,8 +35,8 @@ git clone <repo-url>
 # Install dependencies
 bun install
 
-# Set up environment variables
-cp .env.example .env
+# Set up environment variables: create .env (or .env.local) next to each app's .env.schema,
+# or run `bun run env:pull`. The schema documents every variable.
 
 # Run database migrations
 bun run db:push
@@ -114,7 +114,6 @@ monorepo-template/
 │   ├── application/           # Use cases (depends on domain)
 │   ├── infra-db/              # Database (Drizzle repos, schemas)
 │   ├── infra-auth/            # Authentication (Better Auth config)
-│   ├── infra-env/             # Environment variable schemas
 │   ├── config/                # Shared TypeScript config
 │   └── web-ui/                # Shared UI components (shadcn-cssinjs on StyleX)
 │

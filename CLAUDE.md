@@ -10,8 +10,8 @@ strips it down to the one you pick.
 Before starting development, customize a fresh clone:
 
 - `bun run customize` — Interactive CLI: choose pattern, optional features (mobile, docs, desktop,
-  Convex), project name. Handles directory deletion, package.json cleanup, CI/CD generation, infra-env
-  cleanup, lint config cleanup, and scope rename. Self-deletes after completion.
+  Convex), project name. Handles directory deletion, package.json cleanup, CI/CD generation, lint
+  config cleanup, and scope rename. Self-deletes after completion.
 - `bun run rename <scope>` — Standalone scope rename (`@monorepo-template` -> `@your-scope` across
   60+ files). Use if you only need to rename.
 
@@ -62,13 +62,22 @@ here):
 - **Skill Configuration:** Skills in `.claude/skills/` may have a **Configuration** table with paths
   (e.g. `DOCS_BASE`). If a skill's configured path no longer matches the actual project path, update
   the skill's Configuration table directly so future sessions don't re-discover it.
-- **Env / Wrangler (sharp gotcha):** ALWAYS use dotenv files: `.env`, then `.env.local` (the later
-  one wins), next to each app's `wrangler.jsonc`; the template is that app's `.env.example`. NEVER
-  create a `.dev.vars` file: when it exists, Wrangler ignores the `.env` files, so the two sources
-  silently disagree. NEVER add a `vars` / `[vars]` / `[env.*]` block to `wrangler.jsonc` — Wrangler
-  auto-loads `.env`, so a `vars` block drifts from the single source of truth. Wrangler is pinned in the root catalog;
-  keep `compatibility_date` current and identical across all `wrangler.jsonc`, and run
-  `wrangler types` after editing one. Full rules in the hub link above.
+- **Env / Varlock (sharp gotcha):** every Cloudflare app owns a committed `.env.schema`, read by
+  Varlock (`docs/adr/0005-varlock-for-environment-config.md`). Varlock, not Wrangler, reads the
+  dotenv files: `.env`, then `.env.local` (the later one wins), next to each app's
+  `wrangler.jsonc`; `process.env` beats both. NEVER create a `.dev.vars` file (Varlock refuses to
+  run when one exists) and NEVER add a `vars` / `[vars]` / `[env.*]` block to `wrangler.jsonc`: it
+  would drift from the schema. Deploy with `varlock-wrangler deploy` (the `deploy` scripts do); a
+  bare `wrangler deploy` ships a Worker without `__VARLOCK_ENV` and the first `ENV` read throws.
+  Vite apps use `varlockCloudflareVitePlugin` instead of `cloudflare()` (never both); client code
+  reads `ENV.X` (not `import.meta.env`) so `@public` values are inlined. Wrangler is pinned in the
+  root catalog; keep `compatibility_date` current and identical across all `wrangler.jsonc`, and run
+  `bunx varlock-wrangler types` in that app after editing one (the servers wrap it as
+  `cf:gen-types`, the web apps as `wrangler:types`). Full rules in the hub link above.
+- **`src/env.generated.ts` is generated and committed (sharp gotcha):** after editing an app's
+  `.env.schema`, run `bun run env:generate` in that app and commit the result. Never edit it by
+  hand. `bun run env:check` (part of `verify`) regenerates every app's file and fails when it
+  differs; it needs no dotenv file or secret. oxlint and oxfmt skip these files on purpose.
 - **Desktop workspace deps are devDependencies, on purpose:** `externalizeDepsPlugin` externalizes
   exactly what `dependencies` lists, and electron-builder packages exactly that. The
   `@monorepo-template/*` packages export raw TypeScript with no `dist`, so externalizing them would
@@ -125,6 +134,6 @@ here):
 
 ## Common Commands
 
-- `bun run db:push` — Push Drizzle schema to DB (run from monorepo root, NOT from `packages/infra-db/`)
+- `bun run db:push` — Push Drizzle schema to DB (run from monorepo root, NOT from `packages/infra-db/`). The `db:*` scripts wrap `varlock run --path apps/server-hono/ --filter=DATABASE_URL`, so DATABASE_URL resolves exactly as the app does (dotenv files, then `.env.local`, then process env) and no other variable is validated
 - `bun run db:studio` — Open Drizzle Studio to inspect DB
 - `bun run env:pull [--app=apps/<name>]` — generate that app's local dotenv file from Infisical `dev` (set `workspaceId` in `.infisical.json` first; refuses `--env=prod`; never writes the `.env.local` file)

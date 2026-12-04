@@ -79,17 +79,14 @@ A desktop app is **also available as an add-on to any other pattern** (`customiz
 
 2. Set up environment variables:
 
-   **With dotenvx (recommended):** get the `.env.keys` file from your team lead and place it at the repo root. The encrypted `.env` files are already committed — dotenvx decrypts them at runtime.
+   Each kept Cloudflare app declares its variables in a committed `.env.schema` (types, required, sensitive; read by [Varlock](https://varlock.dev)). Create `.env` or `.env.local` next to it and fill in the values, or run `bun run env:pull`. `varlock load` in the app checks them. After editing a schema run `bun run env:generate` in that app and commit `src/env.generated.ts` (`bun run env:check` fails when it is stale). Which vars you need depends on the pattern:
 
-   **Manual setup:** copy the `.env.example` of each kept app and fill it in. Which vars you need depends on the pattern:
-
-   | Variable              | Where                   | Description                                   |
-   | --------------------- | ----------------------- | --------------------------------------------- |
-   | `DATABASE_URL`        | backend / fullstack app | Neon PostgreSQL connection string             |
-   | `DATABASE_URL_DIRECT` | backend app             | Direct (non-pooled) connection for migrations |
-   | `BETTER_AUTH_SECRET`  | backend / fullstack app | `openssl rand -base64 32`                     |
-   | `CORS_ORIGIN`         | backend app             | Web app origin (mobile CORS)                  |
-   | `VITE_SERVER_URL`     | web app (client-server) | Backend URL the web proxies to                |
+   | Variable             | Where                   | Description                       |
+   | -------------------- | ----------------------- | --------------------------------- |
+   | `DATABASE_URL`       | backend / fullstack app | Neon PostgreSQL connection string |
+   | `BETTER_AUTH_SECRET` | backend / fullstack app | `openssl rand -base64 32`         |
+   | `CORS_ORIGIN`        | backend app             | Web app origin (mobile CORS)      |
+   | `VITE_SERVER_URL`    | web app (client-server) | Backend URL the web proxies to    |
 
    > The client-server **web** apps only need `VITE_SERVER_URL` — no DB URL or auth secret, since they proxy everything to the backend.
 
@@ -122,7 +119,6 @@ monorepo-template/
 │   ├── infra-db/          # Drizzle schemas, repositories, mappers
 │   ├── infra-auth/        # Better Auth configuration
 │   ├── infra-cloudflare/  # Worker-to-Worker proxy + Service Binding fetch (client-server)
-│   ├── infra-env/         # Zod env schemas per app type
 │   ├── web-ui/            # Shared React UI components (shadcn-cssinjs on StyleX)
 │   ├── i18n/              # Message catalogs + React provider + non-React core
 │   ├── tokens/            # Design tokens -> CSS custom properties (web + desktop)

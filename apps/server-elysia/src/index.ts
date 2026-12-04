@@ -1,3 +1,5 @@
+import "@varlock/cloudflare-integration/init";
+
 import { cors } from "@elysiajs/cors";
 import { Elysia } from "elysia";
 import { CloudflareAdapter } from "elysia/adapter/cloudflare-worker";

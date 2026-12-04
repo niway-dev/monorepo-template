@@ -31,98 +31,35 @@ jobs:
       - name: Install dependencies
         run: bun install --frozen-lockfile
 
-      - name: Install Wrangler
-        run: bun add -g wrangler@4.110.0
-
       - name: Build packages only
         run: bun run build --filter='@monorepo-template/*'
 
-      # - name: Build Frontend step
-      #   working-directory: apps/web
-      #   env:
-      #     VITE_SERVER_URL: ${{ vars.VITE_SERVER_URL }}
-      #     DATABASE_URL: ${{ secrets.DATABASE_URL }}
-      #     BETTER_AUTH_SECRET: ${{ secrets.BETTER_AUTH_SECRET }}
-      #   run: bun run build
-
-      # - name: Deploy Frontend to Cloudflare Workers 🚀
-      #   uses: cloudflare/wrangler-action@v3.14.1
-      #   with:
-      #     apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-      #     accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-      #     workingDirectory: apps/web
-      #     secrets: |
-      #       VITE_SERVER_URL
-      #       CLOUDFLARE_API_TOKEN
-      #       CLOUDFLARE_ACCOUNT_ID
-      #       DATABASE_URL
-      #       BETTER_AUTH_SECRET
-      #   env:
-      #     ENVIRONMENT: production
-      #     VITE_SERVER_URL: ${{ vars.VITE_SERVER_URL }}
-      #     CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-      #     CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-      #     DATABASE_URL: ${{ secrets.DATABASE_URL }}
-      #     BETTER_AUTH_SECRET: ${{ secrets.BETTER_AUTH_SECRET }}
-
-      # - name: Deploy Backend to Cloudflare Workers 🚀
-      #   uses: cloudflare/wrangler-action@v3.14.1
-      #   with:
-      #     apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-      #     accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-      #     workingDirectory: apps/server
-      #     secrets: |
-      #       DATABASE_URL
-      #       DATABASE_URL_DIRECT
-      #       BETTER_AUTH_SECRET
-      #       CORS_ORIGIN
-      #   env:
-      #     DATABASE_URL: ${{ secrets.DATABASE_URL }}
-      #     DATABASE_URL_DIRECT: ${{ secrets.DATABASE_URL_DIRECT }}
-      #     CORS_ORIGIN: ${{ vars.CORS_ORIGIN }}
-      #     BETTER_AUTH_SECRET: ${{ secrets.BETTER_AUTH_SECRET }}
+      # `bun run deploy` is `varlock-wrangler deploy`: it resolves each app's Varlock
+      # schema from the process env and uploads the __VARLOCK_ENV secret the Worker
+      # reads at runtime. Never deploy with cloudflare/wrangler-action: its `secrets:`
+      # list skips that upload. Each step passes exactly what the app's schema declares.
+      # wrangler itself is the apps' devDependency, found on PATH by `bun run`.
 
       - name: Build Frontend (web-elysia) step
         working-directory: apps/web-elysia
         env:
           VITE_SERVER_URL: ${{ vars.VITE_SERVER_URL }}
-          DATABASE_URL: ${{ secrets.DATABASE_URL }}
-          BETTER_AUTH_SECRET: ${{ secrets.BETTER_AUTH_SECRET }}
         run: bun run build
 
       - name: Deploy Frontend (web-elysia) to Cloudflare Workers 🚀
-        uses: cloudflare/wrangler-action@v3.14.1
-        with:
-          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          workingDirectory: apps/web-elysia
-          secrets: |
-            VITE_SERVER_URL
-            CLOUDFLARE_API_TOKEN
-            CLOUDFLARE_ACCOUNT_ID
-            DATABASE_URL
-            BETTER_AUTH_SECRET
+        working-directory: apps/web-elysia
         env:
-          ENVIRONMENT: production
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           VITE_SERVER_URL: ${{ vars.VITE_SERVER_URL }}
+        run: bun run deploy
+
+      - name: Deploy Backend (server-elysia) to Cloudflare Workers 🚀
+        working-directory: apps/server-elysia
+        env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           DATABASE_URL: ${{ secrets.DATABASE_URL }}
-          BETTER_AUTH_SECRET: ${{ secrets.BETTER_AUTH_SECRET }}
-
-      - name: Deploy Backend (server-elysia) to Cloudflare Workers 🚀
-        uses: cloudflare/wrangler-action@v3.14.1
-        with:
-          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          workingDirectory: apps/server-elysia
-          secrets: |
-            DATABASE_URL
-            DATABASE_URL_DIRECT
-            BETTER_AUTH_SECRET
-            CORS_ORIGIN
-        env:
-          DATABASE_URL: ${{ secrets.DATABASE_URL }}
-          DATABASE_URL_DIRECT: ${{ secrets.DATABASE_URL_DIRECT }}
           CORS_ORIGIN: ${{ vars.CORS_ORIGIN }}
           BETTER_AUTH_SECRET: ${{ secrets.BETTER_AUTH_SECRET }}
+        run: bun run deploy

@@ -16,6 +16,7 @@
         "oxlint": "^1.34.0",
         "turbo": "^2.6.3",
         "typescript": "catalog:",
+        "varlock": "catalog:",
       },
     },
     "apps/desktop-electron": {
@@ -102,7 +103,6 @@
         "@monorepo-template/domain": "workspace:*",
         "@monorepo-template/infra-auth": "workspace:*",
         "@monorepo-template/infra-db": "workspace:*",
-        "@monorepo-template/infra-env": "workspace:*",
         "@monorepo-template/tokens": "workspace:*",
         "@stylexjs/stylex": "catalog:",
         "@tanstack/react-form": "^1.23.5",
@@ -110,12 +110,14 @@
         "@tanstack/react-router": "^1.141.1",
         "@tanstack/react-router-with-query": "^1.130.17",
         "@tanstack/react-start": "^1.141.1",
+        "@varlock/cloudflare-integration": "catalog:",
         "better-auth": "catalog:",
         "convex": "catalog:",
         "lucide-react": "^0.525.0",
         "react": "19.2.3",
         "react-dom": "19.2.3",
         "sonner": "^2.0.3",
+        "varlock": "catalog:",
         "zod": "catalog:",
       },
       "devDependencies": {
@@ -136,6 +138,7 @@
         "typescript": "catalog:",
         "vite": "catalog:",
         "vite-tsconfig-paths": "^5.1.4",
+        "wrangler": "catalog:",
       },
     },
     "apps/fullstack-fn-only": {
@@ -146,7 +149,6 @@
         "@monorepo-template/domain": "workspace:*",
         "@monorepo-template/infra-auth": "workspace:*",
         "@monorepo-template/infra-db": "workspace:*",
-        "@monorepo-template/infra-env": "workspace:*",
         "@monorepo-template/tokens": "workspace:*",
         "@stylexjs/stylex": "catalog:",
         "@tanstack/react-form": "^1.23.5",
@@ -154,11 +156,13 @@
         "@tanstack/react-router": "^1.141.1",
         "@tanstack/react-router-with-query": "^1.130.17",
         "@tanstack/react-start": "^1.141.1",
+        "@varlock/cloudflare-integration": "catalog:",
         "better-auth": "catalog:",
         "lucide-react": "^0.525.0",
         "react": "19.2.3",
         "react-dom": "19.2.3",
         "sonner": "^2.0.3",
+        "varlock": "catalog:",
         "zod": "catalog:",
       },
       "devDependencies": {
@@ -179,6 +183,7 @@
         "typescript": "catalog:",
         "vite": "catalog:",
         "vite-tsconfig-paths": "^5.1.4",
+        "wrangler": "catalog:",
       },
     },
     "apps/mobile": {
@@ -275,10 +280,11 @@
         "@monorepo-template/domain": "workspace:*",
         "@monorepo-template/infra-auth": "workspace:*",
         "@monorepo-template/infra-db": "workspace:*",
-        "@monorepo-template/infra-env": "workspace:*",
+        "@varlock/cloudflare-integration": "catalog:",
         "better-auth": "catalog:",
         "drizzle-orm": "^0.45.1",
         "elysia": "catalog:",
+        "varlock": "catalog:",
         "zod": "catalog:",
       },
       "devDependencies": {
@@ -298,13 +304,14 @@
         "@monorepo-template/domain": "workspace:*",
         "@monorepo-template/infra-auth": "workspace:*",
         "@monorepo-template/infra-db": "workspace:*",
-        "@monorepo-template/infra-env": "workspace:*",
         "@orpc/contract": "catalog:",
         "@orpc/openapi": "catalog:",
         "@orpc/server": "catalog:",
+        "@varlock/cloudflare-integration": "catalog:",
         "better-auth": "catalog:",
         "drizzle-orm": "^0.45.1",
         "hono": "catalog:",
+        "varlock": "catalog:",
         "zod": "catalog:",
       },
       "devDependencies": {
@@ -321,7 +328,6 @@
         "@base-ui/react": "^1.0.0",
         "@elysiajs/eden": "catalog:",
         "@monorepo-template/infra-cloudflare": "workspace:*",
-        "@monorepo-template/infra-env": "workspace:*",
         "@monorepo-template/tokens": "workspace:*",
         "@stylexjs/stylex": "catalog:",
         "@tanstack/react-form": "^1.23.5",
@@ -329,11 +335,13 @@
         "@tanstack/react-router": "^1.141.1",
         "@tanstack/react-router-with-query": "^1.130.17",
         "@tanstack/react-start": "^1.141.1",
+        "@varlock/cloudflare-integration": "catalog:",
         "better-auth": "catalog:",
         "lucide-react": "^0.525.0",
         "react": "19.2.3",
         "react-dom": "19.2.3",
         "sonner": "^2.0.3",
+        "varlock": "catalog:",
         "zod": "catalog:",
       },
       "devDependencies": {
@@ -365,7 +373,6 @@
       "dependencies": {
         "@base-ui/react": "^1.0.0",
         "@monorepo-template/infra-cloudflare": "workspace:*",
-        "@monorepo-template/infra-env": "workspace:*",
         "@monorepo-template/tokens": "workspace:*",
         "@orpc/client": "catalog:",
         "@orpc/contract": "catalog:",
@@ -377,11 +384,13 @@
         "@tanstack/react-router": "^1.141.1",
         "@tanstack/react-router-with-query": "^1.130.17",
         "@tanstack/react-start": "^1.141.1",
+        "@varlock/cloudflare-integration": "catalog:",
         "better-auth": "catalog:",
         "lucide-react": "^0.525.0",
         "react": "19.2.3",
         "react-dom": "19.2.3",
         "sonner": "^2.0.3",
+        "varlock": "catalog:",
         "zod": "catalog:",
       },
       "devDependencies": {
@@ -520,17 +529,6 @@
         "typescript": "catalog:",
       },
     },
-    "packages/infra-env": {
-      "name": "@monorepo-template/infra-env",
-      "dependencies": {
-        "zod": "catalog:",
-      },
-      "devDependencies": {
-        "@monorepo-template/config": "workspace:*",
-        "tsdown": "catalog:",
-        "typescript": "catalog:",
-      },
-    },
     "packages/tokens": {
       "name": "@monorepo-template/tokens",
       "version": "1.0.0",
@@ -604,6 +602,7 @@
     "@testing-library/react": "^16.3.0",
     "@testing-library/user-event": "^14.6.1",
     "@types/bun": "^1.3.4",
+    "@varlock/cloudflare-integration": "1.6.4",
     "@vitejs/plugin-react": "5.1.2",
     "better-auth": "1.7.29",
     "convex": "1.51.0",
@@ -612,6 +611,7 @@
     "jsdom": "^26.1.0",
     "tsdown": "0.18.4",
     "typescript": "5.9.3",
+    "varlock": "1.25.0",
     "vite": "7.3.0",
     "vitest": "^4.1.9",
     "wrangler": "4.110.0",
@@ -1270,8 +1270,6 @@
 
     "@monorepo-template/infra-db": ["@monorepo-template/infra-db@workspace:packages/infra-db"],
 
-    "@monorepo-template/infra-env": ["@monorepo-template/infra-env@workspace:packages/infra-env"],
-
     "@monorepo-template/tokens": ["@monorepo-template/tokens@workspace:packages/tokens"],
 
     "@monorepo-template/web-ui": ["@monorepo-template/web-ui@workspace:packages/web-ui"],
@@ -1927,6 +1925,16 @@
     "@urql/core": ["@urql/core@5.2.0", "", { "dependencies": { "@0no-co/graphql.web": "^1.0.13", "wonka": "^6.3.2" } }, "sha512-/n0ieD0mvvDnVAXEQgX/7qJiVcvYvNkOHeBvkwtylfjydar123caCXcl58PXFY11oU1oquJocVXHxLAbtv4x1A=="],
 
     "@urql/exchange-retry": ["@urql/exchange-retry@1.3.2", "", { "dependencies": { "@urql/core": "^5.1.2", "wonka": "^6.3.2" } }, "sha512-TQMCz2pFJMfpNxmSfX1VSfTjwUIFx/mL+p1bnfM1xjjdla7Z+KnGMW/EhFbpckp3LyWAH4PgOsMwOMnIN+MBFg=="],
+
+    "@varlock/cloudflare-integration": ["@varlock/cloudflare-integration@1.6.4", "", { "peerDependencies": { "@cloudflare/vite-plugin": ">=1", "varlock": "^1.25.0", "vite": ">=5", "wrangler": ">=3" }, "optionalPeers": ["@cloudflare/vite-plugin", "vite", "wrangler"], "bin": { "varlock-wrangler": "bin/varlock-wrangler.js" } }, "sha512-6zT8kjKwHu1r4rAH8qRoYdYuYAenfrrNcyA/DRuIXUb9Np6gLmMzS/PxqtTi2GGWEaknWPGm7DJU4eMkqiW85A=="],
+
+    "@varlock/native-helper-darwin": ["@varlock/native-helper-darwin@1.24.0", "", { "os": "darwin" }, "sha512-/uMRBzTZxdtlwyszdPbamFojDfRQYTNY0l20SoX8UoTXrI+Kq7B3tt2ZDP0WfOhb9EAP1egAewBuGLj8NzemMQ=="],
+
+    "@varlock/native-helper-linux-arm64": ["@varlock/native-helper-linux-arm64@1.24.0", "", { "os": "linux", "cpu": "arm64" }, "sha512-o2cMTiRtFNMNijxQxb8I7L6aQnEOTxB4QKYIZKAqbjoUCAFhStCwl1n2hj1J/rvCegSSaJT040T7r4culNZEqg=="],
+
+    "@varlock/native-helper-linux-x64": ["@varlock/native-helper-linux-x64@1.24.0", "", { "os": "linux", "cpu": "x64" }, "sha512-gToIgVYiYBf5rEdgM2nUV+r/5pPdQWZu6/GW4uZQqYQ0ApRL3ZTPXF2D9FWnDXDhI5CyXnckxokzP5azcSRDBA=="],
+
+    "@varlock/native-helper-win32-x64": ["@varlock/native-helper-win32-x64@1.24.0", "", { "os": [ "linux", "win32", ] }, "sha512-qudkH54KfX8dBmsQyAlC8BYlPwrxF0Drg6q4MHHVC7l7taTClYNqf6M6xRdIoNynyPDKTTPNjpOvoHwvRanEpg=="],
 
     "@vitejs/plugin-react": ["@vitejs/plugin-react@5.1.2", "", { "dependencies": { "@babel/core": "^7.28.5", "@babel/plugin-transform-react-jsx-self": "^7.27.1", "@babel/plugin-transform-react-jsx-source": "^7.27.1", "@rolldown/pluginutils": "1.0.0-beta.53", "@types/babel__core": "^7.20.5", "react-refresh": "^0.18.0" }, "peerDependencies": { "vite": "^4.2.0 || ^5.0.0 || ^6.0.0 || ^7.0.0" } }, "sha512-EcA07pHJouywpzsoTUqNh5NwGayl2PPVEJKUSinGGSxFGYn+shYbqMGBg6FXDqgXum9Ou/ecb+411ssw8HImJQ=="],
 
@@ -4377,6 +4385,8 @@
     "uuid": ["uuid@11.1.0", "", { "bin": { "uuid": "dist/esm/bin/uuid" } }, "sha512-0/A9rDy9P7cJ+8w1c9WD9V//9Wj15Ce2MPz8Ri6032usz+NfePxx5AcN3bN+r6ZL6jEo066/yNYB3tn4pQEx+A=="],
 
     "validate-npm-package-name": ["validate-npm-package-name@7.0.2", "", {}, "sha512-hVDIBwsRruT73PbK7uP5ebUt+ezEtCmzZz3F59BSr2F6OVFnJ/6h8liuvdLrQ88Xmnk6/+xGGuq+pG9WwTuy3A=="],
+
+    "varlock": ["varlock@1.25.0", "", { "optionalDependencies": { "@varlock/native-helper-darwin": "1.24.0", "@varlock/native-helper-linux-arm64": "1.24.0", "@varlock/native-helper-linux-x64": "1.24.0", "@varlock/native-helper-win32-x64": "1.24.0" }, "bin": { "varlock": "bin/cli.js" } }, "sha512-SBTZzrqQD+er1dPCJLE/BzHsCHKJj6j3HHuJHq4b+erDB06MS3MZ/EUgXwKkCytYiM97BZyLk8Plf6Qs2ezkGg=="],
 
     "vary": ["vary@1.1.2", "", {}, "sha512-BNGbWLfd0eUPabhkXUVm0j8uuvREyTh5ovRa/dyow/BqAbZJyC+5fU+IzQOzmAKzYqYRAISoRhdQr3eIZ/PXqg=="],
 

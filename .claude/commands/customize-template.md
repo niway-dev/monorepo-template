@@ -24,12 +24,11 @@ This script will:
 3. Ask for a project name to rename `@monorepo-template` scope
 4. Delete unused app directories
 5. Clean up root package.json (scripts, catalog dependencies)
-6. Clean up infra-env schemas
-7. Generate correct CI/CD workflows
-8. Clean up lint configs
-9. Regenerate a minimal README for the chosen pattern
-10. Run the rename across all files
-11. Run `bun install`, `bun run build`, `bun run check-types` verification
+6. Generate correct CI/CD workflows
+7. Clean up lint configs
+8. Regenerate a minimal README for the chosen pattern
+9. Run the rename across all files
+10. Run `bun install`, `bun run build`, `bun run check-types` verification
 
 **Run this first.** It handles ~95% of the customization work in under 30 seconds.
 
