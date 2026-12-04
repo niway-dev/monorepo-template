@@ -5,7 +5,8 @@
   "license": "MIT",
   "files": [
     "dist",
-    "src/styles.css"
+    "src/styles.css",
+    "src/components/ui/LICENSE"
   ],
   "type": "module",
   "sideEffects": [

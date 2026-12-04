@@ -60,7 +60,7 @@ bun run rename raiko  # @monorepo-template -> @raiko everywhere
 | `@monorepo-template/infra-cloudflare` | `packages/infra-cloudflare/` | Service Binding fetch + proxy handler            |
 | `@monorepo-template/infra-env`        | `packages/infra-env/`        | Zod env validation schemas                       |
 | `@monorepo-template/i18n`             | `packages/i18n/`             | use-intl en/es catalogs, provider, core          |
-| `@monorepo-template/web-ui`           | `packages/web-ui/`           | Shared React UI components (shadcn/ui)           |
+| `@monorepo-template/web-ui`           | `packages/web-ui/`           | Shared React UI components (shadcn-cssinjs)      |
 | `@monorepo-template/tokens`           | `packages/tokens/`           | Design tokens (web + desktop stylesheets)        |
 | `@monorepo-template/convex-api`       | `packages/convex-api/`       | Convex functions for the web app                 |
 | `@monorepo-template/convex-auth-api`  | `packages/convex-auth-api/`  | Convex functions + Better-Auth-in-Convex         |
