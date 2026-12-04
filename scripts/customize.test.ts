@@ -306,6 +306,24 @@ describe("customizer produces a clean project per pattern", () => {
         "test:integration vs server-hono presence",
       ).toBe(keepsServerHono);
 
+      // 9b. The db scripts resolve DATABASE_URL through Varlock from the kept
+      // data app, exactly as the app does (dotenv files, then process env). The
+      // desktop-only pattern has no infra-db, so it has no db scripts at all.
+      const dbApp = c.keep.find((a) => /^apps\/(server|fullstack)-/.test(a));
+      for (const key of ["db:push", "db:studio", "db:generate", "db:migrate"]) {
+        const script = rootPkg.scripts?.[key];
+        if (c.pattern === "desktop-local-first") {
+          expect(script, `${key} on desktop`).toBeUndefined();
+          continue;
+        }
+        expect(script, key).toStartWith(`varlock run --path ${dbApp}/ `);
+        expect(script, `${key} still uses dotenvx`).not.toContain("dotenvx");
+      }
+      expect(
+        Boolean(rootPkg.devDependencies?.varlock),
+        "root varlock devDependency vs desktop-only",
+      ).toBe(c.pattern !== "desktop-local-first");
+
       // 10. The desktop apps are the only consumers of i18n and tokens, so those
       // packages survive exactly when one does — otherwise they are weeds. The
       // backend-only pattern is the documented exception: it keeps i18n for

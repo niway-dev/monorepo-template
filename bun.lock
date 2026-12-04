@@ -16,6 +16,7 @@
         "oxlint": "^1.34.0",
         "turbo": "^2.6.3",
         "typescript": "catalog:",
+        "varlock": "catalog:",
       },
     },
     "apps/desktop-electron": {

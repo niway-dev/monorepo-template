@@ -45,7 +45,7 @@ interface PatternConfig {
   remove: string[];
   scriptsRemove: string[];
   catalogRemove: string[];
-  dbEnvSource: string;
+  dbAppDir: string;
   ciAppDir: string;
   ciNeedsBackend: boolean;
   ciBackendDir: string | null;
@@ -197,7 +197,7 @@ const PATTERNS: Record<Pattern, PatternConfig> = {
       "generate:convex-jwt-keys",
     ],
     catalogRemove: [...HONO_ORPC_CATALOG, ...CONVEX_CATALOG],
-    dbEnvSource: "apps/server-elysia/.env",
+    dbAppDir: "apps/server-elysia",
     ciAppDir: "apps/web-elysia",
     ciNeedsBackend: true,
     ciBackendDir: "apps/server-elysia",
@@ -232,7 +232,7 @@ const PATTERNS: Record<Pattern, PatternConfig> = {
       "generate:convex-jwt-keys",
     ],
     catalogRemove: [...ELYSIA_CATALOG, ...CONVEX_CATALOG],
-    dbEnvSource: "apps/server-hono/.env",
+    dbAppDir: "apps/server-hono",
     ciAppDir: "apps/web-hono",
     ciNeedsBackend: true,
     ciBackendDir: "apps/server-hono",
@@ -278,7 +278,7 @@ const PATTERNS: Record<Pattern, PatternConfig> = {
       ...WEB_TOOLING_CATALOG,
       "@better-auth/expo",
     ],
-    dbEnvSource: "apps/server-hono/.env",
+    dbAppDir: "apps/server-hono",
     // The Worker *is* the app here, so it deploys through the standard app step —
     // there is no separate backend to append.
     ciAppDir: "apps/server-hono",
@@ -324,7 +324,7 @@ const PATTERNS: Record<Pattern, PatternConfig> = {
       "generate:convex-jwt-keys",
     ],
     catalogRemove: [...ELYSIA_CATALOG, ...HONO_ORPC_CATALOG, ...CONVEX_CATALOG],
-    dbEnvSource: "apps/fullstack-fn-only/.env",
+    dbAppDir: "apps/fullstack-fn-only",
     ciAppDir: "apps/fullstack-fn-only",
     ciNeedsBackend: false,
     ciBackendDir: null,
@@ -373,7 +373,7 @@ const PATTERNS: Record<Pattern, PatternConfig> = {
     ],
     // NOTE: keep `wrangler` — every Worker app deploys through `varlock-wrangler`, which spawns it.
     catalogRemove: [...ELYSIA_CATALOG, ...HONO_ORPC_CATALOG],
-    dbEnvSource: "apps/fullstack-fn-and-convex/.env",
+    dbAppDir: "apps/fullstack-fn-and-convex",
     ciAppDir: "apps/fullstack-fn-and-convex",
     ciNeedsBackend: false,
     ciBackendDir: null,
@@ -398,7 +398,7 @@ const PATTERNS: Record<Pattern, PatternConfig> = {
     ],
     deploy: "cloudflare",
   },
-  // `keep`, `label`, `dbEnvSource` and `ciAppDir` below describe the Electron
+  // `keep`, `label`, `dbAppDir` and `ciAppDir` below describe the Electron
   // default; `resolvePatternConfig` swaps them for the runtime `--desktop` picks.
   "desktop-local-first": {
     label: "Desktop local-first (apps/desktop-electron)",
@@ -462,7 +462,7 @@ const PATTERNS: Record<Pattern, PatternConfig> = {
     ],
     // Nothing reads a database URL, but the field is required; it is unused
     // because every db:* script is removed above.
-    dbEnvSource: "apps/desktop-electron/.env",
+    dbAppDir: "apps/desktop-electron",
     ciAppDir: DESKTOP_APPS.electron.dir,
     ciNeedsBackend: false,
     ciBackendDir: null,
@@ -486,7 +486,7 @@ function resolvePatternConfig(pattern: Pattern, desktop: DesktopRuntime | null):
     ...config,
     label: `Desktop local-first (${app.dir})`,
     keep: [app.dir],
-    dbEnvSource: `${app.dir}/.env`,
+    dbAppDir: app.dir,
     ciAppDir: app.dir,
   };
 }
@@ -1385,13 +1385,16 @@ async function main() {
     console.log(`  Repointed dev:native -> ${mobileName}`);
   }
 
-  // Update db:* env source path
+  // Point db:* at the kept app, whose Varlock schema (and dotenv files) define DATABASE_URL
   for (const key of ["db:push", "db:studio", "db:generate", "db:migrate"]) {
     if (pkg.scripts?.[key]) {
-      pkg.scripts[key] = pkg.scripts[key].replace(/apps\/[^/]+\/.env/, config.dbEnvSource);
+      pkg.scripts[key] = pkg.scripts[key].replace(
+        /--path apps\/[^/\s]+\//,
+        `--path ${config.dbAppDir}/`,
+      );
     }
   }
-  console.log(`  Updated db:* scripts -> ${config.dbEnvSource}`);
+  console.log(`  Updated db:* scripts -> ${config.dbAppDir}`);
 
   // Remove catalog entries
   const catalogToRemove = [...config.catalogRemove];
@@ -1404,6 +1407,8 @@ async function main() {
       delete pkg.workspaces.catalog[entry];
       console.log(`  Removed catalog: ${entry}`);
     }
+    // The root also installs varlock (for the db:* scripts) from the catalog.
+    if (pkg.devDependencies?.[entry] === "catalog:") delete pkg.devDependencies[entry];
   }
 
   // Remove the customize/rename scripts (they'll be cleaned up later)
