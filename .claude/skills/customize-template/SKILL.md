@@ -67,14 +67,14 @@ bun run rename raiko  # @monorepo-template -> @raiko everywhere
 
 ### Architecture Patterns (Mutually Exclusive)
 
-| Pattern                 | Keep                                              | Notes                                                        |
-| ----------------------- | ------------------------------------------------- | ------------------------------------------------------------ |
-| Client-Server Elysia    | `apps/web-elysia` + `apps/server-elysia`          | Eden Treaty client                                           |
-| Client-Server Hono      | `apps/web-hono` + `apps/server-hono`              | oRPC client                                                  |
-| **Backend only**        | `apps/server-hono`                                | No client at all; keeps `i18n`, drops `web-ui`/`tokens`      |
-| Fullstack serverFn      | `apps/fullstack-fn-only`                          | Drops `infra-cloudflare` and `wrangler`                      |
-| Fullstack + Convex      | `apps/fullstack-fn-and-convex`                    | Keeps `wrangler`; mobile variant is `mobile-convex`          |
-| **Desktop local-first** | `apps/desktop-electron` _or_ `apps/desktop-tauri` | No server, no web client; drops every `infra-*` and `config` |
+| Pattern                 | Keep                                              | Notes                                                         |
+| ----------------------- | ------------------------------------------------- | ------------------------------------------------------------- |
+| Client-Server Elysia    | `apps/web-elysia` + `apps/server-elysia`          | Eden Treaty client                                            |
+| Client-Server Hono      | `apps/web-hono` + `apps/server-hono`              | oRPC client                                                   |
+| **Backend only**        | `apps/server-hono`                                | No client at all; keeps `i18n`, drops `web-ui`/`tokens`       |
+| Fullstack serverFn      | `apps/fullstack-fn-only`                          | Drops `infra-cloudflare`; keeps `wrangler` (varlock-wrangler) |
+| Fullstack + Convex      | `apps/fullstack-fn-and-convex`                    | Keeps `wrangler`; mobile variant is `mobile-convex`           |
+| **Desktop local-first** | `apps/desktop-electron` _or_ `apps/desktop-tauri` | No server, no web client; drops every `infra-*` and `config`  |
 
 Every pattern removes the apps of the others, plus the mobile variant it does not pair with. `packages/i18n` and `packages/tokens` are removed by default (`UNUSED_PACKAGES`) — a pattern opts out via its `unusedPackages` field, and **keeping a desktop app rescues both** (see `survivingUnusedPackages`), because both renderers import `tokens` for the stylesheet and `i18n` for the UI (and the tray: Electron through i18n's `core` export, Tauri by embedding the JSON catalogs in Rust).
 

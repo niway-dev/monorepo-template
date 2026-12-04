@@ -5,7 +5,7 @@
  * For every `apps/<name>` that has a `.env.schema`, it runs that app's `env:generate` script
  * (`varlock codegen`) and compares the result with the file on disk. `varlock codegen` reads the
  * schema only, never the values, so this needs no dotenv file and no secret: it is safe in
- * `bun run verify` on a fresh clone. A stale file is put back as it was, so the check never dirties
+ * `bun run verify` on a fresh clone. A stale file is put back as it was (a missing one stays generated), so the check does not dirty
  * the working tree; run `bun run env:generate` in the app to refresh it, then commit the result.
  * A generated file that is not tracked by git also fails, because a fresh clone would not have it.
  */

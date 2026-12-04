@@ -96,6 +96,14 @@ describe("resolveApp and tagFor", () => {
       dir: join(dir, "apps/web-hono"),
     });
   });
+  test("finds an app that has .env.schema instead of .env.example", () => {
+    mkdirSync(join(dir, "apps", "server-hono"), { recursive: true });
+    writeFileSync(join(dir, "apps", "server-hono", ".env.schema"), "A=\n");
+    expect(resolveApp(dir, undefined)).toEqual({
+      label: "apps/server-hono",
+      dir: join(dir, "apps/server-hono"),
+    });
+  });
   test("asks for --app when several apps qualify", () => {
     layout(["web-hono", "server-hono"]);
     const result = resolveApp(dir, undefined);

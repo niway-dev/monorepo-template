@@ -62,7 +62,7 @@ describe("check", () => {
     expect(lines.join("\n")).toContain("server-a: src/env.generated.ts is stale");
   });
 
-  test("fails when the generated file is missing and leaves nothing behind", () => {
+  test("fails when the generated file is missing and leaves the regenerated file in place", () => {
     const dir = makeApp("server-a");
     const code = check({ repoRoot: root, run: generating("new\n"), isTracked: () => true, log });
     expect(code).toBe(1);
