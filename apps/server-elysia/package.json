@@ -8,12 +8,13 @@
     "check-types": "tsc -b",
     "compile": "bun build --compile --minify --sourcemap --bytecode ./src/index.ts --outfile server",
     "legacy:dev": "bun run --hot src/index.ts",
-    "dev": "wrangler dev --port 3002 --inspector-port 9231",
+    "dev": "varlock-wrangler dev --port 3002 --inspector-port 9231",
     "start": "bun run dist/index.js",
-    "deploy": "wrangler deploy",
-    "cf:gen-types": "wrangler types --env-interface CloudflareBindings",
+    "deploy": "varlock-wrangler deploy",
+    "cf:gen-types": "varlock-wrangler types --env-interface CloudflareBindings",
     "cf:login": "wrangler login",
-    "cf:whoami": "wrangler whoami"
+    "cf:whoami": "wrangler whoami",
+    "env:generate": "varlock codegen"
   },
   "dependencies": {
     "@better-auth/expo": "catalog:",
@@ -22,10 +23,11 @@
     "@monorepo-template/domain": "workspace:*",
     "@monorepo-template/infra-auth": "workspace:*",
     "@monorepo-template/infra-db": "workspace:*",
-    "@monorepo-template/infra-env": "workspace:*",
+    "@varlock/cloudflare-integration": "catalog:",
     "better-auth": "catalog:",
     "drizzle-orm": "^0.45.1",
     "elysia": "catalog:",
+    "varlock": "catalog:",
     "zod": "catalog:"
   },
   "devDependencies": {

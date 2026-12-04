@@ -6,7 +6,8 @@
     "build": "vite build",
     "serve": "vite preview",
     "dev": "vite dev",
-    "check-types": "tsc -b"
+    "check-types": "tsc -b",
+    "env:generate": "varlock codegen"
   },
   "dependencies": {
     "@base-ui/react": "^1.0.0",
@@ -14,7 +15,6 @@
     "@monorepo-template/domain": "workspace:*",
     "@monorepo-template/infra-auth": "workspace:*",
     "@monorepo-template/infra-db": "workspace:*",
-    "@monorepo-template/infra-env": "workspace:*",
     "@monorepo-template/tokens": "workspace:*",
     "@stylexjs/stylex": "catalog:",
     "@tanstack/react-form": "^1.23.5",
@@ -22,11 +22,13 @@
     "@tanstack/react-router": "^1.141.1",
     "@tanstack/react-router-with-query": "^1.130.17",
     "@tanstack/react-start": "^1.141.1",
+    "@varlock/cloudflare-integration": "catalog:",
     "better-auth": "catalog:",
     "lucide-react": "^0.525.0",
     "react": "19.2.3",
     "react-dom": "19.2.3",
     "sonner": "^2.0.3",
+    "varlock": "catalog:",
     "zod": "catalog:"
   },
   "devDependencies": {
