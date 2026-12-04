@@ -122,13 +122,13 @@ export function resolveApp(
       return { label: withExample[0]!, dir: join(repoRoot, withExample[0]!) };
     }
     return {
-      error: `pass --app=apps/<name>. Apps with an .env.schema: ${candidates}.`,
+      error: `pass --app=apps/<name>. Apps with an .env.schema or .env.example: ${candidates}.`,
     };
   }
   const label = app.replace(/\/+$/, "");
   if (!withExample.includes(label)) {
     return {
-      error: `${app} is not an app with an .env.schema. Apps with one: ${candidates}.`,
+      error: `${app} is not an app with an .env.schema or .env.example. Apps with one: ${candidates}.`,
     };
   }
   return { label, dir: join(repoRoot, label) };
