@@ -1,6 +1,6 @@
 /// <reference types="@types/bun" />
 import { describe, expect, test } from "bun:test";
-import { readdirSync, readFileSync } from "node:fs";
+import { readFileSync } from "node:fs";
 import path from "node:path";
 import {
   pruneMarkedBlocks,
@@ -129,20 +129,30 @@ describe("pruneMarkedBlocks", () => {
 });
 
 // The customizer deletes what no manifest reaches, so a package that only a config file names
-// (a tsconfig `extends`, a PostCSS glob) must be declared too.
+// (a tsconfig `extends`, a PostCSS glob, a CSS `@import`) must be declared too.
 test("every package a config file points at is declared in that workspace's manifest", () => {
   const root = path.resolve(import.meta.dir, "..");
   const workspaces = readWorkspaces(root);
+  const patterns = ["tsconfig*.json", "*.{ts,js,cjs,mjs}", "src/**/*.css"];
+  const configFiles = (dir: string) =>
+    patterns
+      .flatMap((p) => [...new Bun.Glob(p).scanSync({ cwd: path.join(root, dir) })])
+      // The mobile one names packages to forbid importing them.
+      .filter((f) => f !== "eslint.config.js");
+  expect(configFiles("apps/web-hono")).toEqual(
+    expect.arrayContaining(["tsconfig.json", "stylex.options.cjs"]),
+  );
   const undeclared = workspaces.flatMap(({ dir, deps }) =>
-    readdirSync(path.join(root, dir))
-      .filter((f) => /^tsconfig.*\.json$|\.config\.(ts|js|cjs|mjs)$/.test(f))
-      .flatMap((f) => {
-        const text = readFileSync(path.join(root, dir, f), "utf8");
-        return [...text.matchAll(/\.\.\/(?:\.\.\/packages\/)?([\w-]+)\//g)]
-          .map(([, name]) => workspaces.find((w) => w.dir === `packages/${name}`))
-          .filter((used) => used && used.dir !== dir && !deps[used.name])
-          .map((used) => `${dir}/${f}: ${used!.name}`);
-      }),
+    configFiles(dir).flatMap((f) => {
+      const text = readFileSync(path.join(root, dir, f), "utf8");
+      const byPath = [...text.matchAll(/\.\.\/(?:packages\/)?([\w-]+)\//g)].map(
+        ([, name]) => `packages/${name}`,
+      );
+      return workspaces
+        .filter((w) => byPath.includes(w.dir) || text.includes(`"${w.name}/`))
+        .filter((used) => used.dir !== dir && !deps[used.name])
+        .map((used) => `${dir}/${f}: ${used.name}`);
+    }),
   );
   expect(undeclared).toEqual([]);
 });

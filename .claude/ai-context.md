@@ -4,7 +4,11 @@ Working notes for this repository. The reusable patterns (auth, data loading, ca
 [general-knowledge hub](https://github.com/csdev19/general-knowledge) —
 link out, don't re-document.
 
+<!-- >>> apps/web-elysia apps/web-hono apps/fullstack-fn-only apps/fullstack-fn-and-convex packages/convex-auth-api -->
+
 ## Auth differs by pattern
+
+<!-- <<< -->
 
 <!-- >>> apps/web-elysia apps/web-hono -->
 

@@ -933,10 +933,6 @@ async function main() {
   if (projectName !== null) {
     const nameError = projectNameError(projectName);
     if (nameError) fail(nameError);
-    // The root package takes this name, and two workspaces cannot share one.
-    if (workspaces.some((w) => w.name === projectName)) {
-      fail(`"${projectName}" is already the name of an app in the template.`);
-    }
   }
 
   const plan = makePlan(choices, workspaces);

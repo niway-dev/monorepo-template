@@ -52,21 +52,10 @@ jobs:
       - name: Install dependencies
         run: bun install --frozen-lockfile
 
-      - name: Lint
-        run: bun run lint
+      - name: Verify
+        run: bun run verify
 
-      - name: Check formatting
-        run: bunx oxfmt --check .
-
-      - name: Build packages
-        run: bun run build --filter='@monorepo-template/*'
-
-      - name: Type check
-        run: bun run check-types
-
-      - name: Test
-        run: bun run test
-
+      # Placeholder values: these builds check the code and are never deployed.
       - name: Build server-elysia
         working-directory: apps/server-elysia
         run: bun run build
@@ -79,16 +68,12 @@ jobs:
         working-directory: apps/web-elysia
         env:
           VITE_SERVER_URL: https://placeholder.example.com
-          DATABASE_URL: postgresql://placeholder:placeholder@localhost:5432/placeholder
-          BETTER_AUTH_SECRET: placeholder-secret-for-build-validation
         run: bun run build
 
       - name: Build web-hono
         working-directory: apps/web-hono
         env:
           VITE_SERVER_URL: https://placeholder.example.com
-          DATABASE_URL: postgresql://placeholder:placeholder@localhost:5432/placeholder
-          BETTER_AUTH_SECRET: placeholder-secret-for-build-validation
         run: bun run build
 
       - name: Build fullstack-fn-only

@@ -35,6 +35,7 @@ import {
 } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
+import { readEnvSchema } from "./customize-graph";
 
 const ROOT = path.resolve(import.meta.dir, "..");
 const SCOPE = "@monorepo-template";
@@ -461,8 +462,10 @@ describe("customizer produces a clean project per pattern", () => {
 
       // 10c. Every root script names workspaces, folders and files that exist.
       for (const [key, command] of Object.entries(rootPkg.scripts as Record<string, string>)) {
-        for (const [, target] of command.matchAll(
-          /turbo run .*?(?:-F |--filter=)'?([^\s'*]+)(?=[\s']|$)/g,
+        // Varlock has a --filter too, for variables.
+        const turbo = command.split("turbo run").slice(1).join(" ");
+        for (const [, target] of turbo.matchAll(
+          /(?<=\s)(?:-F\s+|--filter[=\s])'?([^\s'*]+)(?=[\s']|$)/g,
         )) {
           expect(names.has(target!), `script ${key} filters ${target}`).toBe(true);
         }
@@ -522,6 +525,22 @@ describe("customizer produces a clean project per pattern", () => {
       for (const worker of workers) {
         const service = /"service": "([^"]+)"/.exec(worker)?.[1];
         if (service) expect(workerNames).toContain(service);
+      }
+
+      // 10k. Removing marked blocks leaves no heading without content, and no rule about the
+      // Rust core in a project without Tauri.
+      for (const guide of ["CLAUDE.md", "README.md", ".claude/ai-context.md"]) {
+        const text = readFileSync(path.join(dir, guide), "utf-8");
+        const lines = text
+          .replace(/^```[\s\S]*?^```/gm, "code")
+          .split("\n")
+          .filter(Boolean);
+        const level = (line = "# end") => /^#+(?= )/.exec(line)?.[0].length ?? Infinity;
+        const empty = lines.filter(
+          (l, i) => level(l) < Infinity && level(lines[i + 1]) <= level(l),
+        );
+        expect(empty, guide).toEqual([]);
+        if (c.desktop !== "tauri") expect(text, guide).not.toContain("verify:rust");
       }
 
       // 10h. Workflows are valid: GitHub rejects an env value that is not a scalar, and a
@@ -801,5 +820,57 @@ describe("the customizer refuses unsafe or unclear runs", () => {
     expect(result.exitCode).toBe(1);
     expect(result.output).toContain("fake bun install");
     expect(result.output).not.toContain("fake bun run");
+  });
+});
+
+test("the template's own validation workflow runs `verify` and sets only declared variables", () => {
+  const workflow = Bun.YAML.parse(
+    readFileSync(path.join(ROOT, ".github/workflows/pr-validation.yml"), "utf-8"),
+  ) as {
+    jobs: {
+      validate: { steps: { run?: string; env?: object; "working-directory"?: string }[] };
+    };
+  };
+  const { steps } = workflow.jobs.validate;
+  expect(steps.map((step) => step.run)).toContain("bun run verify");
+  for (const { "working-directory": app, env } of steps) {
+    if (!app) continue;
+    const schema = path.join(ROOT, app, ".env.schema");
+    const items = existsSync(schema) ? readEnvSchema(readFileSync(schema, "utf-8")) : [];
+    const declared = new Set(items.map((item) => item.name));
+    expect(
+      Object.keys(env ?? {}).filter((key) => !declared.has(key)),
+      app,
+    ).toEqual([]);
+  }
+});
+
+describe("the standalone rename", () => {
+  const rename = (dir: string, args: string[], env: Record<string, string> = {}) => {
+    const proc = Bun.spawnSync([process.execPath, "scripts/rename.ts", ...args], {
+      cwd: dir,
+      env: { ...ENV, ...env },
+      stdout: "pipe",
+      stderr: "pipe",
+    });
+    return { exitCode: proc.exitCode, output: `${proc.stdout}${proc.stderr}` };
+  };
+
+  test("refuses the name of an existing workspace before it changes a file", () => {
+    const dir = materialize();
+    const result = rename(dir, ["server-hono", "--skip-install"]);
+    expect(result.exitCode, result.output.slice(-500)).toBe(2);
+    expect(git(dir, "status", "--porcelain")).toBe("");
+  });
+
+  // A shorter or longer name moves line breaks, and `verify` checks the format.
+  test("formats after it installs", () => {
+    const dir = materialize();
+    const bin = tempDir();
+    writeFileSync(path.join(bin, "bun"), '#!/bin/sh\necho "fake bun $*"\n');
+    chmodSync(path.join(bin, "bun"), 0o755);
+    const result = rename(dir, ["my-app"], { PATH: `${bin}:${process.env.PATH}` });
+    expect(result.exitCode, result.output.slice(-500)).toBe(0);
+    expect(result.output).toMatch(/fake bun install[\s\S]*fake bun run format/);
   });
 });

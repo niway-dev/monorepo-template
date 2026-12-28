@@ -45,8 +45,8 @@ them here):
 
 <!-- >>> apps/server-hono apps/server-elysia -->
 
-- **Backend-only pattern (no web app)** — every consumer calls the service cross-origin, so there is
-  no proxy and CORS becomes the real access boundary. The allowlist (`CORS_ORIGIN`), Better Auth's
+- **Cross-origin callers of the API (every caller, when the project has no web app)** — no proxy sits
+  in front of them, so CORS becomes the real access boundary. The allowlist (`CORS_ORIGIN`), Better Auth's
   `trustedOrigins`, and `sameSite: "none"` cookies must all agree. See
   [service-only-hono](https://github.com/csdev19/general-knowledge/blob/main/stacks/service-only-hono.md)
   and [centralized auth service](https://github.com/csdev19/general-knowledge/blob/main/api/centralized-auth-service.md).
@@ -166,13 +166,14 @@ them here):
 <!-- >>> apps/desktop-electron apps/desktop-tauri -->
 
 - **A desktop release verifies first:** the release workflow runs the same commands in a Linux
-  `verify` job that the macOS job `needs:`. A push that touches the Tauri app's Rust core or the
-  i18n catalogs also runs that app's `verify:rust` in the pre-push hook.
+  `verify` job that the macOS job `needs:`.
 
 <!-- <<< -->
 
 <!-- >>> apps/desktop-tauri -->
 
+- **The pre-push hook also checks Rust:** a push that touches the Tauri app's Rust core or the i18n
+  catalogs runs that app's `verify:rust`.
 - **Tauri bindings are generated and committed:** `apps/desktop-tauri/src/bindings.ts` comes from
   the Rust command signatures (tauri-specta). After changing a command, run `bun run bindings` in
   that app and commit the result; `ci-desktop-tauri.yml` fails on a stale file. The tauri-specta

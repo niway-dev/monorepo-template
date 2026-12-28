@@ -41,6 +41,7 @@ describe("projectNameError", () => {
     "a/b",
     "../x",
     "a".repeat(41),
+    "web-hono", // the root package and an app would share it
   ])("rejects %p", (name) => {
     expect(projectNameError(name)).toBeString();
   });

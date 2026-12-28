@@ -10,11 +10,12 @@
  *   MONOREPO_TEMPLATE  -> MY_APP      monorepotemplate  -> myapp
  *
  * Flags:
- *   --skip-install  Skip running `bun install` after rename
+ *   --skip-install  Skip `bun install` and the formatting that needs it
  */
 
 import { existsSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import path from "node:path";
+import { readWorkspaces } from "./customize-graph";
 
 const OLD_NAME = "monorepo-template";
 const ROOT = path.resolve(import.meta.dir, "..");
@@ -40,6 +41,10 @@ export function projectNameError(name: string): string | null {
   }
   if (name.length > MAX_LENGTH) {
     return `"${name}" is too long: at most ${MAX_LENGTH} characters, so Worker names stay under 63.`;
+  }
+  // The root package takes this name, and two workspaces cannot share one.
+  if (readWorkspaces(ROOT).some((w) => w.name === name)) {
+    return `"${name}" is already the name of an app in the template.`;
   }
   return null;
 }
@@ -89,15 +94,20 @@ async function main() {
   console.log(`Renamed ${OLD_NAME} to ${input} in ${changed.length} files:\n`);
   for (const file of changed) console.log(`  ${file}`);
 
-  if (!args.includes("--skip-install")) {
-    console.log("\nRunning bun install to update the lockfile...");
-    const code = await Bun.spawn(["bun", "install"], {
-      cwd: ROOT,
-      stdout: "inherit",
-      stderr: "inherit",
-    }).exited;
+  // A name of another length moves line breaks, and `bun run verify` checks the format.
+  const steps = [
+    ["bun", "install"],
+    ["bun", "run", "format"],
+  ];
+  if (args.includes("--skip-install")) {
+    console.log("\nNow run `bun install` and `bun run format`.");
+    return;
+  }
+  for (const step of steps) {
+    console.log(`\nRunning ${step.join(" ")}...`);
+    const code = await Bun.spawn(step, { cwd: ROOT, stdout: "inherit", stderr: "inherit" }).exited;
     if (code !== 0) {
-      console.error("Error: the files are renamed, but bun install failed.");
+      console.error(`Error: the files are renamed, but ${step.join(" ")} failed.`);
       process.exit(1);
     }
   }
