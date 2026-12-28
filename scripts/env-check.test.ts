@@ -88,3 +88,19 @@ describe("check", () => {
     expect(check({ repoRoot: root, run: generating(""), isTracked: () => true, log })).toBe(0);
   });
 });
+
+// Turbo's strict mode hides every variable it is not told about, so a build that gets its values
+// from the environment (CI) would fail Varlock's validation.
+test("turbo passes every variable of every schema to the builds", async () => {
+  const root = join(import.meta.dir, "..");
+  const turbo = await Bun.file(join(root, "turbo.json")).json();
+  const passed: string[] = turbo.tasks.build.env ?? [];
+  const isPassed = (name: string) => passed.some((p) => new Bun.Glob(p).match(name));
+  const hidden = findSchemaApps(root).flatMap((app) => {
+    const schema = readFileSync(join(root, "apps", app, ".env.schema"), "utf8");
+    return [...schema.matchAll(/^([A-Z][A-Z0-9_]*)=/gm)]
+      .filter(([, name]) => !isPassed(name!))
+      .map(([, name]) => `${app}: ${name}`);
+  });
+  expect(hidden).toEqual([]);
+});

@@ -46,6 +46,7 @@
     "@babel/core": "^7.28.0",
     "@babel/preset-react": "^7.28.5",
     "@babel/preset-typescript": "^7.28.5",
+    "@monorepo-template/config": "workspace:*",
     "@stylexjs/babel-plugin": "catalog:",
     "@stylexjs/postcss-plugin": "catalog:",
     "@testing-library/jest-dom": "catalog:",

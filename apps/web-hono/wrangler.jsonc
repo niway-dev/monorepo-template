@@ -1,6 +1,6 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
-  "name": "web-hono",
+  "name": "monorepo-template-web-hono",
   "compatibility_date": "2026-07-11",
   "compatibility_flags": ["nodejs_compat"],
   "main": "@tanstack/react-start/server-entry",
@@ -14,7 +14,7 @@
   "services": [
     {
       "binding": "API_SERVICE",
-      "service": "server-hono-api",
+      "service": "monorepo-template-server-hono",
     },
   ],
 }

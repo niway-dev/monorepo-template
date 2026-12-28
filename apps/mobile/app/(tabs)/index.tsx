@@ -22,9 +22,7 @@ export default function HomeScreen() {
           ) : session?.user ? (
             <>
               <ThemedText type="subtitle">Welcome, {session.user.name}</ThemedText>
-              <ThemedText style={styles.subtext}>
-                This is the monorepo template home screen.
-              </ThemedText>
+              <ThemedText style={styles.subtext}>This is your home screen.</ThemedText>
             </>
           ) : (
             <>

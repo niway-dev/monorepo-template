@@ -1,5 +1,7 @@
 # Development Rules
 
+<!-- >>> scripts/customize.ts -->
+
 This is a **multi-pattern** monorepo template (DDD + Hexagonal Architecture, TypeScript, Bun,
 Turborepo). It ships four interchangeable web patterns, a backend-only service pattern and a
 local-first desktop pattern, plus optional mobile, docs and desktop add-ons; `bun run customize`
@@ -9,59 +11,110 @@ strips it down to the one you pick.
 
 Before starting development, customize a fresh clone:
 
-- `bun run customize` — Interactive CLI: choose pattern, optional features (mobile, docs, desktop,
-  Convex), project name. Handles directory deletion, package.json cleanup, CI/CD generation, lint
-  config cleanup, and scope rename. Self-deletes after completion.
-- `bun run rename <scope>` — Standalone scope rename (`@monorepo-template` -> `@your-scope` across
-  60+ files). Use if you only need to rename.
+- `bun run customize` — choose pattern, add-ons (mobile, docs, desktop, Convex) and project name;
+  `--help` lists the flags for a run without questions. Deletes itself after completion.
+- `bun run rename <name>` — only the rename.
 
 Always recommend `bun run customize` on a fresh clone. Do NOT do manual file-by-file customization.
+
+What stays is derived from the workspace graph: declare every workspace dependency in
+`package.json`, and wrap a rule about one app in a marked block like the ones in this file. See
+`docs/features/customize.md`.
+
+<!-- <<< -->
 
 ## Knowledge lives in the hub, not here
 
 Reusable, product-agnostic knowledge is **not** duplicated in this file — it lives in the
-[general-knowledge hub](https://github.com/csdev19/general-knowledge). The README has the full stack
-recipe table; start from the recipe matching your chosen pattern. Key topics (don't re-document them
-here):
+[general-knowledge hub](https://github.com/csdev19/general-knowledge). Key topics (don't re-document
+them here):
 
 - **Feature workflow** — [MVP first, then refactor](https://github.com/csdev19/general-knowledge/blob/main/conventions/mvp-first-then-refactor.md).
 - **Architecture & the dependency rule** — [architecture/](https://github.com/csdev19/general-knowledge/blob/main/architecture/README.md)
   (`domain <- application <- infra-*`; `infra-*` naming convention; import rules).
+
+<!-- >>> apps/web-elysia apps/web-hono -->
+
 - **Client-Server proxy (Elysia/Hono patterns)** — the web app proxies `/api/auth/*` and `/api/v1/*`
   to the API Worker via Cloudflare Service Bindings (same-origin cookies on Workers). See
   [api/](https://github.com/csdev19/general-knowledge/blob/main/api/README.md) and the
   [elysia](https://github.com/csdev19/general-knowledge/blob/main/stacks/fullstack-elysia-eden.md) /
   [hono](https://github.com/csdev19/general-knowledge/blob/main/stacks/fullstack-hono-orpc.md) recipes.
+
+<!-- <<< -->
+
+<!-- >>> apps/server-hono apps/server-elysia -->
+
 - **Backend-only pattern (no web app)** — every consumer calls the service cross-origin, so there is
   no proxy and CORS becomes the real access boundary. The allowlist (`CORS_ORIGIN`), Better Auth's
   `trustedOrigins`, and `sameSite: "none"` cookies must all agree. See
   [service-only-hono](https://github.com/csdev19/general-knowledge/blob/main/stacks/service-only-hono.md)
   and [centralized auth service](https://github.com/csdev19/general-knowledge/blob/main/api/centralized-auth-service.md).
+
+<!-- <<< -->
+
+<!-- >>> packages/convex-api packages/convex-auth-api -->
+
 - **Convex (realtime pattern)** — [convex/](https://github.com/csdev19/general-knowledge/blob/main/convex/README.md)
   (client connection, Better Auth hosted in Convex, pinned SDK versions).
+
+<!-- <<< -->
+
+<!-- >>> packages/web-ui -->
+
 - **web-ui `dist/` build strategy** — [web/web-ui-package.md](https://github.com/csdev19/general-knowledge/blob/main/web/web-ui-package.md).
+
+<!-- <<< -->
+
+<!-- >>> apps/server-hono apps/server-elysia apps/fullstack-fn-only apps/fullstack-fn-and-convex -->
+
 - **Cloudflare Wrangler & env config** — [monorepos/wrangler-env-config.md](https://github.com/csdev19/general-knowledge/blob/main/monorepos/wrangler-env-config.md).
+
+<!-- <<< -->
 
 ## Package Import Rules
 
 - `domain` never imports from `application` or `infra-*`
 - `application` never imports from `infra-*` (uses domain interfaces)
 - `infra-*` never imports from `application`
-- Mobile apps (`apps/mobile/`, `apps/mobile-convex/`) only import `@monorepo-template/domain`
-  (and, for `mobile-convex`, `@monorepo-template/convex-auth-api`)
-- The desktop apps are the other adapters of `ITodoRepository`, and both run the same
-  `application` use cases the server does:
-  - `apps/desktop-electron/` — the main process implements the port over on-device SQLite. Its
-    renderer never touches Node; everything crosses the preload bridge.
-  - `apps/desktop-tauri/` — the use cases run in the webview over `TauriTodoRepository`, whose
-    every method is one typed Rust command; the Rust core owns SQLite and the webview never sends
-    SQL. See `docs/adr/0002-desktop-tauri-alongside-electron.md`.
+
+<!-- >>> apps/mobile -->
+
+- `apps/mobile/` only imports `@monorepo-template/domain`
+
+<!-- <<< -->
+
+<!-- >>> apps/mobile-convex -->
+
+- `apps/mobile-convex/` only imports `@monorepo-template/convex-auth-api`
+
+<!-- <<< -->
+
+<!-- >>> apps/desktop-electron -->
+
+- `apps/desktop-electron/` is another adapter of `ITodoRepository` and runs the same `application`
+  use cases a server does. The main process implements the port over on-device SQLite. The renderer
+  never touches Node; everything crosses the preload bridge.
+
+<!-- <<< -->
+
+<!-- >>> apps/desktop-tauri -->
+
+- `apps/desktop-tauri/` is another adapter of `ITodoRepository` and runs the same `application` use
+  cases a server does, in the webview over `TauriTodoRepository`. Its every method is one typed Rust
+  command; the Rust core owns SQLite and the webview never sends SQL. See
+  `docs/adr/0002-desktop-tauri-alongside-electron.md`.
+
+<!-- <<< -->
 
 ## Project-specific rules
 
 - **Skill Configuration:** Skills in `.claude/skills/` may have a **Configuration** table with paths
   (e.g. `DOCS_BASE`). If a skill's configured path no longer matches the actual project path, update
   the skill's Configuration table directly so future sessions don't re-discover it.
+
+<!-- >>> apps/server-hono apps/server-elysia apps/fullstack-fn-only apps/fullstack-fn-and-convex -->
+
 - **Env / Varlock (sharp gotcha):** every Cloudflare app owns a committed `.env.schema`, read by
   Varlock (`docs/adr/0005-varlock-for-environment-config.md`). Varlock, not Wrangler, reads the
   dotenv files: `.env`, then `.env.local` (the later one wins), next to each app's
@@ -78,12 +131,22 @@ here):
   `.env.schema`, run `bun run env:generate` in that app and commit the result. Never edit it by
   hand. `bun run env:check` (part of `verify`) regenerates every app's file and fails when it
   differs; it needs no dotenv file or secret. oxlint and oxfmt skip these files on purpose.
+
+<!-- <<< -->
+
+<!-- >>> apps/desktop-electron -->
+
 - **Desktop workspace deps are devDependencies, on purpose:** `externalizeDepsPlugin` externalizes
   exactly what `dependencies` lists, and electron-builder packages exactly that. The
   `@monorepo-template/*` packages export raw TypeScript with no `dist`, so externalizing them would
   make Node `require` a `.ts` file at runtime. Keeping them in `devDependencies` bundles them into
   `out/` and keeps the source out of the shipped asar. Full reasoning in
   `docs/adr/0001-desktop-app.md`. (Electron only — the Tauri renderer is a plain Vite bundle.)
+
+<!-- <<< -->
+
+<!-- >>> apps/desktop-electron -->
+
 - **No lifecycle scripts — `bun install` never downloads or compiles (sharp gotcha):** there is no
   `postinstall` anywhere, by the hub rule in `desktop/native-dependencies.md`. `electron@44.x` ships
   no `postinstall` of its own, so the ~200 MB binary is fetched explicitly by
@@ -92,25 +155,52 @@ here):
   `Error: Electron uninstall`. Tests, type-check and `build` need no binary. The app has no native
   modules (`node:sqlite`); adding one means an explicit `rebuild:native` script, never a
   `postinstall` (`docs/adr/0003-desktop-ci-pipelines.md`).
+
+<!-- <<< -->
+
 - **`bun run verify` is the one definition of green:** lint, format check, package builds,
-  type-check, tests. The Lefthook pre-push runs it (plus the Tauri app's `verify:rust` when a push
-  touches its Rust core or the i18n catalogs), and every desktop release workflow runs the same
-  commands in a Linux `verify` job that the macOS job `needs:`. No workflow runs on pull requests;
-  they are all `workflow_dispatch`, for rehearsing a risky change in a clean environment.
+  type-check, tests. The Lefthook pre-push runs it. No workflow runs on pull requests; the
+  validation ones are `workflow_dispatch`, for rehearsing a risky change in a clean environment.
   Change the checks in `verify`, never in one caller.
+
+<!-- >>> apps/desktop-electron apps/desktop-tauri -->
+
+- **A desktop release verifies first:** the release workflow runs the same commands in a Linux
+  `verify` job that the macOS job `needs:`. A push that touches the Tauri app's Rust core or the
+  i18n catalogs also runs that app's `verify:rust` in the pre-push hook.
+
+<!-- <<< -->
+
+<!-- >>> apps/desktop-tauri -->
+
 - **Tauri bindings are generated and committed:** `apps/desktop-tauri/src/bindings.ts` comes from
   the Rust command signatures (tauri-specta). After changing a command, run `bun run bindings` in
   that app and commit the result; `ci-desktop-tauri.yml` fails on a stale file. The tauri-specta
   crates are release candidates pinned with `=` — bump all three together.
+
+<!-- <<< -->
+
+<!-- >>> apps/desktop-electron apps/desktop-tauri -->
+
 - **Desktop renderers need one React (sharp gotcha):** workspace packages (e.g. `i18n` via
-  `use-intl`) can resolve a different React copy than the app. Both desktop apps dedupe
-  `react`/`react-dom` in their Vite and Vitest configs; without it the window renders blank with
+  `use-intl`) can resolve a different React copy than the app. A desktop app dedupes
+  `react`/`react-dom` in its Vite and Vitest configs; without it the window renders blank with
   `dispatcher.useContext` on null.
+
+<!-- <<< -->
+
+<!-- >>> packages/convex-api packages/convex-auth-api -->
+
 - **Convex file names are camelCase only (sharp gotcha):** every file and directory under `convex/`
   (except `_generated/`) is bundled and must match `[A-Za-z0-9_.]`. A hyphen (`employee-events.ts`,
   `_lib/my-helper.ts`) passes tsc, lint, and Vitest but fails the first `convex dev` push with
   `InvalidConfig: Invalid module path`. `packages/*/tests/modulePaths.test.ts` enforces it in
   `bun run verify`. Reasoning in the hub: [convex/](https://github.com/csdev19/general-knowledge/blob/main/convex/README.md).
+
+<!-- <<< -->
+
+<!-- >>> packages/web-ui -->
+
 - **StyleX: every app's PostCSS `include` must cover web-ui (sharp gotcha):** each web app's
   `postcss.config.cjs` lists `../../packages/web-ui/src/components/**/*.tsx`,
   `../../packages/web-ui/src/lib/**/*.stylex.ts` and `../../packages/tokens/stylex/*.stylex.ts`.
@@ -132,8 +222,21 @@ here):
   `bun run check-types`, or the apps that import web-ui fail with "Cannot find module". CI already
   builds packages first. Rebuild after editing web-ui components.
 
+<!-- <<< -->
+
 ## Common Commands
 
-- `bun run db:push` — Push Drizzle schema to DB (run from monorepo root, NOT from `packages/infra-db/`). The `db:*` scripts wrap `varlock run --path apps/server-hono/ --filter=DATABASE_URL`, so DATABASE_URL resolves exactly as the app does (dotenv files, then `.env.local`, then process env) and no other variable is validated
+- `bun run dev` — Start every app
+
+<!-- >>> packages/infra-db -->
+
+- `bun run db:push` — Push Drizzle schema to DB (run from monorepo root, NOT from `packages/infra-db/`). The `db:*` scripts wrap `varlock run --filter=DATABASE_URL` on the app whose schema declares it, so DATABASE_URL resolves exactly as the app does (dotenv files, then `.env.local`, then process env) and no other variable is validated
 - `bun run db:studio` — Open Drizzle Studio to inspect DB
+
+<!-- <<< -->
+
+<!-- >>> scripts/env-pull.ts -->
+
 - `bun run env:pull [--app=apps/<name>]` — generate that app's local dotenv file from Infisical `dev` (set `workspaceId` in `.infisical.json` first; refuses `--env=prod`; never writes the `.env.local` file)
+
+<!-- <<< -->

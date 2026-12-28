@@ -29,10 +29,12 @@ Deferred work and ideas for this project go in the **Backlog** section of the do
 
 ## Choose your pattern
 
-This is the **first thing to run on a fresh clone**. The template contains six patterns; `customize` keeps the one you choose and deletes the rest (apps, packages, scripts, catalog entries, CI, and env schemas), then optionally renames the `@monorepo-template` scope.
+This is the **first thing to run on a fresh clone**. The template contains six patterns; `customize` keeps the one you choose and deletes the rest (apps, packages, scripts, catalog entries, CI and the docs about them), renames the project, and checks that the result installs, passes `bun run verify` and builds. It needs a clean git tree, so you can always go back.
 
 ```bash
-bun run customize
+bun run customize                                 # asks
+bun run customize --pattern hono --name my-app    # does not ask; add --dry-run to see the plan
+bun run customize --help
 ```
 
 | Pattern                  | Apps kept                               | Data access       | Web dev port |
@@ -57,7 +59,7 @@ Either way it is the template's clearest demonstration of the dependency rule: e
 
 A desktop app is **also available as an add-on to any other pattern** (`customize` asks, like it does for mobile and docs) — a web stack plus a desktop client sharing `domain`, `application`, `i18n` and `tokens`.
 
-`customize` self-deletes when done. If you only need to rename the package scope, run `bun run rename <scope>` instead.
+`customize` deletes itself when done. If you only need a new name, run `bun run rename <name>` instead. How it decides what stays: [docs/features/customize.md](./docs/features/customize.md).
 
 ## Getting Started
 
@@ -73,8 +75,7 @@ A desktop app is **also available as an add-on to any other pattern** (`customiz
    ```bash
    git clone <repository-url>
    cd monorepo-template
-   bun install
-   bun run customize   # keep one pattern, delete the rest
+   bun run customize   # keep one pattern, delete the rest, install
    ```
 
 2. Set up environment variables:
@@ -111,6 +112,7 @@ monorepo-template/
 │   ├── desktop-electron/         # Local-first Electron app (electron-vite + SQLite)
 │   ├── desktop-tauri/            # Local-first Tauri app (Rust core + SQLite, React webview)
 │   ├── mobile/                   # Mobile app (Expo / React Native)
+│   ├── mobile-convex/            # Mobile app for the Convex pattern
 │   └── documentation/            # Documentation site (Astro Starlight)
 │
 ├── packages/
@@ -121,6 +123,8 @@ monorepo-template/
 │   ├── infra-cloudflare/  # Worker-to-Worker proxy + Service Binding fetch (client-server)
 │   ├── web-ui/            # Shared React UI components (shadcn-cssinjs on StyleX)
 │   ├── i18n/              # Message catalogs + React provider + non-React core
+│   ├── convex-api/        # Convex functions for the web app
+│   ├── convex-auth-api/   # Convex functions + Better Auth in Convex, for mobile-convex
 │   ├── tokens/            # Design tokens -> CSS custom properties (web + desktop)
 │   └── config/            # Shared TypeScript configuration
 ```
@@ -230,12 +234,9 @@ cd apps/web-elysia && bun run deploy
 cd apps/server-elysia && bun run deploy
 ```
 
-CI (`.github/workflows/deploy-production.yml`) deploys via `cloudflare/wrangler-action`. Set Worker secrets with:
+CI (`.github/workflows/deploy-production.yml`) runs the same scripts on a push to `production`. It reads each app's variables from the repository's `production` environment: the ones marked `@public` in `.env.schema` as variables, the rest as secrets, plus the secrets `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`. `varlock-wrangler deploy` uploads them with the Worker.
 
-```bash
-wrangler secret put DATABASE_URL
-wrangler secret put BETTER_AUTH_SECRET
-```
+Worker names start with the project's name (`monorepo-template-web-hono` until you rename), so projects can share a Cloudflare account.
 
 ## License
 
