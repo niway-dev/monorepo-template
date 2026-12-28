@@ -1,13 +1,15 @@
 /**
- * `bun run env:pull [--app=apps/<name>]`: generates `<app>/.env` from the Infisical `dev`
- * environment.
+ * `bun run env:pull [--app=apps/<name>]`: generates `.env` files from the Infisical `dev`
+ * environment. Without `--app` every app that ships an `.env.schema` (or a legacy `.env.example`)
+ * is pulled, in sorted order, each with its own tag. With `--app=apps/<name>` only that app is
+ * pulled.
  *
  * Only the secrets tagged `<project>-<app>` (for example `my-project-web-hono`) are requested, one
- * Infisical CLI export call per folder (the CLI has no `--recursive`). The result is merged,
- * checked, and written atomically with mode 600: a failure leaves the previous file untouched. A
- * tool such as the Convex CLI may own `<app>/.env.local`; this script never writes it, and only
- * reads its key names to warn when it hides a pulled key. Production values are never written to a
- * laptop file.
+ * Infisical CLI export call per folder (the CLI has no `--recursive`). All apps are fetched and
+ * checked before any file is written: if one app fails, no `.env` changes. Each result is merged,
+ * checked, and written atomically with mode 600. A tool such as the Convex CLI may own
+ * `<app>/.env.local`; this script never writes it, and only reads its key names to warn when it
+ * hides a pulled key. Production values are never written to a laptop file.
  *
  * Before the first pull, set `workspaceId` in `.infisical.json` (the Infisical project id) and tag
  * each secret in Infisical with the app tag. It prints key names and counts, never a value.
@@ -42,15 +44,18 @@ const NAME_LINE = /^(?:export\s+)?([A-Za-z_][A-Za-z0-9_]*)=/;
 export type RunResult = { exitCode: number; stdout: string; stderr: string };
 export type Runner = (args: string[]) => RunResult;
 
-export type PullOptions = {
-  run: Runner;
+export type PullApp = {
   /** Absolute path of the app that receives `.env`. */
   appDir: string;
   /** The same app relative to the repository root, for messages. */
   appLabel: string;
-  repoRoot: string;
   /** Infisical tag that marks the secrets this app consumes. */
   tag: string;
+};
+
+export type PullOptions = {
+  run: Runner;
+  apps: readonly PullApp[];
   /** `workspaceId` from `.infisical.json`, or null when the file is missing. */
   workspaceId: string | null;
   required: readonly string[];
@@ -99,13 +104,13 @@ export function tagFor(packageName: string, appLabel: string): string {
 }
 
 /**
- * The app that receives `.env`: the given `apps/<name>` folder, or the only app that ships an
- * `.env.schema` (or a legacy `.env.example`). With several candidates the caller must say which one.
+ * The apps that receive `.env`: the given `apps/<name>` folder, or every app that ships an
+ * `.env.schema` (or a legacy `.env.example`), sorted by folder name.
  */
-export function resolveApp(
+export function resolveApps(
   repoRoot: string,
   app: string | undefined,
-): { label: string; dir: string } | { error: string } {
+): { apps: { label: string; dir: string }[] } | { error: string } {
   const withExample = existsSync(join(repoRoot, "apps"))
     ? readdirSync(join(repoRoot, "apps"))
         .filter((name) =>
@@ -118,11 +123,14 @@ export function resolveApp(
     : [];
   const candidates = withExample.join(", ") || "none";
   if (app === undefined) {
-    if (withExample.length === 1) {
-      return { label: withExample[0]!, dir: join(repoRoot, withExample[0]!) };
+    if (withExample.length === 0) {
+      return {
+        error:
+          "no app ships an .env.schema or .env.example under apps/, so there is nothing to pull.",
+      };
     }
     return {
-      error: `pass --app=apps/<name>. Apps with an .env.schema or .env.example: ${candidates}.`,
+      apps: withExample.map((label) => ({ label, dir: join(repoRoot, label) })),
     };
   }
   const label = app.replace(/\/+$/, "");
@@ -131,7 +139,7 @@ export function resolveApp(
       error: `${app} is not an app with an .env.schema or .env.example. Apps with one: ${candidates}.`,
     };
   }
-  return { label, dir: join(repoRoot, label) };
+  return { apps: [{ label, dir: join(repoRoot, label) }] };
 }
 
 /** Assignments in dotenv text. A line that starts no assignment continues the previous value. */
@@ -196,23 +204,25 @@ function writeAtomically(path: string, content: string) {
   }
 }
 
-/** Returns the process exit code. */
-export function pull(options: PullOptions): number {
-  const { run, appDir, appLabel, tag, env, log, sleep } = options;
-  const fail = (message: string) => {
-    log(`error: ${message}`);
-    log(`       ${appLabel}/.env was left untouched.`);
-    return 1;
-  };
+type FetchedApp = {
+  app: PullApp;
+  names: string[];
+  content: string;
+};
 
-  if (env !== "dev") return fail(`only the dev environment can be pulled (got "${env}").`);
-  if (!isWorkspaceId(options.workspaceId)) {
-    return fail(
-      "`.infisical.json` has no real `workspaceId` yet. Put the Infisical project id there (Project Settings), then retry.",
-    );
-  }
-  if (!options.hasCli()) return fail(INSTALL_HELP);
+type FetchOutcome = { ok: true; fetched: FetchedApp } | { ok: false; message: string };
 
+/** Fetches and checks one app without writing anything. */
+function fetchAndCheck(options: {
+  app: PullApp;
+  run: Runner;
+  env: string;
+  required: readonly string[];
+  log: (line: string) => void;
+  sleep: (ms: number) => void;
+}): FetchOutcome {
+  const { app, run, env, required, log, sleep } = options;
+  const { tag } = app;
   const results: { folder: string; text: string }[] = [];
   const absentFolders = new Set<string>();
   for (const folder of FOLDERS) {
@@ -226,14 +236,18 @@ export function pull(options: PullOptions): number {
         break;
       }
       if (LOGIN_PATTERN.test(result.stderr)) {
-        return fail("Infisical rejected the request. Run `infisical login` and retry.");
+        return {
+          ok: false,
+          message: "Infisical rejected the request. Run `infisical login` and retry.",
+        };
       }
       if (attempt < ATTEMPTS) sleep(1000 * 2 ** (attempt - 1));
     }
     if (!result || result.exitCode !== 0) {
-      return fail(
-        `Infisical did not answer for ${folder} (exit ${result?.exitCode}). Check \`infisical login\` and your network, then retry.`,
-      );
+      return {
+        ok: false,
+        message: `Infisical did not answer for ${folder} (exit ${result?.exitCode}). Check \`infisical login\` and your network, then retry.`,
+      };
     }
     results.push({ folder, text: result.stdout });
   }
@@ -249,39 +263,105 @@ export function pull(options: PullOptions): number {
     log(`  ${folder.padEnd(12)} ${state}`);
   }
   if (merged.names.length === 0) {
-    return fail(
-      `no secrets matched tag ${tag} in ${env}. An untagged secret is absent rather than an error: tag it in Infisical.`,
-    );
+    return {
+      ok: false,
+      message: `no secrets matched tag ${tag} in ${env}. An untagged secret is absent rather than an error: tag it in Infisical.`,
+    };
   }
   if (merged.duplicates.length > 0) {
     for (const { name, folders } of merged.duplicates) {
       log(`duplicate key ${name} in ${folders.join(", ")}`);
     }
-    return fail("a key may live in one folder only. Remove the extra copies in Infisical.");
+    return {
+      ok: false,
+      message: "a key may live in one folder only. Remove the extra copies in Infisical.",
+    };
   }
-  const missing = options.required.filter((name) => !merged.names.includes(name));
+  const missing = required.filter((name) => !merged.names.includes(name));
   if (missing.length > 0) {
-    return fail(
-      `required key(s) missing from ${tag}: ${missing.join(", ")}. Check folder and tag in Infisical.`,
-    );
+    return {
+      ok: false,
+      message: `required key(s) missing from ${tag}: ${missing.join(", ")}. Check folder and tag in Infisical.`,
+    };
   }
+  return {
+    ok: true,
+    fetched: {
+      app,
+      names: merged.names,
+      content: `${merged.raws.join("\n")}\n`,
+    },
+  };
+}
 
-  writeAtomically(join(appDir, ".env"), `${merged.raws.join("\n")}\n`);
+/** Writes one checked app's `.env` atomically and reports its keys and shadowing warning. */
+function writeApp(fetched: FetchedApp, env: string, log: (line: string) => void) {
+  const { app, names, content } = fetched;
+  writeAtomically(join(app.appDir, ".env"), content);
 
-  const localPath = join(appDir, ".env.local");
+  const localPath = join(app.appDir, ".env.local");
   const shadowed = existsSync(localPath)
     ? parseDotenvEntries(readFileSync(localPath, "utf8"))
         .map((entry) => entry.name)
-        .filter((name) => merged.names.includes(name))
+        .filter((name) => names.includes(name))
     : [];
 
   log("");
-  log(`Wrote ${appLabel}/.env (mode 600), ${merged.names.length} variables from Infisical ${env}:`);
-  for (const name of merged.names) log(`  ${name}`);
+  log(`Wrote ${app.appLabel}/.env (mode 600), ${names.length} variables from Infisical ${env}:`);
+  for (const name of names) log(`  ${name}`);
   if (shadowed.length > 0) {
     log(
-      `warning: ${appLabel}/.env.local also sets ${shadowed.join(", ")}; .env.local wins over the pulled value. Remove the extra line unless it is intended.`,
+      `warning: ${app.appLabel}/.env.local also sets ${shadowed.join(", ")}; .env.local wins over the pulled value. Remove the extra line unless it is intended.`,
     );
+  }
+}
+
+/** Returns the process exit code. */
+export function pull(options: PullOptions): number {
+  const { run, apps, env, log, sleep } = options;
+  if (apps.length === 0) {
+    log("error: no apps to pull.");
+    return 1;
+  }
+  const multiple = apps.length > 1;
+  const fail = (message: string) => {
+    log(`error: ${message}`);
+    log(
+      multiple
+        ? "       no .env was changed. Pass --app=apps/<name> to pull a single app."
+        : `       ${apps[0]!.appLabel}/.env was left untouched.`,
+    );
+    return 1;
+  };
+
+  if (env !== "dev") return fail(`only the dev environment can be pulled (got "${env}").`);
+  if (!isWorkspaceId(options.workspaceId)) {
+    return fail(
+      "`.infisical.json` has no real `workspaceId` yet. Put the Infisical project id there (Project Settings), then retry.",
+    );
+  }
+  if (!options.hasCli()) return fail(INSTALL_HELP);
+
+  const fetched: FetchedApp[] = [];
+  for (const app of apps) {
+    if (multiple) log(`${app.appLabel} (tag ${app.tag}):`);
+    const outcome = fetchAndCheck({
+      app,
+      run,
+      env,
+      required: options.required,
+      log,
+      sleep,
+    });
+    if (!outcome.ok) return fail(`${app.appLabel}: ${outcome.message}`);
+    fetched.push(outcome.fetched);
+  }
+
+  for (const item of fetched) writeApp(item, env, log);
+
+  if (multiple) {
+    const total = fetched.reduce((sum, item) => sum + item.names.length, 0);
+    log(`Total: ${fetched.length} apps, ${total} variables written to .env from Infisical ${env}.`);
   }
   return 0;
 }
@@ -318,20 +398,22 @@ if (import.meta.main) {
     process.exit(1);
   }
   const repoRoot = join(import.meta.dir, "..");
-  const app = resolveApp(repoRoot, parsed.app);
-  if ("error" in app) {
-    process.stderr.write(`error: ${app.error}\n`);
+  const resolved = resolveApps(repoRoot, parsed.app);
+  if ("error" in resolved) {
+    process.stderr.write(`error: ${resolved.error}\n`);
     process.exit(1);
   }
   const workspaceId = readJson(repoRoot, ".infisical.json").workspaceId;
   const packageName = readJson(repoRoot, "package.json").name;
+  const project = typeof packageName === "string" ? packageName : "app";
   process.exit(
     pull({
       run: realRunner(repoRoot),
-      appDir: app.dir,
-      appLabel: app.label,
-      repoRoot,
-      tag: tagFor(typeof packageName === "string" ? packageName : "app", app.label),
+      apps: resolved.apps.map((app) => ({
+        appDir: app.dir,
+        appLabel: app.label,
+        tag: tagFor(project, app.label),
+      })),
       workspaceId: typeof workspaceId === "string" ? workspaceId : null,
       required: REQUIRED_KEYS,
       env: parsed.env,
