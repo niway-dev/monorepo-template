@@ -14,7 +14,7 @@ name: PR Integration Tests
 # API integration tests run against a REAL Neon branch, so they need a secret.
 # This job is opt-in: it stays skipped until you set the repository variable
 # RUN_INTEGRATION_TESTS=true and add the TEST_DATABASE_URL secret (see below).
-# Until then the rest of CI (PR Validation, Customizer Test) is unaffected.
+# Until then the rest of CI is unaffected.
 #
 # Setup:
 #   1. Create a permanent Neon test branch.

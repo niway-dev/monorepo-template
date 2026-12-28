@@ -1,100 +1,116 @@
 #!/usr/bin/env bun
 /**
- * Rename the @monorepo-template scope across the entire project.
+ * Rename the template across the entire project, in every spelling its name takes.
  *
- * Usage: bun run rename <new-scope>
- * Example: bun run rename raiko  ->  @monorepo-template becomes @raiko
+ * Usage: bun run rename <new-name>
+ * Example: bun run rename my-app
+ *
+ *   @monorepo-template -> @my-app     Monorepo Template -> My App
+ *   monorepo-template  -> my-app      monorepo_template -> my_app
+ *   MONOREPO_TEMPLATE  -> MY_APP      monorepotemplate  -> myapp
  *
  * Flags:
- *   --skip-install  Skip running `bun install` after rename
+ *   --skip-install  Skip `bun install` and the formatting that needs it
  */
 
-import { readFileSync, writeFileSync, statSync } from "node:fs";
+import { existsSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import path from "node:path";
+import { readWorkspaces } from "./customize-graph";
 
-const OLD_SCOPE = "@monorepo-template";
 const OLD_NAME = "monorepo-template";
-
-const EXCLUDE = new Set([
-  "node_modules",
-  ".git",
-  "bun.lock",
-  "bun.lockb",
-  ".turbo",
-  "dist",
-  // electron-vite's build output. Without this, running rename after a desktop
-  // build rewrites the bundled JS in place.
-  "out",
-  ".output",
-  ".wrangler",
-  ".next",
-]);
-
 const ROOT = path.resolve(import.meta.dir, "..");
+const MAX_LENGTH = 40;
+
+/** Every spelling of a kebab-case name used in the repository. */
+function spellings(name: string): string[] {
+  const words = name.split("-");
+  return [
+    name,
+    words.map((w) => w[0]!.toUpperCase() + w.slice(1)).join(" "),
+    words.join("_"),
+    words.join("_").toUpperCase(),
+    words.join(""),
+  ];
+}
+
+/** Why `name` cannot be a project name, or null when it can. */
+export function projectNameError(name: string): string | null {
+  // The name becomes an npm scope, a Worker name, a bundle id and a TypeScript identifier.
+  if (!/^[a-z][a-z0-9]*(-[a-z0-9]+)*$/.test(name)) {
+    return `"${name}" is not a valid project name: use kebab-case that starts with a letter, e.g. my-app.`;
+  }
+  if (name.length > MAX_LENGTH) {
+    return `"${name}" is too long: at most ${MAX_LENGTH} characters, so Worker names stay under 63.`;
+  }
+  // The root package takes this name, and two workspaces cannot share one.
+  if (readWorkspaces(ROOT).some((w) => w.name === name)) {
+    return `"${name}" is already the name of an app in the template.`;
+  }
+  return null;
+}
+
+/** One pass, so a new name that contains the old one is not replaced again. */
+export function renameText(text: string, newName: string): string {
+  const from = spellings(OLD_NAME);
+  const to = spellings(newName);
+  // Links to the template's own repository (`niway-dev/…`) must keep working.
+  return text.replace(new RegExp(`(?<!niway-dev/)(?:${from.join("|")})`, "g"), (match) => {
+    return to[from.indexOf(match)]!;
+  });
+}
+
+/** Rewrites every file git tracks or would track; returns the changed ones. */
+export function renameProject(newName: string): string[] {
+  // Asking git leaves out node_modules, build output, Rust's target/ and agent worktrees.
+  const ls = Bun.spawnSync(["git", "ls-files", "-z", "-co", "--exclude-standard"], { cwd: ROOT });
+  if (ls.exitCode !== 0) throw new Error(`git ls-files failed: ${ls.stderr}`);
+
+  const changed: string[] = [];
+  for (const rel of new Set(ls.stdout.toString().split("\0").filter(Boolean))) {
+    const full = path.join(ROOT, rel);
+    // `bun install` rewrites the lockfile.
+    if (rel === "bun.lock" || !existsSync(full) || !statSync(full).isFile()) continue;
+    const bytes = readFileSync(full);
+    if (bytes.includes(0)) continue; // binary: decoding it as text would corrupt it
+    const before = bytes.toString("utf8");
+    const after = renameText(before, newName);
+    if (after === before) continue;
+    writeFileSync(full, after);
+    changed.push(rel);
+  }
+  return changed.sort();
+}
 
 async function main() {
   const args = process.argv.slice(2);
-  const skipInstall = args.includes("--skip-install");
-  const input = args.find((a) => !a.startsWith("--"));
-
-  if (!input) {
-    console.error("Usage: bun run rename <new-scope>");
-    console.error("Example: bun run rename raiko");
-    process.exit(1);
+  const input = args.find((a) => !a.startsWith("--"))?.replace(/^@/, "");
+  const error = input ? projectNameError(input) : "a new name is required.";
+  if (!input || error) {
+    console.error(`Error: ${error}\nUsage: bun run rename <new-name>, e.g. bun run rename my-app`);
+    process.exit(2);
   }
 
-  const newScope = input.startsWith("@") ? input : `@${input}`;
-  const newName = newScope.slice(1);
+  const changed = renameProject(input);
+  console.log(`Renamed ${OLD_NAME} to ${input} in ${changed.length} files:\n`);
+  for (const file of changed) console.log(`  ${file}`);
 
-  console.log(`\nRenaming: ${OLD_SCOPE} -> ${newScope}`);
-  console.log(`Also:     ${OLD_NAME} -> ${newName}\n`);
-
-  const changed: string[] = [];
-  const glob = new Bun.Glob("**/*");
-
-  // `dot: true` is essential: the scope lives in dotfiles too (.env.example,
-  // .claude/*, .cursor/*). Without it the glob silently skips them and leaves
-  // stale @monorepo-template references behind.
-  for await (const relative of glob.scan({ cwd: ROOT, dot: true })) {
-    const parts = relative.split("/");
-    if (parts.some((p) => EXCLUDE.has(p))) continue;
-
-    const full = path.join(ROOT, relative);
-
-    try {
-      if (statSync(full).isDirectory()) continue;
-    } catch {
-      continue;
-    }
-
-    try {
-      const content = readFileSync(full, "utf-8");
-      if (!content.includes(OLD_SCOPE) && !content.includes(OLD_NAME)) continue;
-
-      const updated = content.replaceAll(OLD_SCOPE, newScope).replaceAll(OLD_NAME, newName);
-      writeFileSync(full, updated);
-      changed.push(relative);
-    } catch {
-      continue;
+  // A name of another length moves line breaks, and `bun run verify` checks the format.
+  const steps = [
+    ["bun", "install"],
+    ["bun", "run", "format"],
+  ];
+  if (args.includes("--skip-install")) {
+    console.log("\nNow run `bun install` and `bun run format`.");
+    return;
+  }
+  for (const step of steps) {
+    console.log(`\nRunning ${step.join(" ")}...`);
+    const code = await Bun.spawn(step, { cwd: ROOT, stdout: "inherit", stderr: "inherit" }).exited;
+    if (code !== 0) {
+      console.error(`Error: the files are renamed, but ${step.join(" ")} failed.`);
+      process.exit(1);
     }
   }
-
-  console.log(`Updated ${changed.length} files:\n`);
-  for (const f of changed.sort()) {
-    console.log(`  ${f}`);
-  }
-
-  if (!skipInstall) {
-    console.log("\nRunning bun install to update lockfile...");
-    const proc = Bun.spawn(["bun", "install"], {
-      cwd: ROOT,
-      stdout: "inherit",
-      stderr: "inherit",
-    });
-    await proc.exited;
-  }
-
-  console.log(`\nDone! Scope renamed to ${newScope}`);
 }
 
-main();
+if (import.meta.main) await main();

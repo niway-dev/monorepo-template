@@ -9,7 +9,8 @@
     "build": {
       "dependsOn": ["^build"],
       "inputs": ["$TURBO_DEFAULT$", ".env*"],
-      "outputs": ["dist/**", "out/**"]
+      "outputs": ["dist/**", "out/**"],
+      "env": ["DATABASE_URL", "BETTER_AUTH_*", "CORS_ORIGIN", "JWT_*", "VITE_*"]
     },
     "lint": {
       "dependsOn": ["transit"]

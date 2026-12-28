@@ -10,7 +10,7 @@ declare namespace Cloudflare {
     BETTER_AUTH_SECRET: string;
     BETTER_AUTH_URL: string;
     CORS_ORIGIN: string;
-    API_SERVICE: Fetcher /* server-elysia-api */;
+    API_SERVICE: Fetcher /* monorepo-template-server-elysia */;
     ASSETS: Fetcher;
   }
 }

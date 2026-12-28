@@ -2,7 +2,7 @@
   "name": "desktop-electron",
   "version": "0.1.0",
   "private": true,
-  "description": "Local-first Electron app: the desktop client of the monorepo template",
+  "description": "Local-first Electron desktop app",
   "main": "./out/main/index.js",
   "scripts": {
     "dev": "bun run electron:install && electron-vite dev",

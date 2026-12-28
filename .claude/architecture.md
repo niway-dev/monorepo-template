@@ -1,7 +1,8 @@
 # Architecture Context
 
 A **multi-pattern** monorepo template demonstrating DDD + Hexagonal Architecture. It ships four
-interchangeable web patterns side by side; `bun run customize` keeps one and deletes the rest.
+web patterns, a backend-only one and a local-first desktop one side by side; `bun run customize`
+keeps one and deletes the rest.
 
 > The general architecture knowledge (DDD + hexagonal, bounded contexts, repository pattern, Result
 > types, dependency injection, schema-driven validation, the Convex client connection, the
@@ -18,10 +19,12 @@ packages/
 ├── application/     # Use cases (depend only on domain interfaces)
 ├── infra-db/        # Drizzle schemas, repositories, mappers, Neon client
 ├── infra-auth/      # Better Auth base config
-├── infra-cloudflare/# Service Binding fetch + proxy handler (client-server patterns only)
+├── infra-cloudflare/# Service Binding fetch + proxy handler (client-server web apps)
 ├── convex-api/      # Convex functions for the web app (Convex pattern)
 ├── convex-auth-api/ # Convex functions + Better-Auth-in-Convex (mobile-convex)
 ├── web-ui/          # Shared React UI (shadcn-cssinjs on StyleX) — exports built dist/
+├── tokens/          # Design tokens: one TypeScript source that generates the stylesheets
+├── i18n/            # Message catalogs, a React provider and a non-React `core` export
 └── config/          # Shared tsconfig
 ```
 
@@ -39,8 +42,11 @@ only `domain` (and `convex-auth-api` for `mobile-convex`).
 | `apps/fullstack-fn-and-convex`      | Fullstack Convex           | Convex (reactive)               |
 | `apps/mobile`                       | Mobile (non-Convex stacks) | Shared domain + API             |
 | `apps/mobile-convex`                | Mobile (Convex stack)      | Convex + Better-Auth-in-Convex  |
+| `apps/desktop-electron`             | Desktop, or an add-on      | On-device SQLite (main process) |
+| `apps/desktop-tauri`                | Desktop, or an add-on      | On-device SQLite (Rust core)    |
 | `apps/documentation`                | Docs                       | Astro Starlight                 |
 
-`bun run customize` reduces this to the chosen pattern's apps + optional mobile/docs. See the
+`bun run customize` reduces this to the chosen pattern's apps plus the add-ons you ask for
+([how](../docs/features/customize.md)). See the
 [monorepo structure](https://github.com/csdev19/general-knowledge/blob/main/monorepos/monorepo-structure.md)
 doc in the hub for the workspace/Turbo/catalog layout.
