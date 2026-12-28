@@ -79,7 +79,7 @@ A desktop app is **also available as an add-on to any other pattern** (`customiz
 
 2. Set up environment variables:
 
-   Each kept Cloudflare app declares its variables in a committed `.env.schema` (types, required, sensitive; read by [Varlock](https://varlock.dev)). Create `.env` or `.env.local` next to it and fill in the values, or run `bun run env:pull`. `varlock load` in the app checks them. After editing a schema run `bun run env:generate` in that app and commit `src/env.generated.ts` (`bun run env:check` fails when it is stale). Which vars you need depends on the pattern:
+   Each kept Cloudflare app declares its variables in a committed `.env.schema` (types, required, sensitive; read by [Varlock](https://varlock.dev)). Create `.env` or `.env.local` next to it and fill in the values, or run `bun run env:pull` to write every app's `.env` from Infisical at once (`bun run env:pull --app=apps/<name>` for one app). `varlock load` in the app checks them. After editing a schema run `bun run env:generate` in that app and commit `src/env.generated.ts` (`bun run env:check` fails when it is stale). Which vars you need depends on the pattern:
 
    | Variable             | Where                   | Description                       |
    | -------------------- | ----------------------- | --------------------------------- |

@@ -19,7 +19,7 @@ import {
   parseArgs,
   parseDotenvEntries,
   pull,
-  resolveApp,
+  resolveApps,
   tagFor,
   type RunResult,
   type Runner,
@@ -50,12 +50,10 @@ beforeEach(() => {
 afterEach(() => rmSync(dir, { recursive: true, force: true }));
 
 const base = () => ({
-  appDir: dir,
-  appLabel: "apps/example",
-  repoRoot: dir,
-  tag: "my-project-example",
+  apps: [
+    { appDir: dir, appLabel: "apps/example", tag: "my-project-example", required: ["APP_URL"] },
+  ],
   workspaceId: "f71a2f34-0000-4000-8000-000000000000",
-  required: ["APP_URL"],
   env: "dev",
   log: (line: string) => logs.push(line),
   sleep: () => {},
@@ -81,7 +79,7 @@ describe("parseArgs", () => {
   });
 });
 
-describe("resolveApp and tagFor", () => {
+describe("resolveApps and tagFor", () => {
   const layout = (names: string[]) => {
     for (const name of names) {
       mkdirSync(join(dir, "apps", name), { recursive: true });
@@ -91,29 +89,40 @@ describe("resolveApp and tagFor", () => {
   test("picks the only app that has an .env.example", () => {
     layout(["web-hono"]);
     mkdirSync(join(dir, "apps", "docs"), { recursive: true });
-    expect(resolveApp(dir, undefined)).toEqual({
-      label: "apps/web-hono",
-      dir: join(dir, "apps/web-hono"),
+    expect(resolveApps(dir, undefined)).toEqual({
+      apps: [{ label: "apps/web-hono", dir: join(dir, "apps/web-hono") }],
     });
   });
   test("finds an app that has .env.schema instead of .env.example", () => {
     mkdirSync(join(dir, "apps", "server-hono"), { recursive: true });
     writeFileSync(join(dir, "apps", "server-hono", ".env.schema"), "A=\n");
-    expect(resolveApp(dir, undefined)).toEqual({
-      label: "apps/server-hono",
-      dir: join(dir, "apps/server-hono"),
+    expect(resolveApps(dir, undefined)).toEqual({
+      apps: [{ label: "apps/server-hono", dir: join(dir, "apps/server-hono") }],
     });
   });
-  test("asks for --app when several apps qualify", () => {
+  test("returns every candidate app in sorted order when several qualify", () => {
     layout(["web-hono", "server-hono"]);
-    const result = resolveApp(dir, undefined);
-    expect("error" in result && result.error).toContain("--app");
-    expect("error" in result && result.error).toContain("apps/server-hono");
+    expect(resolveApps(dir, undefined)).toEqual({
+      apps: [
+        { label: "apps/server-hono", dir: join(dir, "apps/server-hono") },
+        { label: "apps/web-hono", dir: join(dir, "apps/web-hono") },
+      ],
+    });
+  });
+  test("--app limits the result to that one app", () => {
+    layout(["web-hono", "server-hono"]);
+    expect(resolveApps(dir, "apps/web-hono")).toEqual({
+      apps: [{ label: "apps/web-hono", dir: join(dir, "apps/web-hono") }],
+    });
+  });
+  test("fails clearly when no app qualifies", () => {
+    const result = resolveApps(dir, undefined);
+    expect("error" in result && result.error).toContain("nothing to pull");
   });
   test("refuses an app outside apps/ or without an example file", () => {
     layout(["web-hono"]);
-    expect("error" in resolveApp(dir, "../elsewhere")).toBe(true);
-    expect("error" in resolveApp(dir, "apps/missing")).toBe(true);
+    expect("error" in resolveApps(dir, "../elsewhere")).toBe(true);
+    expect("error" in resolveApps(dir, "apps/missing")).toBe(true);
   });
   test("the tag is the project name plus the app folder name", () => {
     expect(tagFor("@my-project/root", "apps/web-hono")).toBe("my-project-web-hono");
@@ -302,5 +311,140 @@ describe("pull", () => {
     const code = pull({ ...base(), env: "prod", run: runnerFor(FAKE) });
     expect(code).toBe(1);
     expect(existsSync(join(dir, ".env"))).toBe(false);
+  });
+
+  test("checks that do not depend on the app run before any fetch, without the --app hint", () => {
+    const app = base().apps[0]!;
+    const apps = [app, { ...app, appLabel: "apps/other", tag: "my-project-other" }];
+    let fetches = 0;
+    const run: Runner = (args) => {
+      fetches += 1;
+      return runnerFor(FAKE)(args);
+    };
+    for (const broken of [
+      { env: "prod" },
+      { workspaceId: "<infisical-project-id>" },
+      { hasCli: () => false },
+    ]) {
+      expect(pull({ ...base(), apps, run, ...broken })).toBe(1);
+    }
+    expect(fetches).toBe(0);
+    expect(logs.join("\n")).toContain("no .env was changed");
+    expect(logs.join("\n")).not.toContain("--app");
+    expect(existsSync(join(dir, ".env"))).toBe(false);
+  });
+
+  test("pulls every app in one run, each with its own tag, content and required keys", () => {
+    const serverDir = join(dir, "apps", "server-hono");
+    const webDir = join(dir, "apps", "web-hono");
+    mkdirSync(serverDir, { recursive: true });
+    mkdirSync(webDir, { recursive: true });
+    let cliChecks = 0;
+    const calls: { tag: string; path: string }[] = [];
+    const run: Runner = (args) => {
+      const tag = args[args.indexOf("--tags") + 1]!;
+      const path = pathOf(args);
+      calls.push({ tag, path });
+      if (path !== "/public") return { exitCode: 0, stdout: "", stderr: "" };
+      if (tag === "my-project-server-hono") {
+        return { exitCode: 0, stdout: "APP_URL='http://server.test'\n", stderr: "" };
+      }
+      if (tag === "my-project-web-hono") {
+        return {
+          exitCode: 0,
+          stdout: "APP_URL='http://web.test'\nWEB_ONLY='1'\n",
+          stderr: "",
+        };
+      }
+      return { exitCode: 0, stdout: "", stderr: "" };
+    };
+    const code = pull({
+      ...base(),
+      apps: [
+        {
+          appDir: serverDir,
+          appLabel: "apps/server-hono",
+          tag: "my-project-server-hono",
+          required: ["APP_URL"],
+        },
+        {
+          appDir: webDir,
+          appLabel: "apps/web-hono",
+          tag: "my-project-web-hono",
+          required: ["WEB_ONLY"],
+        },
+      ],
+      run,
+      hasCli: () => {
+        cliChecks += 1;
+        return true;
+      },
+    });
+    expect(code).toBe(0);
+    expect(cliChecks).toBe(1);
+    expect(readFileSync(join(serverDir, ".env"), "utf8")).toBe("APP_URL='http://server.test'\n");
+    expect(readFileSync(join(webDir, ".env"), "utf8")).toBe(
+      "APP_URL='http://web.test'\nWEB_ONLY='1'\n",
+    );
+    for (const tag of ["my-project-server-hono", "my-project-web-hono"]) {
+      expect(calls.filter((call) => call.tag === tag).map((call) => call.path)).toEqual([
+        ...FOLDERS,
+      ]);
+    }
+    expect(readdirSync(serverDir)).toEqual([".env"]);
+    expect(readdirSync(webDir)).toEqual([".env"]);
+    const out = logs.join("\n");
+    expect(out).toContain("apps/server-hono");
+    expect(out).toContain("apps/web-hono");
+    expect(out).toContain("Total: 2 apps");
+    expect(out).toContain("3 variables written");
+    expect(out).not.toContain("server.test");
+    expect(out).not.toContain("web.test");
+  });
+
+  test("a failure in the second app leaves every .env untouched and no temp file", () => {
+    const serverDir = join(dir, "apps", "server-hono");
+    const webDir = join(dir, "apps", "web-hono");
+    mkdirSync(serverDir, { recursive: true });
+    mkdirSync(webDir, { recursive: true });
+    writeFileSync(join(serverDir, ".env"), "OLD_SERVER='1'\n");
+    writeFileSync(join(webDir, ".env"), "OLD_WEB='1'\n");
+    const run: Runner = (args) => {
+      const tag = args[args.indexOf("--tags") + 1]!;
+      if (tag === "my-project-server-hono") return runnerFor(FAKE)(args);
+      if (pathOf(args) === "/public") {
+        return { exitCode: 0, stdout: "LOG_LEVEL='debug'\n", stderr: "" };
+      }
+      return { exitCode: 0, stdout: "", stderr: "" };
+    };
+    const code = pull({
+      ...base(),
+      apps: [
+        {
+          appDir: serverDir,
+          appLabel: "apps/server-hono",
+          tag: "my-project-server-hono",
+          required: ["APP_URL"],
+        },
+        {
+          appDir: webDir,
+          appLabel: "apps/web-hono",
+          tag: "my-project-web-hono",
+          required: ["APP_URL"],
+        },
+      ],
+      run,
+    });
+    expect(code).toBe(1);
+    expect(readFileSync(join(serverDir, ".env"), "utf8")).toBe("OLD_SERVER='1'\n");
+    expect(readFileSync(join(webDir, ".env"), "utf8")).toBe("OLD_WEB='1'\n");
+    expect(readdirSync(serverDir).sort()).toEqual([".env"]);
+    expect(readdirSync(webDir).sort()).toEqual([".env"]);
+    const out = logs.join("\n");
+    expect(out).toContain("apps/web-hono");
+    expect(out).toContain("APP_URL");
+    expect(out).toContain("no .env was changed");
+    expect(out).toContain("--app=apps/<name>");
+    expect(out).toContain("single app");
   });
 });

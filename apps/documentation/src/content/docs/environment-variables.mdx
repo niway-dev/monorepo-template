@@ -53,6 +53,7 @@ client bundle, and uploads it as a Cloudflare secret on deploy.
 ## Getting values
 
 - **Locally:** put values in `.env` or `.env.local` next to the app's schema (both git-ignored), or
-  run `bun run env:pull --app=apps/<name>` to write them from Infisical.
+  run `bun run env:pull` to write every app's `.env` from Infisical at once
+  (`--app=apps/<name>` pulls a single app).
 - **In CI:** the deploy workflow passes each app's variables from GitHub `vars.*` (public items) and
   `secrets.*` (sensitive items) to `bun run deploy`.
