@@ -6,10 +6,10 @@
  *
  * Only the secrets tagged `<project>-<app>` (for example `my-project-web-hono`) are requested, one
  * Infisical CLI export call per folder (the CLI has no `--recursive`). All apps are fetched and
- * checked before any file is written: if one app fails, no `.env` changes. Each result is merged,
- * checked, and written atomically with mode 600. A tool such as the Convex CLI may own
- * `<app>/.env.local`; this script never writes it, and only reads its key names to warn when it
- * hides a pulled key. Production values are never written to a laptop file.
+ * checked before any file is written: if one app fails those checks, no `.env` changes. Each file
+ * is then written atomically with mode 600, one app after another. A tool such as the Convex CLI
+ * may own `<app>/.env.local`; this script never writes it, and only reads its key names to warn
+ * when it hides a pulled key. Production values are never written to a laptop file.
  *
  * Before the first pull, set `workspaceId` in `.infisical.json` (the Infisical project id) and tag
  * each secret in Infisical with the app tag. It prints key names and counts, never a value.
@@ -32,10 +32,10 @@ import { basename, join } from "node:path";
  */
 export const FOLDERS = ["/public", "/cloudflare", "/auth", "/database", "/convex"] as const;
 /**
- * Keys `env:pull` insists on (the app cannot start without them). Empty by default: list the
- * names your app needs, for example `["DATABASE_URL", "BETTER_AUTH_SECRET"]`.
+ * Keys `env:pull` insists on, per app (the app cannot start without them). Empty by default: list
+ * the names each app needs, for example `{ "apps/server-hono": ["DATABASE_URL"] }`.
  */
-export const REQUIRED_KEYS: readonly string[] = [];
+export const REQUIRED_KEYS: Readonly<Record<string, readonly string[]>> = {};
 const ATTEMPTS = 3;
 // A stalled network call counts as a failed attempt instead of hanging the pull.
 const CALL_TIMEOUT_MS = 30_000;
@@ -51,6 +51,8 @@ export type PullApp = {
   appLabel: string;
   /** Infisical tag that marks the secrets this app consumes. */
   tag: string;
+  /** Keys that must be present, or the whole pull fails. */
+  required: readonly string[];
 };
 
 export type PullOptions = {
@@ -58,7 +60,6 @@ export type PullOptions = {
   apps: readonly PullApp[];
   /** `workspaceId` from `.infisical.json`, or null when the file is missing. */
   workspaceId: string | null;
-  required: readonly string[];
   env: string;
   log: (line: string) => void;
   sleep: (ms: number) => void;
@@ -217,12 +218,11 @@ function fetchAndCheck(options: {
   app: PullApp;
   run: Runner;
   env: string;
-  required: readonly string[];
   log: (line: string) => void;
   sleep: (ms: number) => void;
 }): FetchOutcome {
-  const { app, run, env, required, log, sleep } = options;
-  const { tag } = app;
+  const { app, run, env, log, sleep } = options;
+  const { tag, required } = app;
   const results: { folder: string; text: string }[] = [];
   const absentFolders = new Set<string>();
   for (const folder of FOLDERS) {
@@ -328,7 +328,7 @@ export function pull(options: PullOptions): number {
     log(`error: ${message}`);
     log(
       multiple
-        ? "       no .env was changed. Pass --app=apps/<name> to pull a single app."
+        ? "       no .env was changed."
         : `       ${apps[0]!.appLabel}/.env was left untouched.`,
     );
     return 1;
@@ -345,15 +345,12 @@ export function pull(options: PullOptions): number {
   const fetched: FetchedApp[] = [];
   for (const app of apps) {
     if (multiple) log(`${app.appLabel} (tag ${app.tag}):`);
-    const outcome = fetchAndCheck({
-      app,
-      run,
-      env,
-      required: options.required,
-      log,
-      sleep,
-    });
-    if (!outcome.ok) return fail(`${app.appLabel}: ${outcome.message}`);
+    const outcome = fetchAndCheck({ app, run, env, log, sleep });
+    if (!outcome.ok) {
+      const code = fail(`${app.appLabel}: ${outcome.message}`);
+      if (multiple) log("       Pass --app=apps/<name> to pull a single app.");
+      return code;
+    }
     fetched.push(outcome.fetched);
   }
 
@@ -413,9 +410,9 @@ if (import.meta.main) {
         appDir: app.dir,
         appLabel: app.label,
         tag: tagFor(project, app.label),
+        required: REQUIRED_KEYS[app.label] ?? [],
       })),
       workspaceId: typeof workspaceId === "string" ? workspaceId : null,
-      required: REQUIRED_KEYS,
       env: parsed.env,
       log: (line) => process.stdout.write(`${line}\n`),
       sleep: (ms) => Bun.sleepSync(ms),
