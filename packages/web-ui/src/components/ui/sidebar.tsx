@@ -33,7 +33,7 @@ import {
   TooltipTrigger,
 } from "@monorepo-template/web-ui/components/ui/tooltip";
 import { useIsMobile } from "@monorepo-template/web-ui/hooks/use-mobile";
-import { colors, radius, typography } from "@monorepo-template/web-ui/lib/tokens.stylex";
+import { colors, layout, radius, typography } from "@monorepo-template/web-ui/lib/tokens.stylex";
 
 const SIDEBAR_COOKIE_NAME = "sidebar_state";
 const SIDEBAR_COOKIE_MAX_AGE = 60 * 60 * 24 * 7;
@@ -207,7 +207,7 @@ const s = stylex.create({
   menuSub: {
     borderInlineStartColor: colors.border,
     borderInlineStartStyle: "solid",
-    borderInlineStartWidth: "1px",
+    borderInlineStartWidth: layout.borderWidth,
     display: "flex",
     flexDirection: "column",
     gap: "0.25rem",
