@@ -23,8 +23,9 @@ fixes on top, so improvements to the owner's components never reached new projec
    the components with its own StyleX setup. Its files import each other by package name, so an
    app's `@/*` alias cannot capture them.
 4. **The Niway look is a layer of CSS variables** in `packages/tokens/css/theme.css`, imported
-   after `@niway/theme`. Another theme takes that import's place, so switching the look is one
-   line and no Niway value shows through.
+   after `@niway/theme`. Another theme takes that import's place, so switching is one line and no
+   Niway color, shadow or component radius remains. The spacing, type sizes and radii that app
+   screens read from `packages/tokens/stylex` stay Niway's.
 5. **The registry's conventions apply to overrides:** a StyleX `style` prop, no `className`.
 
 ## Alternatives rejected
@@ -42,7 +43,8 @@ fixes on top, so improvements to the owner's components never reached new projec
 - Breaking for a project that copies this change: components lose `className`, the `*Styles`
   exports (`buttonStyles`, `badgeStyles`, ...) and some parts (`SheetPortal`, `SheetOverlay`,
   `AlertDialogPortal`, `AlertDialogOverlay`, `TooltipPortal`, `TooltipArrow`).
-- The focus ring is the solid primary color. It was translucent.
+- The focus ring is solid where it was translucent: the primary color in light, `#a98bff` in dark.
+  Text fields also draw a translucent halo of the same color around their border.
 - A theme may name fonts that the template does not ship.
 - The copies are ours. An update is a diff and a merge, not an automatic upgrade.
 

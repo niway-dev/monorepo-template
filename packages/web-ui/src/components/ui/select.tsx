@@ -12,14 +12,7 @@ import type { StyleXStyles } from "@stylexjs/stylex";
 import { CheckIcon, ChevronDownIcon, ChevronUpIcon } from "lucide-react";
 import type * as React from "react";
 
-import {
-  colors,
-  layout,
-  motion,
-  radius,
-  shadows,
-  typography,
-} from "@monorepo-template/web-ui/lib/tokens.stylex";
+import { colors, layout, motion, radius, shadows, typography } from "@monorepo-template/web-ui/lib/tokens.stylex";
 import { popupStyles, usePopupLayer } from "@monorepo-template/web-ui/lib/popup";
 /* niway-ui select @ 3e5348ff229d */
 

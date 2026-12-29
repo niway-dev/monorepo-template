@@ -47,6 +47,13 @@ so the Niway values would show through. `theme-neobrutalism` is installed; add a
 command below. Themes name fonts that this package does not ship, so load them in the app or the
 fallback fonts apply.
 
+App screens take spacing, type sizes and some radii from `packages/tokens/stylex`, so those stay
+Niway's under any theme.
+
+**Known limitation of `theme-neobrutalism`:** success and error toasts have the same colors, because
+the theme gives `--chart-2` (the success tone) the value of `--destructive`. Only the icon tells them
+apart. The fix belongs in the registry's theme; do not patch the copy here.
+
 To rebrand instead, change the values in `packages/tokens/css/theme.css`.
 
 ## Adding and updating components
@@ -60,9 +67,16 @@ bunx shadcn@4.24.1 add @niway/<name>
 Then export it from `src/index.ts`, and put back any `catalog:` versions the CLI replaced with a
 range in `package.json`.
 
+The files copied from the registry are excluded from `oxfmt` (see `.oxfmtrc.json`), so they stay as
+the CLI wrote them and it skips the ones it finds unchanged. A new shared file in `src/lib` needs
+its own entry there.
+
+The CLI still asks to overwrite a file that differs: one with local edits, or one the registry has
+changed since it was copied. **Answer no**, then merge that file by hand. Run `add` in a terminal:
+without one, the question cannot be answered, and the command exits 0 having created nothing.
+
 Do not pass `--overwrite` for `@niway/theme` or a theme: those files hold brand values. To update a
-component, preview with `--diff` first and merge by hand if the file has local changes. The copies here are formatted with `oxfmt`,
-so part of that diff is formatting.
+component, preview with `--diff` first and merge by hand if the file has local changes.
 
 ## What is not from the registry
 

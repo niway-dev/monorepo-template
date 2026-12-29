@@ -26,6 +26,9 @@ The default is the Niway brand. To use another `@niway` theme, replace the brand
 @import "./lib/neobrutalism.css"; /* was @monorepo-template/tokens/css/theme.css */
 ```
 
+The theme changes colors and component shapes. Spacing and type sizes of app screens stay Niway's.
+With `neobrutalism`, success and error toasts have the same colors and differ only by icon.
+
 ## Add a component
 
 ```bash
@@ -33,5 +36,6 @@ cd packages/web-ui
 bunx shadcn@4.24.1 add @niway/<name>
 ```
 
-Then export it from `src/index.ts` and restore any `catalog:` versions the CLI replaced. The package
+Then export it from `src/index.ts` and restore any `catalog:` versions the CLI replaced. If the CLI
+asks to overwrite a file, answer no. The package
 README (`packages/web-ui/README.md`) has the rest.

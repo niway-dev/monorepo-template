@@ -13,15 +13,7 @@ import * as stylex from "@stylexjs/stylex";
 import type { StyleXStyles } from "@stylexjs/stylex";
 import * as React from "react";
 
-import {
-  colors,
-  layout,
-  motion,
-  radius,
-  shadows,
-  shift,
-  typography,
-} from "@monorepo-template/web-ui/lib/tokens.stylex";
+import { colors, layout, motion, radius, shadows, shift, typography } from "@monorepo-template/web-ui/lib/tokens.stylex";
 /* niway-ui button @ 7a954c2520fb */
 
 const styles = stylex.create({

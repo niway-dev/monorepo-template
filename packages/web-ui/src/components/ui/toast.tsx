@@ -21,13 +21,7 @@ import * as React from "react";
 import { Button } from "@monorepo-template/web-ui/components/ui/button";
 import { Spinner } from "@monorepo-template/web-ui/components/ui/spinner";
 import { popupStyles } from "@monorepo-template/web-ui/lib/popup";
-import {
-  colors,
-  layout,
-  motion,
-  radius,
-  typography,
-} from "@monorepo-template/web-ui/lib/tokens.stylex";
+import { colors, layout, motion, radius, typography } from "@monorepo-template/web-ui/lib/tokens.stylex";
 /* niway-ui toast @ f01de6310918 */
 
 const styles = stylex.create({

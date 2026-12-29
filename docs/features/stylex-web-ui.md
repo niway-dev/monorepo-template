@@ -5,8 +5,6 @@ lastVerified: 2026-12-29
 paths:
   - packages/web-ui
   - packages/tokens/css/theme.css
-  - apps/web-hono/postcss.config.cjs
-  - apps/web-hono/stylex.options.cjs
 ---
 
 # StyleX web UI
@@ -14,7 +12,8 @@ paths:
 ## What it does
 
 A new project starts with the `@niway` components in its web apps, in the Niway colors, light and
-dark. Replacing one CSS import gives the whole app another `@niway` theme.
+dark. Replacing one CSS import gives the components and colors another `@niway` theme; spacing and
+type sizes of app screens stay Niway's.
 
 ## How it works
 
@@ -48,4 +47,8 @@ dark. Replacing one CSS import gives the whole app another `@niway` theme.
 - `padding` on a component that sets `paddingBlock`/`paddingInline` does nothing.
 - A StyleX file outside an app's PostCSS `include` renders unstyled with a green build.
 - The shadcn CLI writes version ranges over `catalog:`. Restore them after `add`.
+- Reformatting a copied file makes `add` ask to overwrite it; without a terminal it then creates
+  nothing and exits 0. `.oxfmtrc.json` excludes the copied files.
+- `theme-neobrutalism` gives success and error toasts the same colors (`--chart-2` equals
+  `--destructive`). The fix belongs in the registry.
 - Never `--overwrite` `@niway/theme` or a theme: they hold brand values.

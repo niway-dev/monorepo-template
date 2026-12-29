@@ -16,14 +16,7 @@
 
 import * as stylex from "@stylexjs/stylex";
 
-import {
-  colors,
-  layout,
-  motion,
-  radius,
-  shadows,
-  typography,
-} from "@monorepo-template/web-ui/lib/tokens.stylex";
+import { colors, layout, motion, radius, shadows, typography } from "@monorepo-template/web-ui/lib/tokens.stylex";
 /* niway-ui field-control @ 47928dbd9583 */
 
 const fieldControlStyles = stylex.create({

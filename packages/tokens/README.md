@@ -37,8 +37,8 @@ Change the values in two places, and keep them equal:
 light and dark, and pins the Niway values. Update the pinned values with the
 rebrand.
 
-To use another `@niway` theme instead of the Niway look, which drops `theme.css`, see
-[web-ui's README](../web-ui/README.md#themes).
+To use another `@niway` theme instead of the Niway look, which drops `theme.css`, see "Themes" in
+the README of `packages/web-ui` (in projects with web apps).
 
 ## Editing the `--mt-*` tokens
 

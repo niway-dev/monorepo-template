@@ -416,6 +416,26 @@ describe("customizer produces a clean project per pattern", () => {
         keepsWebUi,
       );
 
+      // 8b. A kept feature doc names only paths the project has, and the tokens
+      // README links only to files that survived.
+      const featureDocs = path.join(dir, "docs/features");
+      for (const doc of existsSync(featureDocs) ? readdirSync(featureDocs) : []) {
+        const [, frontmatter = ""] = readFileSync(path.join(featureDocs, doc), "utf-8").split(
+          "---",
+        );
+        for (const [, rel = ""] of frontmatter.matchAll(/^ {2}- (.+)$/gm)) {
+          expect(existsSync(path.join(dir, rel)), `${doc} names ${rel}`).toBe(true);
+        }
+      }
+      const tokensReadme = path.join(dir, "packages/tokens/README.md");
+      if (existsSync(tokensReadme)) {
+        for (const [, link = ""] of readFileSync(tokensReadme, "utf-8").matchAll(
+          /\]\((\.[^)#]+)[^)]*\)/g,
+        )) {
+          expect(existsSync(path.join(path.dirname(tokensReadme), link)), link).toBe(true);
+        }
+      }
+
       // 9. The integration scripts target the Hono API app, so they survive iff
       // apps/server-hono does.
       const keepsServerHono = existsSync(path.join(dir, "apps/server-hono"));

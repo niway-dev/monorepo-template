@@ -11,13 +11,7 @@ import { useRender } from "@base-ui/react/use-render";
 import * as stylex from "@stylexjs/stylex";
 import type { StyleXStyles } from "@stylexjs/stylex";
 
-import {
-  colors,
-  layout,
-  motion,
-  radius,
-  typography,
-} from "@monorepo-template/web-ui/lib/tokens.stylex";
+import { colors, layout, motion, radius, typography } from "@monorepo-template/web-ui/lib/tokens.stylex";
 /* niway-ui badge @ 4aae13e108b9 */
 
 const styles = stylex.create({

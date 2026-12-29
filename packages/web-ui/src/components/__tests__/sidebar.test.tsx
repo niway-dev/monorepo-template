@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   Sidebar,
@@ -36,10 +36,7 @@ const App = () => (
 const state = () => document.querySelector('[data-slot="sidebar"]')?.getAttribute("data-state");
 
 describe("Sidebar", () => {
-  afterEach(() => {
-    cleanup();
-    vi.unstubAllGlobals();
-  });
+  afterEach(() => vi.unstubAllGlobals());
 
   it("collapses and expands from the trigger and the keyboard shortcut", () => {
     setViewport(1280);

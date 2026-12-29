@@ -12,13 +12,7 @@ import type { StyleXStyles } from "@stylexjs/stylex";
 import { XIcon } from "lucide-react";
 import * as React from "react";
 
-import {
-  colors,
-  layout,
-  motion,
-  radius,
-  typography,
-} from "@monorepo-template/web-ui/lib/tokens.stylex";
+import { colors, layout, motion, radius, typography } from "@monorepo-template/web-ui/lib/tokens.stylex";
 import { Button } from "@monorepo-template/web-ui/components/ui/button";
 import { DialogLayer, popupStyles } from "@monorepo-template/web-ui/lib/popup";
 /* niway-ui dialog @ fcb2db9e268c */

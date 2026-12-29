@@ -10,13 +10,7 @@ import * as stylex from "@stylexjs/stylex";
 import type { StyleXStyles } from "@stylexjs/stylex";
 import type * as React from "react";
 
-import {
-  colors,
-  layout,
-  radius,
-  shadows,
-  typography,
-} from "@monorepo-template/web-ui/lib/tokens.stylex";
+import { colors, layout, radius, shadows, typography } from "@monorepo-template/web-ui/lib/tokens.stylex";
 /* niway-ui card @ ff22b48124e6 */
 
 const styles = stylex.create({

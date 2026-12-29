@@ -441,6 +441,8 @@ function envOf(app: string): EnvItem[] {
 function deleteFiles(plan: Plan): void {
   for (const { dir } of plan.removed) remove(dir);
   for (const file of TEMPLATE_ONLY) remove(file);
+  // A feature doc goes with the code its `paths` name.
+  if (!exists("packages/web-ui")) remove("docs/features/stylex-web-ui.md");
   if (exists("docs/features") && readdirSync(abs("docs/features")).length === 0) {
     remove("docs/features");
   }
@@ -537,8 +539,8 @@ from ${TEMPLATE_LINK}.
   for (const file of [".oxlintrc.json", ".oxfmtrc.json"]) {
     const config = readJson(file);
     config.ignorePatterns = config.ignorePatterns.filter((pattern: string) => {
-      const app = /^apps\/[^/*]+/.exec(pattern)?.[0];
-      return !app || exists(app);
+      const workspace = /^!?((?:apps|packages)\/[^/*]+)/.exec(pattern)?.[1];
+      return !workspace || exists(workspace);
     });
     writeJson(file, config);
   }

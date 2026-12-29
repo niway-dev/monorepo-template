@@ -23,14 +23,7 @@
 import * as stylex from "@stylexjs/stylex";
 import { createContext, useContext, type ReactNode } from "react";
 
-import {
-  colors,
-  layout,
-  motion,
-  radius,
-  shadows,
-  typography,
-} from "@monorepo-template/web-ui/lib/tokens.stylex";
+import { colors, layout, motion, radius, shadows, typography } from "@monorepo-template/web-ui/lib/tokens.stylex";
 /* niway-ui popup @ caafd1ab9ac9 */
 
 const zIndex = {

@@ -214,8 +214,10 @@ them here):
   component sets `paddingBlock`/`paddingInline`, so `padding` on it does nothing.
 - **Add web-ui components from the `@niway` registry:** `bunx shadcn@4.24.1 add @niway/<name>` in
   `packages/web-ui`, export it from `src/index.ts`, and restore the `catalog:` versions the CLI
-  replaced. Never `--overwrite` `@niway/theme` or a theme: those files hold brand values. See
-  `docs/features/stylex-web-ui.md`.
+  replaced. If it asks to overwrite a file, answer no and merge by hand; run it in a terminal,
+  because without one it exits 0 and creates nothing. The copied files are excluded from `oxfmt`
+  so that unchanged ones do not prompt: keep them that way. Never `--overwrite` `@niway/theme` or
+  a theme: those files hold brand values. See `docs/features/stylex-web-ui.md`.
 
 <!-- <<< -->
 

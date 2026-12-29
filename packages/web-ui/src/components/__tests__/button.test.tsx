@@ -1,6 +1,6 @@
 import * as stylex from "@stylexjs/stylex";
-import { render, screen, within } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
+import { fireEvent, render, screen, within } from "@testing-library/react";
+import { describe, expect, it, vi } from "vitest";
 import { Button } from "../ui/button";
 
 const overrides = stylex.create({
@@ -55,5 +55,51 @@ describe("Button", () => {
   it("can render a link that stays a link", () => {
     render(<Button render={<a href="/docs">Docs</a>} />);
     expect(screen.getByRole("link", { name: "Docs" })).toHaveAttribute("href", "/docs");
+  });
+});
+
+// A disabled button rendered as something else has no `disabled` attribute to rely on.
+describe("Button, disabled and not a native button", () => {
+  it("stops an intrinsic link from being followed, focused or clicked", () => {
+    const onClick = vi.fn();
+    const onLinkClick = vi.fn();
+    render(
+      <Button
+        disabled
+        onClick={onClick}
+        render={
+          <a href="/docs" onClick={onLinkClick}>
+            Docs
+          </a>
+        }
+      />,
+    );
+    const link = screen.getByText("Docs");
+    expect(link).not.toHaveAttribute("href");
+    expect(link).toHaveAttribute("aria-disabled", "true");
+    expect(link).toHaveAttribute("tabindex", "-1");
+    expect(fireEvent.click(link)).toBe(false);
+    expect(onClick).not.toHaveBeenCalled();
+    expect(onLinkClick).not.toHaveBeenCalled();
+  });
+
+  it("keeps a component's href, as router links need it, and blocks the click", () => {
+    const onClick = vi.fn();
+    const RouterLink = (props: React.ComponentProps<"a">) => <a href="/todos" {...props} />;
+    render(
+      <Button disabled nativeButton={false} onClick={onClick} render={<RouterLink />}>
+        Todos
+      </Button>,
+    );
+    const link = screen.getByText("Todos");
+    expect(link).toHaveAttribute("href", "/todos");
+    expect(link).toHaveAttribute("aria-disabled", "true");
+    expect(fireEvent.click(link)).toBe(false);
+    expect(onClick).not.toHaveBeenCalled();
+  });
+
+  it("stays focusable when asked to", () => {
+    render(<Button disabled focusableWhenDisabled render={<a href="/docs">Docs</a>} />);
+    expect(screen.getByText("Docs")).toHaveAttribute("tabindex", "0");
   });
 });
