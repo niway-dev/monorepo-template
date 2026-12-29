@@ -1,14 +1,32 @@
 import { db } from "@monorepo-template/infra-db/client";
-import { userTable, accountTable, sessionTable } from "@monorepo-template/infra-db/schemas";
+import {
+  userTable,
+  accountTable,
+  sessionTable,
+  verificationTable,
+  jwksTable,
+} from "@monorepo-template/infra-db/schemas";
 import type { BetterAuthOptions } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { randomBytes, scryptSync } from "node:crypto";
+
+/**
+ * Every model Better Auth reads or writes, keyed by its model name. Better Auth refuses all
+ * requests when one is missing, so a plugin that adds a model needs its table here too.
+ */
+export const authSchema = {
+  user: userTable,
+  account: accountTable,
+  session: sessionTable,
+  verification: verificationTable,
+  jwks: jwksTable,
+};
 
 export const baseConfig: BetterAuthOptions = {
   appName: "Monorepo Template",
   database: drizzleAdapter(db, {
     provider: "pg",
-    schema: { user: userTable, account: accountTable, session: sessionTable },
+    schema: authSchema,
   }),
   session: {
     cookieCache: {
