@@ -11,6 +11,8 @@
  *   danger -> --destructive           border -> --border, --input
  *   primary -> --primary, --ring      link -> --primary-text (dark --ring too)
  *   shadowCard, shadowPopover, shadowDialog -> --shadow-sm, -md, -lg
+ * One exception: dark --input is lighter than `border`. It is the outline of fields and of the
+ * unchecked checkbox, which needs 3:1 against the card and the page to be seen.
  *
  * The blocks use the same selectors as tokens.css, and the dark values live in TWO of them
  * (`.dark` and the system preference): change both. Every color or shadow set for light must be
@@ -71,7 +73,7 @@
   --accent-foreground: #f4f4f6;
   --destructive: #ff8a8d;
   --border: #2a2a30;
-  --input: #2a2a30;
+  --input: #66666f;
   --ring: #a98bff;
   --shadow-sm: none;
   --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.5);
@@ -97,7 +99,7 @@
     --accent-foreground: #f4f4f6;
     --destructive: #ff8a8d;
     --border: #2a2a30;
-    --input: #2a2a30;
+    --input: #66666f;
     --ring: #a98bff;
     --shadow-sm: none;
     --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.5);
