@@ -59,21 +59,14 @@
   padding-left: 1.5rem;
 }
 
-.markdown-content li {
-  position: relative;
-}
-
-/* The bullet is drawn below, so drop the browser's own marker. */
+/* Color the browser's own bullet. Do not draw one and hide this with `list-style: none`: Safari's
+   VoiceOver then stops announcing the list as a list. */
 .markdown-content ul {
-  list-style: none;
+  list-style-type: disc;
 }
 
-.markdown-content ul > li::before {
-  content: "•";
-  position: absolute;
-  left: -1.5rem;
+.markdown-content ul > li::marker {
   color: var(--primary-text, var(--primary));
-  font-weight: 700;
 }
 
 .markdown-content a {
@@ -254,11 +247,6 @@
 .markdown-content-compact li {
   font-size: 0.8125rem;
   line-height: 1.5;
-}
-
-.markdown-content-compact ul > li::before {
-  left: -1.25rem;
-  font-size: 0.75rem;
 }
 
 .markdown-content-compact strong {
