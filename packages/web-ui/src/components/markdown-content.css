@@ -63,6 +63,11 @@
   position: relative;
 }
 
+/* The bullet is drawn below, so drop the browser's own marker. */
+.markdown-content ul {
+  list-style: none;
+}
+
 .markdown-content ul > li::before {
   content: "•";
   position: absolute;
