@@ -1,8 +1,9 @@
 /**
  * `@stylexjs/postcss-plugin` scans the StyleX sources listed in `include` and
  * writes their atomic CSS where a stylesheet says `@stylex;` (src/index.css).
- * The include list covers this app, the web-ui components it renders, and the
- * shared tokens, because each of them defines or uses StyleX styles.
+ * The include list covers this app, web-ui's components and lib (the registry
+ * keeps shared styles in `lib`), and the Niway tokens. A file outside these
+ * globs renders unstyled while build and type-check stay green.
  */
 const { stylexOptions } = require("./stylex.options.cjs");
 
@@ -11,9 +12,8 @@ module.exports = {
     "@stylexjs/postcss-plugin": {
       ...stylexOptions,
       include: [
-        "src/**/*.tsx",
-        "../../packages/web-ui/src/components/**/*.tsx",
-        "../../packages/web-ui/src/lib/**/*.stylex.ts",
+        "src/**/*.{ts,tsx}",
+        "../../packages/web-ui/src/{components,lib}/**/*.{ts,tsx}",
         "../../packages/tokens/stylex/*.stylex.ts",
       ],
       useCSSLayers: true,

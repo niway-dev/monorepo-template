@@ -1,85 +1,73 @@
 # @monorepo-template/web-ui
 
-Shared UI component library for the monorepo-template monorepo.
-
-## Installation
-
-This package is part of the monorepo workspace. Install dependencies:
-
-```bash
-bun install
-```
-
-## Development
-
-Build the library:
-
-```bash
-bun run build
-```
-
-Watch mode for development:
-
-```bash
-bun run dev
-```
-
-The build process uses Vite to:
-
-- Bundle and optimize components
-- Generate TypeScript declarations
-- Inject CSS automatically
-- Create source maps
-
-### Adding Components with shadcn/ui
-
-This package uses shadcn/ui for component management. To add new components:
-
-```bash
-# From the package directory
-cd packages/web-ui
-npx shadcn@latest add button
-
-# Or use --cwd flag from root
-npx shadcn@latest add button --cwd packages/web-ui
-```
-
-The components are shadcn-cssinjs registry components, stored in `src/components/ui/`
-(`aliases.ui` in `components.json`). Add one from the registry, then export it from
-`src/index.ts`:
-
-```bash
-bunx shadcn@latest add https://shadcn-cssinjs.com/r/<name>.json
-```
-
-Their colors come from the shadcn CSS variables in `@monorepo-template/tokens/css/theme.css`
-(Niway values, dark mode via the `.dark` class). To rebrand, change the values in
-`packages/tokens/stylex/tokens.stylex.ts` and `packages/tokens/css/theme.css`.
+The shared UI components of the web apps: [`@niway`](https://ui.niway.dev) registry components
+(StyleX on Base UI), copied into this package. There is no runtime dependency on the registry and
+no build step: the package exports its TypeScript source, and each web app compiles it.
 
 ## Usage
 
-### Import Components
-
 ```tsx
-import { Button, Card } from "@monorepo-template/web-ui";
+import { Button, Card, Toaster, toast } from "@monorepo-template/web-ui";
 ```
 
-### Import Styles
-
-```tsx
-import "@monorepo-template/web-ui/styles.css";
+```css
+/* the app's src/index.css */
+@import "@monorepo-template/web-ui/styles.css";
+@stylex;
 ```
 
-## Components
+Override a component with `style`, a StyleX style. Components take no `className`, and spreading
+`{...stylex.props(...)}` onto one silently replaces its own classes.
 
-Accordion, Alert, AlertDialog, Avatar, Badge, Button, Card, Checkbox, Dialog,
-DropdownMenu, Empty, Field, Input, Label, Select, Separator, Sheet, Sidebar,
-Skeleton, Sonner (Toaster), Table, Textarea, Tooltip, and MarkdownContent
-(`src/components/markdown-content.tsx`). `src/index.ts` is the source of truth.
+```tsx
+const styles = stylex.create({ wide: { width: "100%" } });
 
-## Build Output
+<Button style={styles.wide}>Save</Button>;
+```
 
-- `dist/index.es.js` - Bundled ES module
-- `dist/index.d.ts` - TypeScript declarations
-- `dist/index.css` - Compiled stylesheet
-- Source maps are included for debugging
+A component sets `paddingBlock` and `paddingInline`, so override those two. `padding` has no effect
+on it.
+
+A web app needs, next to the import above, a `postcss.config.cjs` whose `include` covers
+`packages/web-ui/src/{components,lib}` and `packages/tokens/stylex`, and a `stylex.options.cjs`.
+Copy both from an existing app.
+
+## Themes
+
+`src/styles.css` imports the `@niway` default values (`src/lib/tokens.css`) and then one brand
+file, the Niway one. To use another `@niway` theme, replace that line:
+
+```css
+@import "./lib/tokens.css";
+@import "./lib/neobrutalism.css"; /* was @monorepo-template/tokens/css/theme.css */
+```
+
+Replace the line rather than adding one after it: most themes leave some variables to the defaults,
+so the Niway values would show through. `theme-neobrutalism` is installed; add another with the
+command below. Themes name fonts that this package does not ship, so load them in the app or the
+fallback fonts apply.
+
+To rebrand instead, change the values in `packages/tokens/css/theme.css`.
+
+## Adding and updating components
+
+From this folder:
+
+```bash
+bunx shadcn@4.24.1 add @niway/<name>
+```
+
+Then export it from `src/index.ts`, and put back any `catalog:` versions the CLI replaced with a
+range in `package.json`.
+
+Do not pass `--overwrite` for `@niway/theme` or a theme: those files hold brand values. To update a
+component, preview with `--diff` first and merge by hand if the file has local changes. The copies here are formatted with `oxfmt`,
+so part of that diff is formatting.
+
+## What is not from the registry
+
+- `src/components/ui/sidebar.tsx`: the registry has no sidebar. It is built from the registry's
+  button, input, separator, sheet, skeleton and tooltip.
+- `src/components/markdown-content.tsx`: renders Markdown with its own CSS.
+
+Licenses are in [NOTICE](NOTICE).

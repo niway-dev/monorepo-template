@@ -1,8 +1,18 @@
+/* Token values: the @niway defaults, then the brand over them. */
+@import "./lib/tokens.css";
+/* The brand is this one line. To use another @niway theme, replace it, for example with:
+   @import "./lib/neobrutalism.css"; */
 @import "@monorepo-template/tokens/css/theme.css";
 
 /* The base rules sit in a layer declared before StyleX's priority layers, so any component style
    wins over them. Unlayered CSS would beat every layer and override component colors. */
 @layer reset {
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+  }
+
   * {
     border-color: var(--border);
     outline-color: color-mix(in oklab, var(--ring) 50%, transparent);
@@ -16,12 +26,17 @@
   }
 
   html {
-    font-family: "Inter Variable", sans-serif;
+    font-family: var(--font-sans);
   }
 
   body {
-    font-family: "Inter Variable", sans-serif;
+    margin: 0;
+    font-family: var(--font-sans);
     background-color: var(--background);
     color: var(--foreground);
+    /* Unset in the default theme; some themes paint the page with it. */
+    background-image: var(--background-image, none);
+    background-size: var(--background-size, auto);
+    background-attachment: fixed;
   }
 }

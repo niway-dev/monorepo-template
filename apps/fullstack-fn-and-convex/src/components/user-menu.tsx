@@ -24,7 +24,7 @@ export default function UserMenu({ userName, userEmail, isAuthenticated }: UserM
 
   if (!isAuthenticated) {
     return (
-      <Button variant="outline" render={<Link to="/auth/login" />}>
+      <Button variant="outline" nativeButton={false} render={<Link to="/auth/login" />}>
         Sign In
       </Button>
     );

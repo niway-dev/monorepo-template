@@ -1,5 +1,5 @@
 import { QueryCache, QueryClient } from "@tanstack/react-query";
-import { toast } from "sonner";
+import { toast } from "@monorepo-template/web-ui";
 
 // Create a new QueryClient per request (required for SSR)
 export function createQueryClient() {

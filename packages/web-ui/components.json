@@ -1,9 +1,10 @@
 {
   "$schema": "https://ui.shadcn.com/schema.json",
-  "style": "base-lyra",
+  "style": "new-york",
   "rsc": false,
   "tsx": true,
   "tailwind": {
+    "config": "",
     "css": "src/styles.css",
     "baseColor": "neutral",
     "cssVariables": true,
@@ -11,13 +12,13 @@
   },
   "iconLibrary": "lucide",
   "aliases": {
-    "components": "@/components",
-    "utils": "@/lib/utils",
-    "ui": "@/components/ui",
-    "lib": "@/lib",
-    "hooks": "@/hooks"
+    "components": "@monorepo-template/web-ui/components",
+    "utils": "@monorepo-template/web-ui/lib/utils",
+    "ui": "@monorepo-template/web-ui/components/ui",
+    "lib": "@monorepo-template/web-ui/lib",
+    "hooks": "@monorepo-template/web-ui/hooks"
   },
-  "menuColor": "default",
-  "menuAccent": "subtle",
-  "registries": {}
+  "registries": {
+    "@niway": "https://ui.niway.dev/r/{name}.json"
+  }
 }

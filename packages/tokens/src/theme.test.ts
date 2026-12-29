@@ -2,9 +2,9 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 
 /**
- * `css/theme.css` maps the Niway StyleX tokens onto the shadcn CSS variables
- * that the shadcn-cssinjs components read. Every variable the registry
- * components reference must be defined for both `:root` (light) and `.dark`.
+ * `css/theme.css` sets the Niway values over the CSS variables that the @niway
+ * registry components read. Every color variable must be defined for light,
+ * `.dark` and the system dark preference.
  */
 const css = readFileSync(new URL("../css/theme.css", import.meta.url), "utf8");
 
@@ -27,19 +27,11 @@ const REQUIRED = [
   "--border",
   "--input",
   "--ring",
-  "--radius",
-  "--sidebar",
-  "--sidebar-foreground",
-  "--sidebar-primary",
-  "--sidebar-primary-foreground",
-  "--sidebar-accent",
-  "--sidebar-accent-foreground",
-  "--sidebar-border",
-  "--sidebar-ring",
+  "--primary-text",
 ];
 
 function block(selector: string): string {
-  const start = css.indexOf(`${selector} {`);
+  const start = css.indexOf(selector);
   if (start === -1) return "";
   return css.slice(start, css.indexOf("}", start));
 }
@@ -50,19 +42,43 @@ function valueOf(scope: string, name: string): string | undefined {
 }
 
 describe("theme.css", () => {
-  const light = block(":root");
-  const dark = block(".dark");
+  const light = block(":root,");
+  const dark = block(".dark,");
+  const system = block(":root:not(");
 
-  it.each(REQUIRED)("defines %s in :root and .dark", (name) => {
-    expect(valueOf(light, name), `${name} in :root`).toBeDefined();
+  it.each(REQUIRED)("defines %s for light, .dark and system dark", (name) => {
+    expect(valueOf(light, name), `${name} in light`).toBeDefined();
     expect(valueOf(dark, name), `${name} in .dark`).toBeDefined();
+    expect(valueOf(system, name), `${name} in system dark`).toBe(valueOf(dark, name));
+  });
+
+  const declarations = (scope: string) =>
+    Object.fromEntries(
+      [...scope.matchAll(/(--[\w-]+):\s*([^;]+);/g)].map(([, name = "", value = ""]) => [
+        name,
+        value.replace(/\s+/g, " ").trim(),
+      ]),
+    );
+
+  it("uses the same dark values for the .dark class and the system setting", () => {
+    expect(declarations(system)).toEqual(declarations(dark));
+  });
+
+  // A light value without a dark one also wins in dark mode.
+  it("sets for dark every color and shadow it sets for light", () => {
+    const structure = /^--(radius|font)-/;
+    const missing = Object.keys(declarations(light)).filter(
+      (name) => !structure.test(name) && !(name in declarations(dark)),
+    );
+    expect(missing).toEqual([]);
   });
 
   it("takes light and dark values from the Niway tokens", () => {
     expect(valueOf(light, "--background")).toBe("#ffffff");
     expect(valueOf(light, "--foreground")).toBe("#111111");
     expect(valueOf(light, "--destructive")).toBe("#c62a2f");
-    expect(valueOf(light, "--radius")).toBe("8px");
+    expect(valueOf(light, "--primary")).toBe("#6c2bff");
+    expect(valueOf(light, "--radius-md")).toBe("8px");
     expect(valueOf(dark, "--background")).toBe("#0b0b0d");
     expect(valueOf(dark, "--foreground")).toBe("#f4f4f6");
   });

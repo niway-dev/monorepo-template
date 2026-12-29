@@ -60,11 +60,15 @@ const styles = stylex.create({
   },
 });
 
-// Critical inline styles to prevent flash of unstyled content
+// Critical inline styles to prevent flash of unstyled content. They follow the theme's variables
+// once the stylesheet loads; the fallbacks are the Niway dark values.
 const criticalStyles = `
-  html, body {
-    background-color: oklch(14.5% 0 0);
-    color: oklch(98.5% 0 0);
+  html {
+    background-color: var(--background, #0b0b0d);
+    color: var(--foreground, #f4f4f6);
+  }
+
+  body {
     margin: 0;
     padding: 0;
   }

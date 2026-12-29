@@ -1,9 +1,8 @@
 import { useForm } from "@tanstack/react-form";
 import { useRouter } from "@tanstack/react-router";
 import * as stylex from "@stylexjs/stylex";
-import { toast } from "sonner";
 import z from "zod";
-import { Button, Field, FieldError, FieldLabel, Input } from "@monorepo-template/web-ui";
+import { Button, Field, FieldError, FieldLabel, Input, toast } from "@monorepo-template/web-ui";
 import { tokens } from "@monorepo-template/tokens/tokens.stylex";
 import { authClient } from "@/lib/auth/auth-client";
 
@@ -98,7 +97,7 @@ export default function SignInForm() {
         {(state) => (
           <Button
             type="submit"
-            {...stylex.props(styles.submit)}
+            style={styles.submit}
             disabled={!state.canSubmit || state.isSubmitting}
           >
             {state.isSubmitting ? "Submitting..." : "Sign In"}

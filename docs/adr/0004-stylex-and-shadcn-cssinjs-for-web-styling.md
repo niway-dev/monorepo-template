@@ -1,6 +1,7 @@
 # ADR 0004 — StyleX and the shadcn-cssinjs registry style the web apps, not Tailwind
 
-- **Status:** accepted
+- **Status:** accepted; the choice of registry (decision 2) is superseded by
+  [ADR 0006](0006-niway-registry-for-web-ui.md)
 - **Date:** 2026-12-03
 - **Applies to:** `packages/web-ui`, `packages/tokens`, `apps/web-hono`, `apps/web-elysia`,
   `apps/fullstack-fn-only`, `apps/fullstack-fn-and-convex`

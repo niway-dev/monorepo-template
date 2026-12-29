@@ -1,389 +1,405 @@
 "use client";
 
+/*
+ * Derived from shadcn/ui (MIT, Copyright (c) 2023 shadcn) and
+ * shadcn-labs/shadcn-cssinjs (MIT, Copyright (c) 2026 Shadcn Labs).
+ * License texts: https://github.com/niway-dev/niway-ui/blob/main/NOTICE
+ *
+ * State is styled from Base UI's data attributes inside stylex.create
+ * (`[data-highlighted]`, `[data-disabled]`, `[data-popup-open]`,
+ * `[data-starting-style]`, `[data-ending-style]`), never from a className or
+ * render callback. Trigger uses Base UI's render prop, so
+ * `<DropdownMenuTrigger render={<Button />} />` keeps Button's styling.
+ */
+
 import { Menu as MenuPrimitive } from "@base-ui/react/menu";
 import * as stylex from "@stylexjs/stylex";
 import type { StyleXStyles } from "@stylexjs/stylex";
 import { CheckIcon, ChevronRightIcon, CircleIcon } from "lucide-react";
+import * as React from "react";
 
-import { colors, radius } from "@/lib/tokens.stylex";
-import { customClassName } from "@/lib/utils.stylex";
+import { colors, layout, motion, typography } from "@monorepo-template/web-ui/lib/tokens.stylex";
+import { popupStyles, usePopupLayer } from "@monorepo-template/web-ui/lib/popup";
+/* niway-ui dropdown-menu @ 16f20f3d7a9d */
 
 const styles = stylex.create({
-  icon: {
-    height: "1rem",
-    width: "1rem",
+  content: {
+    // The enter/exit scale lives in a variable so the reduced-motion media
+    // query can neutralise it: the data-attribute rules compile into a higher
+    // StyleX priority layer than media queries.
+    "--menu-enter-scale": {
+      "@media (prefers-reduced-motion: reduce)": "scale(1)",
+      default: "scale(0.95)",
+    },
+    boxSizing: "border-box",
+    maxHeight: "var(--available-height)",
+    minWidth: 128,
+    opacity: {
+      "[data-ending-style]": 0,
+      "[data-starting-style]": 0,
+      default: 1,
+    },
+    overflowX: "hidden",
+    overflowY: "auto",
+    padding: layout.space1,
+    transform: {
+      "[data-ending-style]": "var(--menu-enter-scale)",
+      "[data-starting-style]": "var(--menu-enter-scale)",
+      default: "scale(1)",
+    },
+    transformOrigin: "var(--transform-origin)",
+    transitionDuration: {
+      "@media (prefers-reduced-motion: reduce)": motion.durationFast,
+      default: motion.durationBase,
+    },
+    transitionProperty: "opacity, transform",
+    transitionTimingFunction: motion.easeStandard,
   },
-  indicatorWrap: {
+  positioner: {
+    isolation: "isolate",
+    outline: "none",
+  },
+  destructive: {
+    backgroundColor: {
+      "[data-highlighted]": `color-mix(in oklab, ${colors.destructive} 12%, transparent)`,
+      default: "transparent",
+    },
+    color: {
+      "[data-highlighted]": colors.destructive,
+      default: colors.destructive,
+    },
+  },
+  inset: {
+    paddingInlineStart: layout.space8,
+  },
+  indicator: {
     alignItems: "center",
+    color: colors.primaryText,
     display: "flex",
-    height: "0.875rem",
-    insetInlineStart: "0.5rem",
+    height: 16,
+    insetInlineStart: layout.space2,
     justifyContent: "center",
     pointerEvents: "none",
     position: "absolute",
-    width: "0.875rem",
+    width: 16,
   },
-  item: {
-    alignItems: "center",
-    borderRadius: "0.125rem",
-    cursor: "default",
-    display: "flex",
-    fontSize: "0.875rem",
-    gap: "0.5rem",
-    outline: "none",
-    paddingBottom: "0.375rem",
-    paddingInline: "0.5rem",
-    paddingTop: "0.375rem",
-    position: "relative",
-    transition: "background-color 0.1s ease, color 0.1s ease",
-    userSelect: "none",
-  },
-  itemDestructive: {
-    color: colors.destructive,
-  },
-  itemDestructiveHighlighted: {
-    backgroundColor: `color-mix(in oklab, ${colors.destructive} 10%, transparent)`,
-    color: colors.destructive,
-  },
-  itemDisabled: {
-    opacity: 0.5,
+  icon: {
     pointerEvents: "none",
   },
-  itemHighlighted: {
-    backgroundColor: colors.accent,
-    color: colors.accentForeground,
+  subTriggerOpen: {
+    backgroundColor: {
+      "[data-highlighted]": colors.accent,
+      "[data-popup-open]": colors.accent,
+      default: "transparent",
+    },
+    color: {
+      "[data-highlighted]": colors.accentForeground,
+      "[data-popup-open]": colors.accentForeground,
+      default: colors.popoverForeground,
+    },
   },
-  itemIndented: {
-    paddingInlineStart: "2rem",
-  },
-  itemInset: {
-    paddingInlineStart: "2rem",
-  },
-  label: {
-    color: colors.foreground,
-    fontSize: "0.875rem",
-    fontWeight: 600,
-    paddingBottom: "0.375rem",
-    paddingInline: "0.5rem",
-    paddingTop: "0.375rem",
-  },
-  labelInset: {
-    paddingInlineStart: "2rem",
-  },
-  popup: {
-    backgroundColor: colors.popover,
-    borderColor: colors.border,
-    borderRadius: radius.md,
-    borderStyle: "solid",
-    borderWidth: "1px",
-    boxShadow: "0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1)",
-    color: colors.popoverForeground,
-    minWidth: "8rem",
-    opacity: 1,
-    outline: "none",
-    overflowX: "hidden",
-    overflowY: "auto",
-    padding: "0.25rem",
-    transform: "scale(1)",
-    transformOrigin: "var(--transform-origin)",
-    transition: "opacity 0.15s ease-in-out, transform 0.15s ease-in-out",
-    zIndex: 50,
-  },
-  popupHidden: {
-    opacity: 0,
-    transform: "scale(0.95)",
-  },
-  radioDot: {
-    fill: "currentColor",
-    height: "0.5rem",
-    width: "0.5rem",
-  },
-  separator: {
-    backgroundColor: colors.border,
-    height: "1px",
-    marginBottom: "0.25rem",
-    marginInline: "-0.25rem",
-    marginTop: "0.25rem",
+  withIndicator: {
+    paddingInlineStart: layout.space8,
   },
   shortcut: {
     color: colors.mutedForeground,
-    fontSize: "0.75rem",
+    fontFamily: typography.fontSans,
+    fontSize: 12,
     letterSpacing: "0.05em",
     marginInlineStart: "auto",
-    opacity: 0.6,
+  },
+  subTriggerIcon: {
+    marginInlineStart: "auto",
+    pointerEvents: "none",
   },
 });
 
-const hidden = (s: string | undefined) => s === "starting" || s === "ending";
+type RootProps = MenuPrimitive.Root.Props;
+type TriggerProps = MenuPrimitive.Trigger.Props;
 
-const DropdownMenu = (props: React.ComponentProps<typeof MenuPrimitive.Root>) => (
+export type DropdownMenuProps = RootProps;
+export type DropdownMenuTriggerProps = TriggerProps;
+export type DropdownMenuPortalProps = MenuPrimitive.Portal.Props;
+export type DropdownMenuGroupProps = MenuPrimitive.Group.Props;
+export type DropdownMenuRadioGroupProps = MenuPrimitive.RadioGroup.Props;
+export type DropdownMenuSubProps = MenuPrimitive.SubmenuRoot.Props;
+
+const InGroupContext = React.createContext(false);
+
+const DropdownMenu = (props: DropdownMenuProps) => (
   <MenuPrimitive.Root data-slot="dropdown-menu" {...props} />
 );
 
-const DropdownMenuPortal = (props: React.ComponentProps<typeof MenuPrimitive.Portal>) => (
+const DropdownMenuPortal = ({ ...props }: DropdownMenuPortalProps) => (
   <MenuPrimitive.Portal data-slot="dropdown-menu-portal" {...props} />
 );
 
-const DropdownMenuTrigger = (props: React.ComponentProps<typeof MenuPrimitive.Trigger>) => (
+const DropdownMenuTrigger = ({ ...props }: DropdownMenuTriggerProps) => (
   <MenuPrimitive.Trigger data-slot="dropdown-menu-trigger" {...props} />
 );
 
-const DropdownMenuGroup = (props: React.ComponentProps<typeof MenuPrimitive.Group>) => (
-  <MenuPrimitive.Group data-slot="dropdown-menu-group" {...props} />
+const DropdownMenuGroup = ({ children, ...props }: DropdownMenuGroupProps) => (
+  <InGroupContext.Provider value>
+    <MenuPrimitive.Group data-slot="dropdown-menu-group" {...props}>
+      {children}
+    </MenuPrimitive.Group>
+  </InGroupContext.Provider>
 );
 
-const DropdownMenuRadioGroup = (props: React.ComponentProps<typeof MenuPrimitive.RadioGroup>) => (
-  <MenuPrimitive.RadioGroup data-slot="dropdown-menu-radio-group" {...props} />
+const DropdownMenuRadioGroup = ({ children, ...props }: DropdownMenuRadioGroupProps) => (
+  <InGroupContext.Provider value>
+    <MenuPrimitive.RadioGroup data-slot="dropdown-menu-radio-group" {...props}>
+      {children}
+    </MenuPrimitive.RadioGroup>
+  </InGroupContext.Provider>
 );
 
-const DropdownMenuSub = (props: React.ComponentProps<typeof MenuPrimitive.SubmenuRoot>) => (
+const DropdownMenuSub = ({ ...props }: DropdownMenuSubProps) => (
   <MenuPrimitive.SubmenuRoot data-slot="dropdown-menu-sub" {...props} />
 );
 
+export type DropdownMenuContentProps = Omit<MenuPrimitive.Popup.Props, "className" | "style"> &
+  Pick<
+    MenuPrimitive.Positioner.Props,
+    "align" | "alignOffset" | "side" | "sideOffset" | "anchor" | "collisionPadding"
+  > & {
+    /** Consumer overrides. StyleX styles, never a className string. */
+    style?: StyleXStyles;
+    /** Where the portal mounts; pass an element to keep a scoped theme's tokens. */
+    container?: MenuPrimitive.Portal.Props["container"];
+  };
+
 const DropdownMenuContent = ({
-  className,
-  style,
+  side = "bottom",
   sideOffset = 4,
   align = "center",
-  side = "bottom",
-  alignOffset,
+  alignOffset = 0,
   collisionPadding,
+  anchor,
+  container,
+  style,
   children,
   ...props
-}: Omit<React.ComponentProps<typeof MenuPrimitive.Popup>, "className"> & {
-  className?: string;
-  align?: "start" | "center" | "end";
-  side?: "top" | "bottom" | "left" | "right";
-  alignOffset?: number;
-  sideOffset?: number;
-  collisionPadding?: number;
-}) => (
-  <MenuPrimitive.Portal>
-    <MenuPrimitive.Positioner
-      align={align}
-      alignOffset={alignOffset}
-      collisionPadding={collisionPadding}
-      side={side}
-      sideOffset={sideOffset}
-    >
-      <MenuPrimitive.Popup
-        data-slot="dropdown-menu-content"
-        className={(state) =>
-          stylex.props(
-            styles.popup,
-            hidden(state.transitionStatus) && styles.popupHidden,
-            customClassName(className),
-          ).className
-        }
-        style={style}
-        {...props}
+}: DropdownMenuContentProps) => {
+  const layer = usePopupLayer();
+  return (
+    <MenuPrimitive.Portal container={container}>
+      <MenuPrimitive.Positioner
+        align={align}
+        alignOffset={alignOffset}
+        anchor={anchor}
+        collisionPadding={collisionPadding}
+        side={side}
+        sideOffset={sideOffset}
+        {...stylex.props(styles.positioner, layer)}
       >
-        {children}
-      </MenuPrimitive.Popup>
-    </MenuPrimitive.Positioner>
-  </MenuPrimitive.Portal>
-);
+        <MenuPrimitive.Popup
+          data-slot="dropdown-menu-content"
+          {...stylex.props(popupStyles.surface, popupStyles.menuShape, styles.content, style)}
+          {...props}
+        >
+          {children}
+        </MenuPrimitive.Popup>
+      </MenuPrimitive.Positioner>
+    </MenuPrimitive.Portal>
+  );
+};
 
-const DropdownMenuItem = ({
-  className,
-  style,
-  inset,
-  variant = "default",
-  ...props
-}: Omit<React.ComponentProps<typeof MenuPrimitive.Item>, "className"> & {
-  className?: string;
+export type DropdownMenuItemProps = Omit<MenuPrimitive.Item.Props, "className" | "style"> & {
+  /** Consumer overrides. StyleX styles, never a className string. */
+  style?: StyleXStyles;
+  /** Extra start padding, for a row in line with one that has an indicator. */
   inset?: boolean;
   variant?: "default" | "destructive";
-}) => (
+};
+
+const DropdownMenuItem = ({
+  style,
+  inset = false,
+  variant = "default",
+  ...props
+}: DropdownMenuItemProps) => (
   <MenuPrimitive.Item
-    data-slot="dropdown-menu-item"
     data-inset={inset ? "" : undefined}
+    data-slot="dropdown-menu-item"
     data-variant={variant}
-    className={(state) =>
-      stylex.props(
-        styles.item,
-        inset && styles.itemInset,
-        variant === "destructive" && styles.itemDestructive,
-        state.highlighted &&
-          (variant === "destructive" ? styles.itemDestructiveHighlighted : styles.itemHighlighted),
-        state.disabled && styles.itemDisabled,
-        customClassName(className),
-      ).className
-    }
-    style={style}
+    {...stylex.props(
+      popupStyles.option,
+      variant === "destructive" && styles.destructive,
+      inset && styles.inset,
+      style,
+    )}
     {...props}
   />
 );
 
+export type DropdownMenuCheckboxItemProps = Omit<
+  MenuPrimitive.CheckboxItem.Props,
+  "className" | "style"
+> & {
+  /** Consumer overrides. StyleX styles, never a className string. */
+  style?: StyleXStyles;
+  /** The checked mark; a lucide `CheckIcon` at 14 px by default. */
+  indicatorIcon?: React.ReactNode;
+};
+
 const DropdownMenuCheckboxItem = ({
-  className,
   style,
+  indicatorIcon,
   children,
   ...props
-}: Omit<React.ComponentProps<typeof MenuPrimitive.CheckboxItem>, "className"> & {
-  className?: string;
-}) => {
-  const indicator = stylex.props(styles.indicatorWrap);
-  const icon = stylex.props(styles.icon);
-  return (
-    <MenuPrimitive.CheckboxItem
-      data-slot="dropdown-menu-checkbox-item"
-      className={(state) =>
-        stylex.props(
-          styles.item,
-          styles.itemIndented,
-          state.highlighted && styles.itemHighlighted,
-          state.disabled && styles.itemDisabled,
-          customClassName(className),
-        ).className
-      }
-      style={style}
-      {...props}
-    >
-      <span className={indicator.className} style={indicator.style}>
-        <MenuPrimitive.CheckboxItemIndicator>
-          <CheckIcon className={icon.className} style={icon.style} />
-        </MenuPrimitive.CheckboxItemIndicator>
-      </span>
-      {children}
-    </MenuPrimitive.CheckboxItem>
-  );
+}: DropdownMenuCheckboxItemProps) => (
+  <MenuPrimitive.CheckboxItem
+    data-slot="dropdown-menu-checkbox-item"
+    {...stylex.props(popupStyles.option, styles.withIndicator, style)}
+    {...props}
+  >
+    <span data-slot="dropdown-menu-checkbox-item-indicator" {...stylex.props(styles.indicator)}>
+      <MenuPrimitive.CheckboxItemIndicator>
+        {indicatorIcon ?? <CheckIcon aria-hidden="true" size={14} {...stylex.props(styles.icon)} />}
+      </MenuPrimitive.CheckboxItemIndicator>
+    </span>
+    {children}
+  </MenuPrimitive.CheckboxItem>
+);
+
+export type DropdownMenuRadioItemProps = Omit<
+  MenuPrimitive.RadioItem.Props,
+  "className" | "style"
+> & {
+  /** Consumer overrides. StyleX styles, never a className string. */
+  style?: StyleXStyles;
+  /** The selected mark; a filled dot by default. */
+  indicatorIcon?: React.ReactNode;
 };
 
 const DropdownMenuRadioItem = ({
-  className,
   style,
+  indicatorIcon,
   children,
   ...props
-}: Omit<React.ComponentProps<typeof MenuPrimitive.RadioItem>, "className"> & {
-  className?: string;
-}) => {
-  const indicator = stylex.props(styles.indicatorWrap);
-  return (
-    <MenuPrimitive.RadioItem
-      data-slot="dropdown-menu-radio-item"
-      className={(state) =>
-        stylex.props(
-          styles.item,
-          styles.itemIndented,
-          state.highlighted && styles.itemHighlighted,
-          state.disabled && styles.itemDisabled,
-          customClassName(className),
-        ).className
-      }
-      style={style}
-      {...props}
-    >
-      <span className={indicator.className} style={indicator.style}>
-        <MenuPrimitive.RadioItemIndicator>
-          <CircleIcon {...stylex.props(styles.radioDot)} />
-        </MenuPrimitive.RadioItemIndicator>
-      </span>
-      {children}
-    </MenuPrimitive.RadioItem>
-  );
+}: DropdownMenuRadioItemProps) => (
+  <MenuPrimitive.RadioItem
+    data-slot="dropdown-menu-radio-item"
+    {...stylex.props(popupStyles.option, styles.withIndicator, style)}
+    {...props}
+  >
+    <span data-slot="dropdown-menu-radio-item-indicator" {...stylex.props(styles.indicator)}>
+      <MenuPrimitive.RadioItemIndicator>
+        {indicatorIcon ?? (
+          <CircleIcon
+            aria-hidden="true"
+            fill="currentColor"
+            size={8}
+            strokeWidth={0}
+            {...stylex.props(styles.icon)}
+          />
+        )}
+      </MenuPrimitive.RadioItemIndicator>
+    </span>
+    {children}
+  </MenuPrimitive.RadioItem>
+);
+
+export type DropdownMenuLabelProps = Omit<React.ComponentProps<"div">, "className" | "style"> & {
+  style?: StyleXStyles;
+  inset?: boolean;
 };
 
-const DropdownMenuLabel = ({
-  className,
-  style,
-  inset,
-  ...props
-}: Omit<React.ComponentProps<"div">, "style"> & { inset?: boolean; style?: StyleXStyles }) => (
-  <div
-    data-slot="dropdown-menu-label"
-    data-inset={inset ? "" : undefined}
-    {...stylex.props(styles.label, inset && styles.labelInset, customClassName(className), style)}
-    {...props}
-  />
-);
+const DropdownMenuLabel = ({ style, inset = false, ...props }: DropdownMenuLabelProps) => {
+  const inGroup = React.useContext(InGroupContext);
+  const labelProps = {
+    "data-inset": inset ? "" : undefined,
+    "data-slot": "dropdown-menu-label",
+    ...stylex.props(popupStyles.optionLabel, inset && styles.inset, style),
+    ...props,
+  };
+  return inGroup ? <MenuPrimitive.GroupLabel {...labelProps} /> : <div {...labelProps} />;
+};
 
-const DropdownMenuSeparator = ({
-  className,
-  style,
-  ...props
-}: Omit<React.ComponentProps<typeof MenuPrimitive.Separator>, "className" | "style"> & {
-  className?: string;
+export type DropdownMenuSeparatorProps = Omit<
+  MenuPrimitive.Separator.Props,
+  "className" | "style"
+> & {
   style?: StyleXStyles;
-}) => (
+};
+
+const DropdownMenuSeparator = ({ style, ...props }: DropdownMenuSeparatorProps) => (
   <MenuPrimitive.Separator
     data-slot="dropdown-menu-separator"
-    {...stylex.props(styles.separator, customClassName(className), style)}
+    {...stylex.props(popupStyles.separator, style)}
     {...props}
   />
 );
 
-const DropdownMenuShortcut = ({
-  className,
-  style,
-  ...props
-}: Omit<React.ComponentProps<"span">, "style"> & { style?: StyleXStyles }) => (
-  <span
-    data-slot="dropdown-menu-shortcut"
-    {...stylex.props(styles.shortcut, customClassName(className), style)}
-    {...props}
-  />
+export type DropdownMenuShortcutProps = Omit<
+  React.ComponentProps<"span">,
+  "className" | "style"
+> & {
+  style?: StyleXStyles;
+};
+
+const DropdownMenuShortcut = ({ style, ...props }: DropdownMenuShortcutProps) => (
+  <span data-slot="dropdown-menu-shortcut" {...stylex.props(styles.shortcut, style)} {...props} />
 );
+
+export type DropdownMenuSubTriggerProps = Omit<
+  MenuPrimitive.SubmenuTrigger.Props,
+  "className" | "style"
+> & {
+  style?: StyleXStyles;
+  inset?: boolean;
+  /** The submenu chevron; a lucide `ChevronRightIcon` at 14 px by default. */
+  submenuIcon?: React.ReactNode;
+};
 
 const DropdownMenuSubTrigger = ({
-  className,
   style,
-  inset,
+  inset = false,
+  submenuIcon,
   children,
   ...props
-}: Omit<React.ComponentProps<typeof MenuPrimitive.SubmenuTrigger>, "className"> & {
-  className?: string;
-  inset?: boolean;
-}) => {
-  const icon = stylex.props(styles.icon);
-  return (
-    <MenuPrimitive.SubmenuTrigger
-      data-slot="dropdown-menu-sub-trigger"
-      data-inset={inset ? "" : undefined}
-      className={(state) =>
-        stylex.props(
-          styles.item,
-          inset && styles.itemInset,
-          state.highlighted && styles.itemHighlighted,
-          customClassName(className),
-        ).className
-      }
-      style={style}
-      {...props}
-    >
-      {children}
-      <ChevronRightIcon
-        className={icon.className}
-        style={{ ...icon.style, marginInlineStart: "auto" }}
-      />
-    </MenuPrimitive.SubmenuTrigger>
-  );
+}: DropdownMenuSubTriggerProps) => (
+  <MenuPrimitive.SubmenuTrigger
+    data-inset={inset ? "" : undefined}
+    data-slot="dropdown-menu-sub-trigger"
+    {...stylex.props(popupStyles.option, styles.subTriggerOpen, inset && styles.inset, style)}
+    {...props}
+  >
+    {children}
+    {submenuIcon ?? (
+      <ChevronRightIcon aria-hidden="true" size={14} {...stylex.props(styles.subTriggerIcon)} />
+    )}
+  </MenuPrimitive.SubmenuTrigger>
+);
+
+export type DropdownMenuSubContentProps = Omit<MenuPrimitive.Popup.Props, "className" | "style"> & {
+  style?: StyleXStyles;
+  /** Where the portal mounts; pass an element to keep a scoped theme's tokens. */
+  container?: MenuPrimitive.Portal.Props["container"];
 };
 
 const DropdownMenuSubContent = ({
-  className,
   style,
+  container,
+  children,
   ...props
-}: Omit<React.ComponentProps<typeof MenuPrimitive.Popup>, "className"> & {
-  className?: string;
-}) => (
-  <MenuPrimitive.Portal>
-    <MenuPrimitive.Positioner>
-      <MenuPrimitive.Popup
-        data-slot="dropdown-menu-sub-content"
-        className={(state) =>
-          stylex.props(
-            styles.popup,
-            hidden(state.transitionStatus) && styles.popupHidden,
-            customClassName(className),
-          ).className
-        }
-        style={style}
-        {...props}
-      />
-    </MenuPrimitive.Positioner>
-  </MenuPrimitive.Portal>
-);
+}: DropdownMenuSubContentProps) => {
+  const layer = usePopupLayer();
+  return (
+    <MenuPrimitive.Portal container={container}>
+      <MenuPrimitive.Positioner {...stylex.props(styles.positioner, layer)}>
+        <MenuPrimitive.Popup
+          data-slot="dropdown-menu-sub-content"
+          {...stylex.props(popupStyles.surface, popupStyles.menuShape, styles.content, style)}
+          {...props}
+        >
+          <InGroupContext.Provider value={false}>{children}</InGroupContext.Provider>
+        </MenuPrimitive.Popup>
+      </MenuPrimitive.Positioner>
+    </MenuPrimitive.Portal>
+  );
+};
 
 export {
   DropdownMenu,

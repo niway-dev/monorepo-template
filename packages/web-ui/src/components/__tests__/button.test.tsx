@@ -1,6 +1,11 @@
+import * as stylex from "@stylexjs/stylex";
 import { render, screen, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { Button } from "../ui/button";
+
+const overrides = stylex.create({
+  wide: { width: "100%" },
+});
 
 describe("Button", () => {
   it("renders its children as an accessible button", () => {
@@ -38,10 +43,17 @@ describe("Button", () => {
     expect(largeClass).not.toBe(smallClass);
   });
 
-  it("keeps a consumer className alongside its own styles", () => {
-    render(<Button className="w-full">Wide</Button>);
-    const button = screen.getByRole("button", { name: "Wide" });
-    expect(button).toHaveClass("w-full");
-    expect(button.getAttribute("class")).not.toBe("w-full");
+  it("adds a consumer `style` override to its own styles", () => {
+    const plain = render(<Button>A</Button>);
+    const plainClasses = within(plain.container).getByRole("button").className.split(" ");
+    const wide = render(<Button style={overrides.wide}>B</Button>);
+    const wideClasses = within(wide.container).getByRole("button").className.split(" ");
+    expect(wideClasses).toEqual(expect.arrayContaining(plainClasses));
+    expect(wideClasses.length).toBeGreaterThan(plainClasses.length);
+  });
+
+  it("can render a link that stays a link", () => {
+    render(<Button render={<a href="/docs">Docs</a>} />);
+    expect(screen.getByRole("link", { name: "Docs" })).toHaveAttribute("href", "/docs");
   });
 });

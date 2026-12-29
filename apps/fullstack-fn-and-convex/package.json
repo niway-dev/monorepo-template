@@ -11,7 +11,7 @@
     "deploy": "varlock-wrangler deploy"
   },
   "dependencies": {
-    "@base-ui/react": "^1.0.0",
+    "@base-ui/react": "catalog:",
     "@convex-dev/react-query": "catalog:",
     "@monorepo-template/application": "workspace:*",
     "@monorepo-template/convex-api": "workspace:*",
@@ -28,10 +28,9 @@
     "@varlock/cloudflare-integration": "catalog:",
     "better-auth": "catalog:",
     "convex": "catalog:",
-    "lucide-react": "^0.525.0",
+    "lucide-react": "catalog:",
     "react": "19.2.3",
     "react-dom": "19.2.3",
-    "sonner": "^2.0.3",
     "varlock": "catalog:",
     "zod": "catalog:"
   },

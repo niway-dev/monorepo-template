@@ -121,7 +121,7 @@ monorepo-template/
 │   ├── infra-db/          # Drizzle schemas, repositories, mappers
 │   ├── infra-auth/        # Better Auth configuration
 │   ├── infra-cloudflare/  # Worker-to-Worker proxy + Service Binding fetch (client-server)
-│   ├── web-ui/            # Shared React UI components (shadcn-cssinjs on StyleX)
+│   ├── web-ui/            # Shared React UI components (@niway registry on StyleX)
 │   ├── i18n/              # Message catalogs + React provider + non-React core
 │   ├── convex-api/        # Convex functions for the web app
 │   ├── convex-auth-api/   # Convex functions + Better Auth in Convex, for mobile-convex
@@ -206,23 +206,23 @@ The Todo CRUD example demonstrates this architecture end-to-end:
 
 ## Tech Stack
 
-| Layer         | Technology                                                |
-| ------------- | --------------------------------------------------------- |
-| Runtime       | Bun                                                       |
-| Language      | TypeScript                                                |
-| Monorepo      | Turborepo + Bun Workspaces                                |
-| Frontend      | TanStack Start, React, TanStack Router                    |
-| Backend       | Elysia (Eden) or Hono (oRPC), or serverFns                |
-| Realtime      | Convex (optional pattern)                                 |
-| Mobile        | Expo (React Native)                                       |
-| Database      | Neon PostgreSQL, Drizzle ORM                              |
-| Auth          | Better Auth                                               |
-| UI Components | shadcn-cssinjs (shadcn/ui on StyleX + Base UI)            |
-| Styling       | StyleX, Niway design tokens (`@monorepo-template/tokens`) |
-| Linting       | oxlint                                                    |
-| Formatting    | oxfmt                                                     |
-| Deployment    | Cloudflare Workers (Wrangler)                             |
-| Documentation | Astro Starlight                                           |
+| Layer         | Technology                                                 |
+| ------------- | ---------------------------------------------------------- |
+| Runtime       | Bun                                                        |
+| Language      | TypeScript                                                 |
+| Monorepo      | Turborepo + Bun Workspaces                                 |
+| Frontend      | TanStack Start, React, TanStack Router                     |
+| Backend       | Elysia (Eden) or Hono (oRPC), or serverFns                 |
+| Realtime      | Convex (optional pattern)                                  |
+| Mobile        | Expo (React Native)                                        |
+| Database      | Neon PostgreSQL, Drizzle ORM                               |
+| Auth          | Better Auth                                                |
+| UI Components | [@niway](https://ui.niway.dev) registry (StyleX + Base UI) |
+| Styling       | StyleX, Niway design tokens (`@monorepo-template/tokens`)  |
+| Linting       | oxlint                                                     |
+| Formatting    | oxfmt                                                      |
+| Deployment    | Cloudflare Workers (Wrangler)                              |
+| Documentation | Astro Starlight                                            |
 
 ## Deployment
 

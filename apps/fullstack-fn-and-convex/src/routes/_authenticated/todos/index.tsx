@@ -1,5 +1,4 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { toast } from "sonner";
 import * as stylex from "@stylexjs/stylex";
 import { tokens } from "@monorepo-template/tokens/tokens.stylex";
 import {
@@ -29,6 +28,7 @@ import {
   TableHead,
   TableHeader,
   TableRow,
+  toast,
 } from "@monorepo-template/web-ui";
 import { Plus, Trash2, ChevronLeft, ChevronRight, Tag, Pencil } from "lucide-react";
 import { useState } from "react";
@@ -92,17 +92,20 @@ const styles = stylex.create({
     marginBottom: tokens.space6,
   },
   padded4: {
-    padding: tokens.space4,
+    paddingBlock: tokens.space4,
+    paddingInline: tokens.space4,
   },
   emptyState: {
-    padding: tokens.space8,
+    paddingBlock: tokens.space8,
+    paddingInline: tokens.space8,
     textAlign: "center",
   },
   skeletonList: {
     display: "flex",
     flexDirection: "column",
     gap: tokens.space4,
-    padding: tokens.space4,
+    paddingBlock: tokens.space4,
+    paddingInline: tokens.space4,
   },
   addForm: {
     display: "flex",
@@ -375,8 +378,8 @@ function PostgresTodosColumn() {
     <div>
       <h2 {...stylex.props(styles.columnTitle)}>PostgreSQL Todos</h2>
 
-      <Card {...stylex.props(styles.cardMb4)}>
-        <CardContent {...stylex.props(styles.padded4)}>
+      <Card style={styles.cardMb4}>
+        <CardContent style={styles.padded4}>
           <form onSubmit={handleCreate} {...stylex.props(styles.addForm)}>
             <div {...stylex.props(styles.grow)}>
               <Input
@@ -390,7 +393,7 @@ function PostgresTodosColumn() {
                 categories={categories}
                 value={newCategoryId}
                 onValueChange={(val) => setNewCategoryId(val)}
-                className={stylex.props(styles.selectNarrow).className}
+                style={styles.selectNarrow}
               />
             )}
             <Button type="submit" disabled={createTodo.isPending || !newTitle.trim()}>
@@ -403,24 +406,24 @@ function PostgresTodosColumn() {
 
       {isPending ? (
         <Card>
-          <CardContent {...stylex.props(styles.skeletonList)}>
+          <CardContent style={styles.skeletonList}>
             {Array.from({ length: 3 }).map((_, i) => (
               <div key={`skeleton-${i}`} {...stylex.props(styles.skeletonRow)}>
-                <Skeleton {...stylex.props(styles.skeletonDot)} />
-                <Skeleton {...stylex.props(styles.skeletonLine)} />
+                <Skeleton style={styles.skeletonDot} />
+                <Skeleton style={styles.skeletonLine} />
               </div>
             ))}
           </CardContent>
         </Card>
       ) : error ? (
         <Card>
-          <CardContent {...stylex.props(styles.emptyState)}>
+          <CardContent style={styles.emptyState}>
             <p {...stylex.props(styles.errorText)}>Failed to load todos</p>
           </CardContent>
         </Card>
       ) : todos.length === 0 ? (
         <Card>
-          <CardContent {...stylex.props(styles.emptyState)}>
+          <CardContent style={styles.emptyState}>
             <p {...stylex.props(styles.muted)}>No todos yet. Create one above!</p>
           </CardContent>
         </Card>
@@ -429,10 +432,10 @@ function PostgresTodosColumn() {
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead {...stylex.props(styles.colCheck)} />
+                <TableHead style={styles.colCheck} />
                 <TableHead>Title</TableHead>
-                <TableHead {...stylex.props(styles.colCategory)}>Category</TableHead>
-                <TableHead {...stylex.props(styles.colActions)}>Actions</TableHead>
+                <TableHead style={styles.colCategory}>Category</TableHead>
+                <TableHead style={styles.colActions}>Actions</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -455,12 +458,12 @@ function PostgresTodosColumn() {
                     </TableCell>
                     <TableCell>
                       {catName && (
-                        <Badge variant="outline" {...stylex.props(styles.badgeText)}>
+                        <Badge variant="outline" style={styles.badgeText}>
                           {catName}
                         </Badge>
                       )}
                     </TableCell>
-                    <TableCell {...stylex.props(styles.alignRight)}>
+                    <TableCell style={styles.alignRight}>
                       <div {...stylex.props(styles.actionsRight)}>
                         <Button
                           variant="ghost"
@@ -556,7 +559,7 @@ function PostgresTodosColumn() {
                       prev ? { ...prev, categoryId: val === NO_CATEGORY ? null : val } : null,
                     )
                   }
-                  className={stylex.props(styles.fullWidth).className}
+                  style={styles.fullWidth}
                 />
               </div>
               <DialogFooter>
@@ -614,8 +617,8 @@ function ConvexTodosColumn() {
     <div>
       <h2 {...stylex.props(styles.columnTitle)}>Convex Todos (Real-time)</h2>
 
-      <Card {...stylex.props(styles.cardMb4)}>
-        <CardContent {...stylex.props(styles.padded4)}>
+      <Card style={styles.cardMb4}>
+        <CardContent style={styles.padded4}>
           <form onSubmit={handleCreate} {...stylex.props(styles.addForm)}>
             <div {...stylex.props(styles.grow)}>
               <Input
@@ -634,24 +637,24 @@ function ConvexTodosColumn() {
 
       {isPending ? (
         <Card>
-          <CardContent {...stylex.props(styles.skeletonList)}>
+          <CardContent style={styles.skeletonList}>
             {Array.from({ length: 3 }).map((_, i) => (
               <div key={`skeleton-${i}`} {...stylex.props(styles.skeletonRow)}>
-                <Skeleton {...stylex.props(styles.skeletonDot)} />
-                <Skeleton {...stylex.props(styles.skeletonLine)} />
+                <Skeleton style={styles.skeletonDot} />
+                <Skeleton style={styles.skeletonLine} />
               </div>
             ))}
           </CardContent>
         </Card>
       ) : error ? (
         <Card>
-          <CardContent {...stylex.props(styles.emptyState)}>
+          <CardContent style={styles.emptyState}>
             <p {...stylex.props(styles.errorText)}>Failed to load convex todos</p>
           </CardContent>
         </Card>
       ) : !todos || todos.length === 0 ? (
         <Card>
-          <CardContent {...stylex.props(styles.emptyState)}>
+          <CardContent style={styles.emptyState}>
             <p {...stylex.props(styles.muted)}>No convex todos yet. Create one above!</p>
           </CardContent>
         </Card>
@@ -660,9 +663,9 @@ function ConvexTodosColumn() {
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead {...stylex.props(styles.colCheck)} />
+                <TableHead style={styles.colCheck} />
                 <TableHead>Title</TableHead>
-                <TableHead {...stylex.props(styles.colActionsNarrow)}>Actions</TableHead>
+                <TableHead style={styles.colActionsNarrow}>Actions</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -679,7 +682,7 @@ function ConvexTodosColumn() {
                       {todo.title}
                     </span>
                   </TableCell>
-                  <TableCell {...stylex.props(styles.alignRight)}>
+                  <TableCell style={styles.alignRight}>
                     <Button variant="ghost" size="sm" onClick={() => handleDelete(todo._id)}>
                       <Trash2 {...stylex.props(styles.icon, styles.iconDanger)} />
                     </Button>
@@ -728,8 +731,8 @@ function CategoriesSection() {
   };
 
   return (
-    <Card {...stylex.props(styles.cardMb6)}>
-      <CardContent {...stylex.props(styles.padded4)}>
+    <Card style={styles.cardMb6}>
+      <CardContent style={styles.padded4}>
         <div {...stylex.props(styles.cardHeaderRow)}>
           <div {...stylex.props(styles.rowCenter)}>
             <Tag {...stylex.props(styles.icon, styles.iconMuted)} />
@@ -762,7 +765,7 @@ function CategoriesSection() {
                     value={type}
                     onValueChange={(val) => setType(val as "general" | "user-personal")}
                   >
-                    <SelectTrigger {...stylex.props(styles.fullWidth)}>
+                    <SelectTrigger style={styles.fullWidth}>
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
@@ -783,9 +786,9 @@ function CategoriesSection() {
 
         {isPending ? (
           <div {...stylex.props(styles.gap2)}>
-            <Skeleton {...stylex.props(styles.pillSkeleton)} />
-            <Skeleton {...stylex.props(styles.pillSkeleton)} />
-            <Skeleton {...stylex.props(styles.pillSkeleton)} />
+            <Skeleton style={styles.pillSkeleton} />
+            <Skeleton style={styles.pillSkeleton} />
+            <Skeleton style={styles.pillSkeleton} />
           </div>
         ) : !categories || categories.length === 0 ? (
           <p {...stylex.props(styles.smallMuted)}>No categories yet.</p>
@@ -795,7 +798,7 @@ function CategoriesSection() {
               <Badge
                 key={cat._id}
                 variant={cat.type === "general" ? "default" : "secondary"}
-                {...stylex.props(styles.badgeGap)}
+                style={styles.badgeGap}
               >
                 {cat.name}
                 <button
@@ -823,12 +826,12 @@ function CategorySelect({
   categories,
   value,
   onValueChange,
-  className,
+  style,
 }: {
   categories: Category[];
   value: string;
   onValueChange: (val: string) => void;
-  className?: string;
+  style?: stylex.StyleXStyles;
 }) {
   const items: Record<string, string> = { [NO_CATEGORY]: "No category" };
   for (const cat of categories) {
@@ -837,7 +840,7 @@ function CategorySelect({
 
   return (
     <Select value={value} onValueChange={(val) => onValueChange(val as string)} items={items}>
-      <SelectTrigger className={className}>
+      <SelectTrigger style={style}>
         <SelectValue placeholder="Category" />
       </SelectTrigger>
       <SelectContent>

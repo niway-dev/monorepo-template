@@ -1,9 +1,8 @@
 import { useForm } from "@tanstack/react-form";
 import { useNavigate } from "@tanstack/react-router";
 import * as stylex from "@stylexjs/stylex";
-import { toast } from "sonner";
 import z from "zod";
-import { Button, Field, FieldError, FieldLabel, Input } from "@monorepo-template/web-ui";
+import { Button, Field, FieldError, FieldLabel, Input, toast } from "@monorepo-template/web-ui";
 import { tokens } from "@monorepo-template/tokens/tokens.stylex";
 import { authClient } from "@/lib/auth/auth-client";
 

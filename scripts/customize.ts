@@ -634,7 +634,7 @@ const PACKAGE_PURPOSE: Record<string, string> = {
   "infra-cloudflare": "Service Binding fetch + proxy handler",
   "convex-api": "Convex functions for the web app",
   "convex-auth-api": "Convex functions + Better Auth hosted in Convex, for the mobile app",
-  "web-ui": "Shared React UI (shadcn-cssinjs on StyleX); exports its built `dist/`",
+  "web-ui": "Shared React UI: @niway registry components (StyleX), exported as source",
   i18n: "Message catalogs, a React provider and a non-React `core` export for email and push copy",
   tokens: "Design tokens: one TypeScript source that generates the stylesheets",
   config: "Shared tsconfig",

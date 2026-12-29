@@ -1,26 +1,45 @@
 "use client";
 
-import { useRender } from "@base-ui/react";
-import type { StyleXStyles } from "@stylexjs/stylex";
+/*
+ * The registry has no sidebar, so this one stays in the template. It is derived
+ * from shadcn/ui and shadcn-labs/shadcn-cssinjs (see ../../../NOTICE) and follows
+ * the registry's convention: overrides go through `style` (StyleX), not
+ * `className`.
+ */
+
+import { useRender } from "@base-ui/react/use-render";
 import * as stylex from "@stylexjs/stylex";
+import type { StyleXStyles } from "@stylexjs/stylex";
 import { PanelLeftIcon } from "lucide-react";
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
+import type * as React from "react";
 
-import { useIsMobile } from "@/hooks/use-mobile";
-import { colors, radius } from "@/lib/tokens.stylex";
-import { customClassName } from "@/lib/utils.stylex";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Separator } from "@/components/ui/separator";
+import { Button, type ButtonProps } from "@monorepo-template/web-ui/components/ui/button";
+import { Input, type InputProps } from "@monorepo-template/web-ui/components/ui/input";
+import { Separator, type SeparatorProps } from "@monorepo-template/web-ui/components/ui/separator";
 import {
   Sheet,
   SheetContent,
   SheetDescription,
   SheetHeader,
   SheetTitle,
-} from "@/components/ui/sheet";
-import { Skeleton } from "@/components/ui/skeleton";
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
+} from "@monorepo-template/web-ui/components/ui/sheet";
+import { Skeleton } from "@monorepo-template/web-ui/components/ui/skeleton";
+import {
+  Tooltip,
+  TooltipContent,
+  type TooltipContentProps,
+  TooltipProvider,
+  TooltipTrigger,
+} from "@monorepo-template/web-ui/components/ui/tooltip";
+import { useIsMobile } from "@monorepo-template/web-ui/hooks/use-mobile";
+import { colors, radius, typography } from "@monorepo-template/web-ui/lib/tokens.stylex";
+
+const SIDEBAR_COOKIE_NAME = "sidebar_state";
+const SIDEBAR_COOKIE_MAX_AGE = 60 * 60 * 24 * 7;
+const SIDEBAR_WIDTH = "16rem";
+const SIDEBAR_WIDTH_ICON = "3rem";
+const SIDEBAR_KEYBOARD_SHORTCUT = "b";
 
 const s = stylex.create({
   container: {
@@ -66,14 +85,14 @@ const s = stylex.create({
   groupLabel: {
     alignItems: "center",
     borderRadius: radius.md,
-    color: `color-mix(in oklab, ${colors.sidebarForeground} 70%, transparent)`,
+    color: `color-mix(in oklab, ${colors.foreground} 70%, transparent)`,
     display: "flex",
     flexShrink: 0,
     fontSize: "0.75rem",
     fontWeight: 500,
     height: "2rem",
     outline: "none",
-    boxShadow: { ":focus-visible": `0 0 0 2px ${colors.sidebarRing}`, default: "none" },
+    boxShadow: { ":focus-visible": `0 0 0 2px ${colors.ring}`, default: "none" },
     paddingInline: "0.5rem",
   },
   header: {
@@ -83,10 +102,11 @@ const s = stylex.create({
     padding: "0.5rem",
   },
   inner: {
-    backgroundColor: colors.sidebar,
-    color: colors.sidebarForeground,
+    backgroundColor: colors.muted,
+    color: colors.foreground,
     display: "flex",
     flexDirection: "column",
+    fontFamily: typography.fontSans,
     height: "100%",
     width: "100%",
   },
@@ -111,16 +131,16 @@ const s = stylex.create({
   menuAction: {
     alignItems: "center",
     aspectRatio: "1",
-    backgroundColor: { ":hover": colors.sidebarAccent, default: "transparent" },
+    backgroundColor: { ":hover": colors.accent, default: "transparent" },
     borderRadius: radius.md,
     borderWidth: 0,
-    color: colors.sidebarForeground,
+    color: colors.foreground,
     cursor: "pointer",
     display: "flex",
     insetInlineEnd: "0.25rem",
     justifyContent: "center",
     outline: "none",
-    boxShadow: { ":focus-visible": `0 0 0 2px ${colors.sidebarRing}`, default: "none" },
+    boxShadow: { ":focus-visible": `0 0 0 2px ${colors.ring}`, default: "none" },
     padding: 0,
     position: "absolute",
     top: "0.375rem",
@@ -129,7 +149,7 @@ const s = stylex.create({
   menuBadge: {
     alignItems: "center",
     borderRadius: radius.md,
-    color: colors.sidebarForeground,
+    color: colors.foreground,
     display: "flex",
     fontSize: "0.75rem",
     fontVariantNumeric: "tabular-nums",
@@ -146,12 +166,12 @@ const s = stylex.create({
   },
   menuButton: {
     alignItems: "center",
-    backgroundColor: { ":hover": colors.sidebarAccent, default: "transparent" },
+    backgroundColor: { ":hover": colors.accent, default: "transparent" },
     borderRadius: radius.md,
     borderWidth: 0,
     color: {
-      ":hover": colors.sidebarAccentForeground,
-      default: colors.sidebarForeground,
+      ":hover": colors.accentForeground,
+      default: colors.foreground,
     },
     cursor: "pointer",
     display: "flex",
@@ -159,7 +179,7 @@ const s = stylex.create({
     fontWeight: 400,
     gap: "0.5rem",
     outline: "none",
-    boxShadow: { ":focus-visible": `0 0 0 2px ${colors.sidebarRing}`, default: "none" },
+    boxShadow: { ":focus-visible": `0 0 0 2px ${colors.ring}`, default: "none" },
     overflow: "hidden",
     padding: "0.5rem",
     textAlign: "start",
@@ -167,8 +187,8 @@ const s = stylex.create({
     width: "100%",
   },
   menuButtonActive: {
-    backgroundColor: colors.sidebarAccent,
-    color: colors.sidebarAccentForeground,
+    backgroundColor: colors.accent,
+    color: colors.accentForeground,
     fontWeight: 500,
   },
   menuButtonLg: { height: "3rem" },
@@ -185,7 +205,7 @@ const s = stylex.create({
     paddingInline: "0.5rem",
   },
   menuSub: {
-    borderInlineStartColor: colors.sidebarBorder,
+    borderInlineStartColor: colors.border,
     borderInlineStartStyle: "solid",
     borderInlineStartWidth: "1px",
     display: "flex",
@@ -200,11 +220,11 @@ const s = stylex.create({
   },
   menuSubButton: {
     alignItems: "center",
-    backgroundColor: { ":hover": colors.sidebarAccent, default: "transparent" },
+    backgroundColor: { ":hover": colors.accent, default: "transparent" },
     borderRadius: radius.md,
     color: {
-      ":hover": colors.sidebarAccentForeground,
-      default: colors.sidebarForeground,
+      ":hover": colors.accentForeground,
+      default: colors.foreground,
     },
     cursor: "pointer",
     display: "flex",
@@ -212,22 +232,27 @@ const s = stylex.create({
     height: "1.75rem",
     minWidth: 0,
     outline: "none",
-    boxShadow: { ":focus-visible": `0 0 0 2px ${colors.sidebarRing}`, default: "none" },
+    boxShadow: { ":focus-visible": `0 0 0 2px ${colors.ring}`, default: "none" },
     overflow: "hidden",
     paddingInline: "0.5rem",
     textDecorationLine: "none",
     transition: "background-color 0.1s ease, color 0.1s ease",
   },
   menuSubButtonActive: {
-    backgroundColor: colors.sidebarAccent,
-    color: colors.sidebarAccentForeground,
+    backgroundColor: colors.accent,
+    color: colors.accentForeground,
   },
   menuSubItem: {
     position: "relative",
   },
   mobileContent: {
+    "--sidebar-width": SIDEBAR_WIDTH,
+    gap: 0,
     padding: 0,
     width: "var(--sidebar-width)",
+  },
+  mobileInner: {
+    backgroundColor: "transparent",
   },
   mobileHeader: {
     display: "none",
@@ -242,7 +267,7 @@ const s = stylex.create({
     zIndex: 20,
   },
   separator: {
-    backgroundColor: colors.sidebarBorder,
+    backgroundColor: colors.border,
     marginInline: "0.5rem",
     width: "auto",
   },
@@ -252,7 +277,7 @@ const s = stylex.create({
     width: "100%",
   },
   skeletonIcon: {
-    borderRadius: "calc(var(--radius) - 2px)",
+    borderRadius: radius.md,
     height: "1rem",
     width: "1rem",
   },
@@ -260,18 +285,33 @@ const s = stylex.create({
     flex: 1,
     height: "1rem",
   },
+  skeletonWidth: (maxWidth: string) => ({
+    maxWidth,
+  }),
+  widthFull: { width: "var(--sidebar-width)" },
+  widthIcon: { width: "var(--sidebar-width-icon)" },
+  widthNone: { width: 0 },
+  left: { left: 0 },
+  right: { right: 0 },
+  // An off-canvas panel keeps its full width and moves out by that width.
+  offcanvasLeft: { left: "calc(var(--sidebar-width) * -1)" },
+  offcanvasRight: { right: "calc(var(--sidebar-width) * -1)" },
   wrapper: {
+    "--sidebar-width": SIDEBAR_WIDTH,
+    "--sidebar-width-icon": SIDEBAR_WIDTH_ICON,
     display: "flex",
     minHeight: "100svh",
     width: "100%",
   },
 });
 
-const SIDEBAR_COOKIE_NAME = "sidebar_state";
-const SIDEBAR_COOKIE_MAX_AGE = 60 * 60 * 24 * 7;
-const SIDEBAR_WIDTH = "16rem";
-const SIDEBAR_WIDTH_ICON = "3rem";
-const SIDEBAR_KEYBOARD_SHORTCUT = "b";
+type ElementProps<T extends React.ElementType> = Omit<
+  React.ComponentProps<T>,
+  "className" | "style"
+> & {
+  /** Consumer overrides. StyleX styles, never a className string. */
+  style?: StyleXStyles;
+};
 
 interface SidebarContextProps {
   state: "expanded" | "collapsed";
@@ -297,11 +337,10 @@ const SidebarProvider = ({
   defaultOpen = true,
   open: openProp,
   onOpenChange: setOpenProp,
-  className,
   style,
   children,
   ...props
-}: React.ComponentProps<"div"> & {
+}: ElementProps<"div"> & {
   defaultOpen?: boolean;
   open?: boolean;
   onOpenChange?: (open: boolean) => void;
@@ -358,19 +397,7 @@ const SidebarProvider = ({
   return (
     <SidebarContext.Provider value={contextValue}>
       <TooltipProvider delay={0}>
-        <div
-          data-slot="sidebar-wrapper"
-          {...stylex.props(
-            s.wrapper,
-            customClassName(className),
-            {
-              "--sidebar-width": SIDEBAR_WIDTH,
-              "--sidebar-width-icon": SIDEBAR_WIDTH_ICON,
-            } as StyleXStyles,
-            style as StyleXStyles,
-          )}
-          {...props}
-        >
+        <div data-slot="sidebar-wrapper" {...stylex.props(s.wrapper, style)} {...props}>
           {children}
         </div>
       </TooltipProvider>
@@ -382,30 +409,19 @@ const Sidebar = ({
   side = "left",
   variant = "sidebar",
   collapsible = "offcanvas",
-  className,
   style,
   children,
   ...props
-}: React.ComponentProps<"div"> & {
+}: ElementProps<"div"> & {
   side?: "left" | "right";
   variant?: "sidebar" | "floating" | "inset";
   collapsible?: "offcanvas" | "icon" | "none";
 }) => {
   const { isMobile, state, openMobile, setOpenMobile } = useSidebar();
-  const inner = stylex.props(s.inner);
 
   if (collapsible === "none") {
     return (
-      <div
-        data-slot="sidebar"
-        {...stylex.props(
-          s.inner,
-          customClassName(className),
-          { width: "var(--sidebar-width)" } as StyleXStyles,
-          style as StyleXStyles,
-        )}
-        {...props}
-      >
+      <div data-slot="sidebar" {...stylex.props(s.inner, s.widthFull, style)} {...props}>
         {children}
       </div>
     );
@@ -415,30 +431,18 @@ const Sidebar = ({
     return (
       <Sheet onOpenChange={setOpenMobile} open={openMobile}>
         <SheetContent
+          {...props}
           data-mobile="true"
           data-sidebar="sidebar"
           data-slot="sidebar"
           side={side}
-          {...props}
-          className={className}
-          style={
-            {
-              ...s.mobileContent,
-              ...style,
-              "--sidebar-width": SIDEBAR_WIDTH,
-            } as React.CSSProperties as StyleXStyles
-          }
+          style={[s.mobileContent, style]}
         >
           <SheetHeader style={s.mobileHeader}>
             <SheetTitle>Sidebar</SheetTitle>
             <SheetDescription>Displays the mobile sidebar.</SheetDescription>
           </SheetHeader>
-          <div
-            className={inner.className}
-            style={{ ...inner.style, backgroundColor: "transparent" }}
-          >
-            {children}
-          </div>
+          <div {...stylex.props(s.inner, s.mobileInner)}>{children}</div>
         </SheetContent>
       </Sheet>
     );
@@ -446,19 +450,9 @@ const Sidebar = ({
 
   const collapsed = state === "collapsed";
   const offcanvas = collapsed && collapsible === "offcanvas";
-
-  let width = "var(--sidebar-width)";
-  if (collapsed && collapsible === "icon") {
-    width = "var(--sidebar-width-icon)";
-  }
-  // The gap reserves layout space; an off-canvas panel reserves none.
-  const gapWidth = offcanvas ? "0" : width;
-  // An off-canvas panel keeps its full width and moves out by that width.
-  const offset: React.CSSProperties = offcanvas
-    ? { [side]: "calc(var(--sidebar-width) * -1)" }
-    : {};
-
-  const gap = stylex.props(s.gap);
+  const width = collapsed && collapsible === "icon" ? s.widthIcon : s.widthFull;
+  const offcanvasPosition = side === "left" ? s.offcanvasLeft : s.offcanvasRight;
+  const dockedPosition = side === "left" ? s.left : s.right;
 
   return (
     <div
@@ -468,27 +462,14 @@ const Sidebar = ({
       data-state={state}
       data-variant={variant}
     >
+      {/* The gap reserves layout space; an off-canvas panel reserves none. */}
+      <div data-slot="sidebar-gap" {...stylex.props(s.gap, offcanvas ? s.widthNone : width)} />
       <div
-        className={gap.className}
-        data-slot="sidebar-gap"
-        style={{ ...gap.style, width: gapWidth }}
-      />
-      <div
-        {...stylex.props(
-          s.container,
-          customClassName(className),
-          { width, [side]: 0, ...offset } as StyleXStyles,
-          style as StyleXStyles,
-        )}
         data-slot="sidebar-container"
+        {...stylex.props(s.container, width, offcanvas ? offcanvasPosition : dockedPosition, style)}
         {...props}
       >
-        <div
-          className={inner.className}
-          data-sidebar="sidebar"
-          data-slot="sidebar-inner"
-          style={inner.style}
-        >
+        <div data-sidebar="sidebar" data-slot="sidebar-inner" {...stylex.props(s.inner)}>
           {children}
         </div>
       </div>
@@ -496,7 +477,7 @@ const Sidebar = ({
   );
 };
 
-const SidebarTrigger = ({ className, onClick, ...props }: React.ComponentProps<typeof Button>) => {
+const SidebarTrigger = ({ onClick, ...props }: ButtonProps) => {
   const { toggleSidebar } = useSidebar();
   return (
     <Button
@@ -508,7 +489,6 @@ const SidebarTrigger = ({ className, onClick, ...props }: React.ComponentProps<t
       }}
       size="icon-sm"
       variant="ghost"
-      className={className}
       {...props}
     >
       <PanelLeftIcon size={16} />
@@ -516,9 +496,8 @@ const SidebarTrigger = ({ className, onClick, ...props }: React.ComponentProps<t
   );
 };
 
-const SidebarRail = (props: React.ComponentProps<"button">) => {
+const SidebarRail = ({ style, ...props }: ElementProps<"button">) => {
   const { toggleSidebar } = useSidebar();
-  const p = stylex.props(s.rail);
   return (
     <button
       aria-label="Toggle Sidebar"
@@ -528,46 +507,29 @@ const SidebarRail = (props: React.ComponentProps<"button">) => {
       tabIndex={-1}
       title="Toggle Sidebar"
       type="button"
-      className={p.className}
-      style={p.style}
+      {...stylex.props(s.rail, style)}
       {...props}
     />
   );
 };
 
-const SidebarInset = ({ className, style, ...props }: React.ComponentProps<"main">) => (
-  <main
-    data-slot="sidebar-inset"
-    {...stylex.props(s.inset, customClassName(className), style as StyleXStyles)}
-    {...props}
-  />
+const SidebarInset = ({ style, ...props }: ElementProps<"main">) => (
+  <main data-slot="sidebar-inset" {...stylex.props(s.inset, style)} {...props} />
 );
 
-const SidebarInput = ({
-  className,
-  style,
-  ...props
-}: Omit<React.ComponentProps<typeof Input>, "style"> & {
-  className?: string;
-  style?: StyleXStyles;
-}) => (
+const SidebarInput = ({ style, ...props }: InputProps) => (
   <Input
     data-sidebar="input"
     data-slot="sidebar-input"
-    {...stylex.props(s.sidebarInput, customClassName(className), style)}
+    style={[s.sidebarInput, style]}
     {...props}
   />
 );
 
 const makeDiv =
   (slot: string, sidebar: string, style: StyleXStyles) =>
-  ({ className, style: styleProp, ...props }: React.ComponentProps<"div">) => (
-    <div
-      data-sidebar={sidebar}
-      data-slot={slot}
-      {...stylex.props(style, customClassName(className), styleProp as StyleXStyles)}
-      {...props}
-    />
+  ({ style: styleProp, ...props }: ElementProps<"div">) => (
+    <div data-sidebar={sidebar} data-slot={slot} {...stylex.props(style, styleProp)} {...props} />
   );
 
 const SidebarHeader = makeDiv("sidebar-header", "header", s.header);
@@ -577,43 +539,34 @@ const SidebarGroup = makeDiv("sidebar-group", "group", s.group);
 const SidebarGroupLabel = makeDiv("sidebar-group-label", "group-label", s.groupLabel);
 const SidebarGroupContent = makeDiv("sidebar-group-content", "group-content", s.groupContent);
 
-const SidebarSeparator = ({
-  className,
-  style,
-  ...props
-}: React.ComponentProps<typeof Separator>) => (
+const SidebarSeparator = ({ style, ...props }: SeparatorProps) => (
   <Separator
     data-sidebar="separator"
     data-slot="sidebar-separator"
-    {...stylex.props(s.separator, customClassName(className), style as StyleXStyles)}
+    style={[s.separator, style]}
     {...props}
   />
 );
 
-const SidebarGroupAction = ({ className, style, ...props }: React.ComponentProps<"button">) => (
+const SidebarGroupAction = ({ style, ...props }: ElementProps<"button">) => (
   <button
     type="button"
     data-sidebar="group-action"
     data-slot="sidebar-group-action"
-    {...stylex.props(s.menuAction, customClassName(className), style as StyleXStyles)}
+    {...stylex.props(s.menuAction, style)}
     {...props}
   />
 );
 
-const SidebarMenu = ({ className, style, ...props }: React.ComponentProps<"ul">) => (
-  <ul
-    data-sidebar="menu"
-    data-slot="sidebar-menu"
-    {...stylex.props(s.menu, customClassName(className), style as StyleXStyles)}
-    {...props}
-  />
+const SidebarMenu = ({ style, ...props }: ElementProps<"ul">) => (
+  <ul data-sidebar="menu" data-slot="sidebar-menu" {...stylex.props(s.menu, style)} {...props} />
 );
 
-const SidebarMenuItem = ({ className, style, ...props }: React.ComponentProps<"li">) => (
+const SidebarMenuItem = ({ style, ...props }: ElementProps<"li">) => (
   <li
     data-sidebar="menu-item"
     data-slot="sidebar-menu-item"
-    {...stylex.props(s.menuItem, customClassName(className), style as StyleXStyles)}
+    {...stylex.props(s.menuItem, style)}
     {...props}
   />
 );
@@ -622,16 +575,14 @@ const SidebarMenuButton = ({
   isActive = false,
   size = "default",
   tooltip,
-  className,
   style,
   render,
   children,
   ...props
-}: Omit<React.ComponentProps<"button">, "className"> & {
+}: ElementProps<"button"> & {
   isActive?: boolean;
-  tooltip?: string | React.ComponentProps<typeof TooltipContent>;
+  tooltip?: string | TooltipContentProps;
   size?: "sm" | "default" | "lg";
-  className?: string;
   render?: useRender.RenderProp;
 }) => {
   const { isMobile, state } = useSidebar();
@@ -642,8 +593,7 @@ const SidebarMenuButton = ({
         size === "sm" && s.menuButtonSm,
         size === "lg" && s.menuButtonLg,
         isActive && s.menuButtonActive,
-        customClassName(className),
-        style as StyleXStyles,
+        style,
       ),
       children,
       "data-active": isActive,
@@ -674,12 +624,12 @@ const SidebarMenuButton = ({
   );
 };
 
-const SidebarMenuAction = ({ className, style, ...props }: React.ComponentProps<"button">) => (
+const SidebarMenuAction = ({ style, ...props }: ElementProps<"button">) => (
   <button
     type="button"
     data-sidebar="menu-action"
     data-slot="sidebar-menu-action"
-    {...stylex.props(s.menuAction, customClassName(className), style as StyleXStyles)}
+    {...stylex.props(s.menuAction, style)}
     {...props}
   />
 );
@@ -687,39 +637,38 @@ const SidebarMenuAction = ({ className, style, ...props }: React.ComponentProps<
 const SidebarMenuBadge = makeDiv("sidebar-menu-badge", "menu-badge", s.menuBadge);
 
 const SidebarMenuSkeleton = ({
-  className,
   style,
   showIcon = false,
   ...props
-}: React.ComponentProps<"div"> & { showIcon?: boolean }) => {
+}: ElementProps<"div"> & { showIcon?: boolean }) => {
   const width = useMemo(() => `${Math.floor(Math.random() * 40) + 50}%`, []);
   return (
     <div
       data-sidebar="menu-skeleton"
       data-slot="sidebar-menu-skeleton"
-      {...stylex.props(s.menuSkeleton, customClassName(className), style as StyleXStyles)}
+      {...stylex.props(s.menuSkeleton, style)}
       {...props}
     >
-      {showIcon && <Skeleton {...stylex.props(s.skeletonIcon)} />}
-      <Skeleton {...stylex.props(s.skeletonText, { maxWidth: width } as StyleXStyles)} />
+      {showIcon && <Skeleton style={s.skeletonIcon} />}
+      <Skeleton style={[s.skeletonText, s.skeletonWidth(width)]} />
     </div>
   );
 };
 
-const SidebarMenuSub = ({ className, style, ...props }: React.ComponentProps<"ul">) => (
+const SidebarMenuSub = ({ style, ...props }: ElementProps<"ul">) => (
   <ul
     data-sidebar="menu-sub"
     data-slot="sidebar-menu-sub"
-    {...stylex.props(s.menuSub, customClassName(className), style as StyleXStyles)}
+    {...stylex.props(s.menuSub, style)}
     {...props}
   />
 );
 
-const SidebarMenuSubItem = ({ className, style, ...props }: React.ComponentProps<"li">) => (
+const SidebarMenuSubItem = ({ style, ...props }: ElementProps<"li">) => (
   <li
     data-sidebar="menu-sub-item"
     data-slot="sidebar-menu-sub-item"
-    {...stylex.props(s.menuSubItem, customClassName(className), style as StyleXStyles)}
+    {...stylex.props(s.menuSubItem, style)}
     {...props}
   />
 );
@@ -727,10 +676,9 @@ const SidebarMenuSubItem = ({ className, style, ...props }: React.ComponentProps
 const SidebarMenuSubButton = ({
   size = "md",
   isActive = false,
-  className,
   style,
   ...props
-}: React.ComponentProps<"a"> & {
+}: ElementProps<"a"> & {
   size?: "sm" | "md";
   isActive?: boolean;
 }) => (
@@ -740,12 +688,7 @@ const SidebarMenuSubButton = ({
     data-sidebar="menu-sub-button"
     data-size={size}
     data-slot="sidebar-menu-sub-button"
-    {...stylex.props(
-      s.menuSubButton,
-      isActive && s.menuSubButtonActive,
-      customClassName(className),
-      style as StyleXStyles,
-    )}
+    {...stylex.props(s.menuSubButton, isActive && s.menuSubButtonActive, style)}
     {...props}
   />
 );

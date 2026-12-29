@@ -1,6 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
 import * as stylex from "@stylexjs/stylex";
-import { toast } from "sonner";
 import {
   Button,
   Card,
@@ -13,6 +12,7 @@ import {
   Checkbox,
   Separator,
   Skeleton,
+  toast,
 } from "@monorepo-template/web-ui";
 import { tokens } from "@monorepo-template/tokens/tokens.stylex";
 import { Plus, Trash2, ChevronLeft, ChevronRight } from "lucide-react";
@@ -45,7 +45,8 @@ const styles = stylex.create({
     margin: 0,
   },
   addRow: {
-    padding: tokens.space4,
+    paddingBlock: tokens.space4,
+    paddingInline: tokens.space4,
   },
   addForm: {
     display: "flex",
@@ -58,7 +59,8 @@ const styles = stylex.create({
     display: "flex",
     flexDirection: "column",
     gap: tokens.space4,
-    padding: tokens.space4,
+    paddingBlock: tokens.space4,
+    paddingInline: tokens.space4,
   },
   skeletonRow: {
     display: "flex",
@@ -76,7 +78,8 @@ const styles = stylex.create({
     borderRadius: tokens.radiusControl,
   },
   stateMessage: {
-    padding: tokens.space8,
+    paddingBlock: tokens.space8,
+    paddingInline: tokens.space8,
     textAlign: "center",
   },
   errorText: {
@@ -84,7 +87,8 @@ const styles = stylex.create({
     color: "var(--destructive)",
   },
   listContent: {
-    padding: 0,
+    paddingBlock: 0,
+    paddingInline: 0,
   },
   row: {
     display: "flex",
