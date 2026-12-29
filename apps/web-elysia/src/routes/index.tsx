@@ -38,7 +38,7 @@ const styles = stylex.create({
   heroAccent: {
     display: "block",
     marginTop: tokens.space2,
-    color: "var(--primary)",
+    color: "var(--primary-text, var(--primary))",
   },
   lead: {
     margin: 0,
@@ -93,7 +93,8 @@ const styles = stylex.create({
     display: "flex",
     flexDirection: "column",
     gap: tokens.space4,
-    padding: tokens.space6,
+    paddingBlock: tokens.space6,
+    paddingInline: tokens.space6,
   },
   iconBox: {
     display: "flex",
@@ -103,7 +104,7 @@ const styles = stylex.create({
     justifyContent: "center",
     borderRadius: tokens.radiusControl,
     backgroundColor: "var(--accent)",
-    color: "var(--primary)",
+    color: "var(--primary-text, var(--primary))",
   },
   featureTitle: {
     margin: 0,
@@ -124,7 +125,8 @@ const styles = stylex.create({
     flexDirection: "column",
     alignItems: "center",
     gap: tokens.space6,
-    padding: tokens.space10,
+    paddingBlock: tokens.space10,
+    paddingInline: tokens.space10,
     textAlign: "center",
   },
   footer: {

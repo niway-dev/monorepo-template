@@ -1,171 +1,304 @@
 "use client";
 
+/*
+ * Derived from shadcn/ui (MIT, Copyright (c) 2023 shadcn) and
+ * shadcn-labs/shadcn-cssinjs (MIT, Copyright (c) 2026 Shadcn Labs).
+ * License texts: https://github.com/niway-dev/niway-ui/blob/main/NOTICE
+ */
+
 import type { Button as ButtonPrimitive } from "@base-ui/react/button";
 import { mergeProps } from "@base-ui/react/merge-props";
 import { useRender } from "@base-ui/react/use-render";
-import { create, props as stylexProps } from "@stylexjs/stylex";
+import * as stylex from "@stylexjs/stylex";
 import type { StyleXStyles } from "@stylexjs/stylex";
-import type * as React from "react";
+import * as React from "react";
 
-import { colors, radius } from "@/lib/tokens.stylex";
-import { customClassName } from "@/lib/utils.stylex";
+import { colors, layout, motion, radius, shadows, shift, typography } from "@monorepo-template/web-ui/lib/tokens.stylex";
+/* niway-ui button @ 7a954c2520fb */
 
-// Icon sizing is not set here: StyleX has no descendant selectors, so size the icon at
-// the call site (for example with className="size-4").
-const styles = create({
+const styles = stylex.create({
   base: {
     alignItems: "center",
-    backgroundClip: "padding-box",
-    borderRadius: radius.md,
-    borderStyle: "none",
-    borderWidth: 0,
-    boxShadow: {
-      ":focus-visible": `0 0 0 3px color-mix(in oklab, ${colors.ring} 50%, transparent)`,
-      default: null,
-    },
+    borderColor: "transparent",
+    borderRadius: radius.button,
+    borderStyle: "solid",
+    borderWidth: layout.borderWidth,
+    boxSizing: "border-box",
     cursor: {
       ":disabled": "not-allowed",
       default: "pointer",
     },
     display: "inline-flex",
     flexShrink: 0,
-    fontSize: "0.875rem",
-    fontWeight: 500,
+    fontFamily: typography.fontSans,
+    fontWeight: typography.weightButton,
+    fontVariantCaps: typography.labelCaps,
+    letterSpacing: typography.labelLetterSpacing,
+    textTransform: typography.labelTransform,
     justifyContent: "center",
+    lineHeight: "20px",
     opacity: {
       ":disabled": 0.5,
       default: 1,
     },
-    outline: "none",
+    outlineColor: colors.ring,
+    outlineOffset: 2,
+    outlineStyle: {
+      ":focus-visible": "solid",
+      default: "none",
+    },
+    outlineWidth: 2,
+    scale: {
+      ":active:not(:disabled)": layout.pressScale,
+      default: null,
+    },
     pointerEvents: {
       ":disabled": "none",
       default: null,
     },
-    transform: {
-      ":active": "translateY(1px)",
-      default: null,
+    transitionDuration: {
+      "@media (prefers-reduced-motion: reduce)": "0s",
+      default: motion.durationFast,
     },
-    transitionDuration: "150ms",
-    transitionProperty: "all",
-    transitionTimingFunction: "cubic-bezier(0.4, 0, 0.2, 1)",
+    transitionProperty: "background-color, border-color, box-shadow, color, opacity, translate",
+    transitionTimingFunction: motion.easeStandard,
     userSelect: "none",
     whiteSpace: "nowrap",
   },
-  default: {
-    backgroundColor: {
-      ":hover": `color-mix(in oklab, ${colors.primary} 80%, transparent)`,
-      default: colors.primary,
+  disabled: {
+    cursor: "not-allowed",
+    opacity: 0.5,
+  },
+  // A link is inline text with no box; this applies after the size.
+  linkBox: {
+    borderWidth: 0,
+    height: "auto",
+    paddingBlock: layout.space1,
+    paddingInline: 0,
+  },
+});
+
+/*
+ * A button that sinks into its shadow. The element moves, so a press near its
+ * left or top edge would end outside it and lose the click. `::after` moves the
+ * opposite way by the same amount and so stays where the button rested.
+ * `--button-offset` is set per variant, in `hovers`.
+ */
+const offset = "var(--button-offset) var(--button-offset)";
+const counterOffset = "calc(-1 * var(--button-offset)) calc(-1 * var(--button-offset))";
+
+const pressable = stylex.create({
+  base: {
+    position: "relative",
+    translate: {
+      default: "none",
+      ":hover": offset,
+      ":active": offset,
     },
+    "::after": {
+      borderRadius: "inherit",
+      content: '""',
+      inset: `calc(-1 * ${layout.borderWidth})`,
+      position: "absolute",
+      transitionDuration: {
+        "@media (prefers-reduced-motion: reduce)": "0s",
+        default: motion.durationFast,
+      },
+      transitionProperty: "translate",
+      transitionTimingFunction: motion.easeStandard,
+      translate: counterOffset,
+      // Behind the label, so it never covers what is inside the button.
+      zIndex: -1,
+    },
+  },
+});
+
+/*
+ * The outline of a filled button, its shadow and how far it moves into the
+ * shadow are optional tokens: with none set, a button is flat and still.
+ */
+const variants = stylex.create({
+  default: {
+    backgroundColor: colors.primary,
+    borderColor: colors.primaryBorder,
+    boxShadow: shadows.primaryButton,
     color: colors.primaryForeground,
   },
   destructive: {
-    backgroundColor: {
-      ":hover": `color-mix(in oklab, ${colors.destructive} 20%, transparent)`,
-      ":is(.dark, .dark *)": `color-mix(in oklab, ${colors.destructive} 20%, transparent)`,
-      ":is(.dark, .dark *):hover": `color-mix(in oklab, ${colors.destructive} 30%, transparent)`,
-      default: `color-mix(in oklab, ${colors.destructive} 10%, transparent)`,
-    },
-    boxShadow: {
-      ":focus-visible": `0 0 0 3px color-mix(in oklab, ${colors.destructive} 20%, transparent)`,
-      ":is(.dark, .dark *):focus-visible": `0 0 0 3px color-mix(in oklab, ${colors.destructive} 40%, transparent)`,
-      default: null,
-    },
+    backgroundColor: `color-mix(in oklab, ${colors.destructive} 10%, transparent)`,
+    borderColor: colors.filledBorder,
+    boxShadow: shadows.button,
     color: colors.destructive,
   },
+  outline: {
+    backgroundColor: "transparent",
+    borderColor: colors.border,
+    boxShadow: shadows.button,
+    color: colors.foreground,
+  },
+  secondary: {
+    backgroundColor: colors.secondary,
+    borderColor: colors.filledBorder,
+    boxShadow: shadows.button,
+    color: colors.secondaryForeground,
+  },
   ghost: {
-    backgroundColor: {
-      ":hover": colors.muted,
-      ":is(.dark, .dark *):hover": `color-mix(in oklab, ${colors.muted} 50%, transparent)`,
-      default: "transparent",
-    },
-    color: {
-      ":hover": colors.foreground,
-      default: "inherit",
-    },
+    backgroundColor: "transparent",
+    color: colors.foreground,
   },
   link: {
     backgroundColor: "transparent",
-    color: colors.primary,
-    textDecorationLine: {
-      ":hover": "underline",
-      default: "none",
+    color: colors.primaryText,
+    textDecorationLine: "none",
+  },
+});
+
+/*
+ * Hover is a separate layer applied only while the button is enabled, so a
+ * disabled button keeps its variant fill and disabled opacity. Each `default`
+ * repeats the variant's own value and must: a later style that names a property
+ * replaces it whole, so `default: null` erases the variant's fill instead of
+ * leaving it alone.
+ */
+const hovers = stylex.create({
+  default: {
+    "--button-offset": {
+      default: "0px",
+      ":hover": shift.primaryButtonHover,
+      ":active": shift.primaryButtonActive,
     },
-    textUnderlineOffset: "4px",
+    backgroundColor: {
+      default: colors.primary,
+      ":hover": `color-mix(in oklab, ${colors.primary} 90%, transparent)`,
+    },
+    boxShadow: {
+      default: shadows.primaryButton,
+      ":hover": shadows.primaryButtonHover,
+      ":active": shadows.primaryButtonActive,
+    },
+  },
+  destructive: {
+    "--button-offset": {
+      default: "0px",
+      ":hover": shift.buttonHover,
+      ":active": shift.buttonActive,
+    },
+    backgroundColor: {
+      default: `color-mix(in oklab, ${colors.destructive} 10%, transparent)`,
+      ":hover": `color-mix(in oklab, ${colors.destructive} 18%, transparent)`,
+    },
+    boxShadow: {
+      default: shadows.button,
+      ":hover": shadows.buttonHover,
+      ":active": shadows.buttonActive,
+    },
   },
   outline: {
+    "--button-offset": {
+      default: "0px",
+      ":hover": shift.buttonHover,
+      ":active": shift.buttonActive,
+    },
     backgroundColor: {
-      ":hover": colors.muted,
-      ":is(.dark, .dark *)": `color-mix(in oklab, ${colors.input} 30%, transparent)`,
-      ":is(.dark, .dark *):hover": `color-mix(in oklab, ${colors.input} 50%, transparent)`,
-      default: colors.background,
+      default: "transparent",
+      ":hover": colors.accent,
     },
-    borderColor: {
-      ":is(.dark, .dark *)": colors.input,
-      default: colors.border,
-    },
-    borderStyle: "solid",
-    borderWidth: "1px",
-    color: {
-      ":hover": colors.foreground,
-      default: "inherit",
+    boxShadow: {
+      default: shadows.button,
+      ":hover": shadows.buttonHover,
+      ":active": shadows.buttonActive,
     },
   },
   secondary: {
-    backgroundColor: {
-      ":hover": `color-mix(in oklch, ${colors.secondary}, ${colors.foreground} 5%)`,
-      default: colors.secondary,
+    "--button-offset": {
+      default: "0px",
+      ":hover": shift.buttonHover,
+      ":active": shift.buttonActive,
     },
-    color: colors.secondaryForeground,
+    backgroundColor: {
+      default: colors.secondary,
+      ":hover": `color-mix(in oklab, ${colors.secondary} 80%, transparent)`,
+    },
+    boxShadow: {
+      default: shadows.button,
+      ":hover": shadows.buttonHover,
+      ":active": shadows.buttonActive,
+    },
   },
-  sizeDefault: {
-    gap: "0.375rem",
-    height: "2rem",
-    paddingInline: "0.625rem",
+  ghost: {
+    backgroundColor: {
+      default: "transparent",
+      ":hover": colors.accent,
+    },
+    color: {
+      default: colors.foreground,
+      ":hover": colors.accentForeground,
+    },
   },
-  sizeIcon: {
-    height: "2rem",
+  link: {
+    textDecorationLine: {
+      default: "none",
+      ":hover": "underline",
+    },
+  },
+});
+
+const sizes = stylex.create({
+  default: {
+    fontSize: 13,
+    gap: layout.space2,
+    height: layout.controlHeight,
+    paddingBlock: 0,
+    paddingInline: layout.space3,
+  },
+  xs: {
+    borderRadius: radius.buttonSm,
+    fontSize: 12,
+    gap: layout.space1,
+    height: 24,
+    paddingBlock: 0,
+    paddingInline: layout.space2,
+  },
+  sm: {
+    borderRadius: radius.buttonSm,
+    fontSize: 12,
+    gap: layout.space1,
+    height: 28,
+    paddingBlock: 0,
+    paddingInline: layout.space2,
+  },
+  lg: {
+    fontSize: 14,
+    gap: layout.space2,
+    height: 36,
+    paddingBlock: 0,
+    paddingInline: layout.space4,
+  },
+  icon: {
+    height: layout.controlHeight,
     paddingBlock: 0,
     paddingInline: 0,
-    width: "2rem",
+    width: layout.controlHeight,
   },
-  sizeIconLg: {
-    height: "2.25rem",
+  "icon-xs": {
+    borderRadius: radius.buttonSm,
+    height: 24,
     paddingBlock: 0,
     paddingInline: 0,
-    width: "2.25rem",
+    width: 24,
   },
-  sizeIconSm: {
-    borderRadius: `min(${radius.md}, 12px)`,
-    height: "1.75rem",
+  "icon-sm": {
+    borderRadius: radius.buttonSm,
+    height: 28,
     paddingBlock: 0,
     paddingInline: 0,
-    width: "1.75rem",
+    width: 28,
   },
-  sizeIconXs: {
-    borderRadius: `min(${radius.md}, 10px)`,
-    height: "1.5rem",
+  "icon-lg": {
+    height: 36,
     paddingBlock: 0,
     paddingInline: 0,
-    width: "1.5rem",
-  },
-  sizeLg: {
-    gap: "0.375rem",
-    height: "2.25rem",
-    paddingInline: "0.625rem",
-  },
-  sizeSm: {
-    borderRadius: `min(${radius.md}, 12px)`,
-    fontSize: "0.8rem",
-    gap: "0.25rem",
-    height: "1.75rem",
-    paddingInline: "0.625rem",
-  },
-  sizeXs: {
-    borderRadius: `min(${radius.md}, 10px)`,
-    fontSize: "0.75rem",
-    gap: "0.25rem",
-    height: "1.5rem",
-    paddingInline: "0.5rem",
+    width: 36,
   },
 });
 
@@ -181,65 +314,134 @@ export type ButtonSize =
   | "icon-sm"
   | "icon-lg";
 
-const variantStyles: Record<ButtonVariant, StyleXStyles> = {
-  default: styles.default,
-  destructive: styles.destructive,
-  ghost: styles.ghost,
-  link: styles.link,
-  outline: styles.outline,
-  secondary: styles.secondary,
-};
-
-const sizeStyles: Record<ButtonSize, StyleXStyles> = {
-  default: styles.sizeDefault,
-  icon: styles.sizeIcon,
-  "icon-lg": styles.sizeIconLg,
-  "icon-sm": styles.sizeIconSm,
-  "icon-xs": styles.sizeIconXs,
-  lg: styles.sizeLg,
-  sm: styles.sizeSm,
-  xs: styles.sizeXs,
-};
-
-export type ButtonProps = Omit<React.ComponentProps<"button">, "style"> & {
+export type ButtonProps = Omit<React.ComponentProps<"button">, "className" | "style"> & {
   variant?: ButtonVariant;
   size?: ButtonSize;
-  className?: string;
+  /** Consumer overrides. StyleX styles, never a className string. */
   style?: StyleXStyles;
   render?: ButtonPrimitive.Props["render"];
+  /**
+   * Whether the rendered element is a native `<button>`.
+   *
+   * Defaults to `false` only when `render` is an intrinsic DOM element other
+   * than `<button>` (`<a>`, `<div>`, ...). Components (`<DialogTrigger />`,
+   * `<SomeComponent />`) and render functions count as native by default, so
+   * `disabled` and `type="button"` are forwarded to them unchanged. Pass
+   * `nativeButton={false}` when `render` is a component that renders a link or
+   * another non-button element.
+   *
+   * When non-native and `disabled`: an intrinsic `<a>` loses its `href`, and
+   * the element gets `aria-disabled`, `tabIndex={-1}` (unless
+   * `focusableWhenDisabled`) and `preventDefault` on `click` and `auxclick`.
+   * Any other render (for example a router `<Link>`) keeps its `href`, because
+   * router links throw without one, so it may still open in a new tab on a
+   * middle click. A non-native non-link render (`<div>`) gets no
+   * `role="button"` and no Enter/Space handling: `render` must be a button or a
+   * link, or the caller adds role and key handling.
+   */
+  nativeButton?: boolean;
+  /** Keep a disabled non-native button focusable; `aria-disabled` is still set. */
+  focusableWhenDisabled?: boolean;
+};
+
+/**
+ * Only an intrinsic DOM element other than `<button>` (an `<a>`, `<div>`, ...)
+ * is non-native by default. Components, render functions and `<button>` itself
+ * count as native.
+ */
+function isNativeRender(render: ButtonProps["render"]): boolean {
+  return !(
+    React.isValidElement(render) &&
+    typeof render.type === "string" &&
+    render.type !== "button"
+  );
+}
+
+const blockDisabledEvent = (event: React.SyntheticEvent) => {
+  event.preventDefault();
 };
 
 const Button = ({
-  className,
-  style,
   variant = "default",
   size = "default",
+  type = "button",
+  disabled = false,
+  focusableWhenDisabled = false,
+  nativeButton,
+  style,
   render,
+  onClick,
+  tabIndex,
   ...restProps
 }: ButtonProps) => {
-  const styleProps = stylexProps(
+  const native = nativeButton ?? isNativeRender(render);
+
+  // A disabled intrinsic link must stop being a link: drop its href so it
+  // cannot be focused or followed. Any rendered element's own click handlers
+  // are replaced with a blocking handler while disabled, so an `onClick` on
+  // the rendered element does not fire either. Router links are not intrinsic
+  // `<a>` elements, so their href is never touched.
+  let resolvedRender = render;
+  if (!native && disabled && React.isValidElement(resolvedRender)) {
+    const element = resolvedRender as React.ReactElement<Record<string, unknown>>;
+    const elementProps = element.props;
+    const override: Record<string, unknown> = {};
+    if (element.type === "a" && elementProps["href"] !== undefined) {
+      override["href"] = undefined;
+    }
+    if (typeof elementProps["onClick"] === "function") override["onClick"] = blockDisabledEvent;
+    if (typeof elementProps["onAuxClick"] === "function") {
+      override["onAuxClick"] = blockDisabledEvent;
+    }
+    if (Object.keys(override).length > 0) {
+      resolvedRender = React.cloneElement(element, override);
+    }
+  }
+
+  const styleProps = stylex.props(
     styles.base,
-    variantStyles[variant],
-    sizeStyles[size],
-    customClassName(className),
+    variants[variant],
+    sizes[size],
+    !disabled && hovers[variant],
+    !disabled && variant !== "ghost" && variant !== "link" && pressable.base,
+    disabled && styles.disabled,
+    variant === "link" && styles.linkBox,
     style,
   );
 
+  const props: Record<string, unknown> = {
+    className: styleProps.className,
+    "data-size": size,
+    "data-slot": "button",
+    "data-variant": variant,
+    onClick: (event: React.MouseEvent<HTMLElement>) => {
+      if (disabled) {
+        event.preventDefault();
+        return;
+      }
+      onClick?.(event as React.MouseEvent<HTMLButtonElement>);
+    },
+    style: styleProps.style,
+  };
+
+  if (native) {
+    props["disabled"] = disabled;
+    props["type"] = type;
+    if (tabIndex !== undefined) props["tabIndex"] = tabIndex;
+  } else if (disabled) {
+    props["aria-disabled"] = true;
+    props["onAuxClick"] = blockDisabledEvent;
+    props["tabIndex"] = focusableWhenDisabled ? (tabIndex ?? 0) : -1;
+  } else if (tabIndex !== undefined) {
+    props["tabIndex"] = tabIndex;
+  }
+
   return useRender({
     defaultTagName: "button",
-    props: mergeProps(
-      {
-        className: styleProps.className,
-        "data-size": size,
-        "data-slot": "button",
-        "data-variant": variant,
-        style: styleProps.style,
-      },
-      restProps,
-    ),
-    render,
+    props: mergeProps(props, restProps),
+    render: resolvedRender,
     state: {
-      disabled: restProps.disabled ?? false,
+      disabled,
       size,
       slot: "button" as const,
       variant,
@@ -247,4 +449,4 @@ const Button = ({
   });
 };
 
-export { Button, styles as buttonStyles };
+export { Button };

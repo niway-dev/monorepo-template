@@ -16,6 +16,12 @@
     "**/src-tauri/gen/**",
     "apps/desktop-tauri/src/bindings.ts",
     "**/.source/**",
-    "**/convex/_generated/**"
+    "**/convex/_generated/**",
+    "packages/web-ui/src/components/ui/*.tsx",
+    "!packages/web-ui/src/components/ui/sidebar.tsx",
+    "packages/web-ui/src/lib/popup.tsx",
+    "packages/web-ui/src/lib/field-control.tsx",
+    "packages/web-ui/src/lib/tokens.stylex.ts",
+    "packages/web-ui/src/lib/*.css"
   ]
 }

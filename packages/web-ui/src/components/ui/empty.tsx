@@ -1,44 +1,35 @@
 "use client";
 
+/*
+ * Derived from shadcn/ui (MIT, Copyright (c) 2023 shadcn) and
+ * shadcn-labs/shadcn-cssinjs (MIT, Copyright (c) 2026 Shadcn Labs).
+ * License texts: https://github.com/niway-dev/niway-ui/blob/main/NOTICE
+ */
+
 import * as stylex from "@stylexjs/stylex";
 import type { StyleXStyles } from "@stylexjs/stylex";
-import * as React from "react";
+import type * as React from "react";
 
-import { colors, radius } from "@/lib/tokens.stylex";
-import { customClassName } from "@/lib/utils.stylex";
+import { colors, layout, radius, typography } from "@monorepo-template/web-ui/lib/tokens.stylex";
+/* niway-ui empty @ 502fc4ffe08b */
 
 const styles = stylex.create({
-  content: {
-    alignItems: "center",
-    display: "flex",
-    flexDirection: "column",
-    fontSize: "0.875rem",
-    gap: "0.625rem",
-    maxWidth: "24rem",
-    minWidth: 0,
-    textWrap: "balance",
-    width: "100%",
-  },
-  description: {
-    color: colors.mutedForeground,
-    fontFamily: "inherit",
-    fontSize: "0.875rem",
-    lineHeight: 1.625,
-    margin: 0,
-  },
   empty: {
     alignItems: "center",
     borderColor: colors.border,
-    borderRadius: radius.md,
+    borderRadius: radius.lg,
     borderStyle: "dashed",
-    borderWidth: "1px",
+    borderWidth: layout.borderWidth,
+    boxSizing: "border-box",
+    color: colors.foreground,
     display: "flex",
     flex: 1,
     flexDirection: "column",
-    gap: "1rem",
+    fontFamily: typography.fontSans,
+    gap: layout.space4,
     justifyContent: "center",
     minWidth: 0,
-    padding: "1.5rem",
+    padding: layout.space6,
     textAlign: "center",
     textWrap: "balance",
     width: "100%",
@@ -47,65 +38,70 @@ const styles = stylex.create({
     alignItems: "center",
     display: "flex",
     flexDirection: "column",
-    gap: "0.5rem",
+    gap: layout.space2,
     maxWidth: "24rem",
   },
-  // Icon sizing is not set here: StyleX has no descendant selectors, so size the icon at
-  // the call site (for example with className="size-4").
   mediaBase: {
     alignItems: "center",
     display: "flex",
     flexShrink: 0,
     justifyContent: "center",
-    marginBottom: "0.5rem",
+    marginBottom: layout.space2,
   },
   mediaDefault: {
     backgroundColor: "transparent",
   },
   mediaIcon: {
-    alignItems: "center",
     backgroundColor: colors.muted,
     borderRadius: radius.md,
     color: colors.foreground,
-    display: "flex",
-    flexShrink: 0,
-    height: "2rem",
-    justifyContent: "center",
-    width: "2rem",
+    height: 32,
+    width: 32,
   },
   title: {
-    fontFamily: "inherit",
-    fontSize: "0.875rem",
-    fontWeight: 500,
-    letterSpacing: "-0.025em",
+    fontFamily: typography.fontTitle,
+    letterSpacing: typography.titleLetterSpacing,
+    textTransform: typography.titleTransform,
+    fontSize: 14,
+    fontWeight: typography.weightTitle,
+    lineHeight: "20px",
     margin: 0,
+  },
+  description: {
+    color: colors.mutedForeground,
+    fontSize: 13,
+    lineHeight: "20px",
+    margin: 0,
+    maxWidth: "20rem",
+  },
+  content: {
+    alignItems: "center",
+    display: "flex",
+    flexDirection: "column",
+    fontSize: 13,
+    gap: layout.space2,
+    maxWidth: "24rem",
+    minWidth: 0,
+    textWrap: "balance",
+    width: "100%",
   },
 });
 
-export type EmptyProps = Omit<React.ComponentProps<"div">, "style"> & {
-  className?: string;
+type DivProps = Omit<React.ComponentProps<"div">, "className" | "style"> & {
+  /** Consumer overrides. StyleX styles, never a className string. */
   style?: StyleXStyles;
 };
 
-const Empty = ({ className, style, ...props }: EmptyProps) => (
-  <div
-    data-slot="empty"
-    {...stylex.props(styles.empty, customClassName(className), style as StyleXStyles)}
-    {...props}
-  />
+export type EmptyProps = DivProps;
+
+const Empty = ({ style, ...props }: EmptyProps) => (
+  <div data-slot="empty" {...stylex.props(styles.empty, style)} {...props} />
 );
 
-export type EmptyHeaderProps = Omit<React.ComponentProps<"div">, "style"> & {
-  className?: string;
-  style?: StyleXStyles;
-};
+export type EmptyHeaderProps = DivProps;
 
-const EmptyHeader = ({ className, style, ...props }: EmptyHeaderProps) => (
-  <div
-    data-slot="empty-header"
-    {...stylex.props(styles.header, customClassName(className), style as StyleXStyles)}
-    {...props}
-  />
+const EmptyHeader = ({ style, ...props }: EmptyHeaderProps) => (
+  <div data-slot="empty-header" {...stylex.props(styles.header, style)} {...props} />
 );
 
 export type EmptyMediaVariant = "default" | "icon";
@@ -115,63 +111,33 @@ const mediaVariantStyles: Record<EmptyMediaVariant, StyleXStyles> = {
   icon: styles.mediaIcon,
 };
 
-export type EmptyMediaProps = Omit<React.ComponentProps<"div">, "style"> & {
-  variant?: EmptyMediaVariant;
-  className?: string;
-  style?: StyleXStyles;
-};
+export type EmptyMediaProps = DivProps & { variant?: EmptyMediaVariant };
 
-const EmptyMedia = ({ className, style, variant = "default", ...props }: EmptyMediaProps) => (
+const EmptyMedia = ({ style, variant = "default", ...props }: EmptyMediaProps) => (
   <div
     data-slot="empty-icon"
     data-variant={variant}
-    {...stylex.props(
-      styles.mediaBase,
-      mediaVariantStyles[variant],
-      customClassName(className),
-      style as StyleXStyles,
-    )}
+    {...stylex.props(styles.mediaBase, mediaVariantStyles[variant], style)}
     {...props}
   />
 );
 
-export type EmptyTitleProps = Omit<React.ComponentProps<"div">, "style"> & {
-  className?: string;
-  style?: StyleXStyles;
-};
+export type EmptyTitleProps = DivProps;
 
-const EmptyTitle = ({ className, style, ...props }: EmptyTitleProps) => (
-  <div
-    data-slot="empty-title"
-    {...stylex.props(styles.title, customClassName(className), style as StyleXStyles)}
-    {...props}
-  />
+const EmptyTitle = ({ style, ...props }: EmptyTitleProps) => (
+  <div data-slot="empty-title" {...stylex.props(styles.title, style)} {...props} />
 );
 
-export type EmptyDescriptionProps = Omit<React.ComponentProps<"div">, "style"> & {
-  className?: string;
-  style?: StyleXStyles;
-};
+export type EmptyDescriptionProps = DivProps;
 
-const EmptyDescription = ({ className, style, ...props }: EmptyDescriptionProps) => (
-  <div
-    data-slot="empty-description"
-    {...stylex.props(styles.description, customClassName(className), style as StyleXStyles)}
-    {...props}
-  />
+const EmptyDescription = ({ style, ...props }: EmptyDescriptionProps) => (
+  <div data-slot="empty-description" {...stylex.props(styles.description, style)} {...props} />
 );
 
-export type EmptyContentProps = Omit<React.ComponentProps<"div">, "style"> & {
-  className?: string;
-  style?: StyleXStyles;
-};
+export type EmptyContentProps = DivProps;
 
-const EmptyContent = ({ className, style, ...props }: EmptyContentProps) => (
-  <div
-    data-slot="empty-content"
-    {...stylex.props(styles.content, customClassName(className), style as StyleXStyles)}
-    {...props}
-  />
+const EmptyContent = ({ style, ...props }: EmptyContentProps) => (
+  <div data-slot="empty-content" {...stylex.props(styles.content, style)} {...props} />
 );
 
-export { Empty, EmptyHeader, EmptyTitle, EmptyDescription, EmptyContent, EmptyMedia };
+export { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle };

@@ -1,6 +1,22 @@
-MIT License
+@monorepo-template/web-ui
 
-Copyright (c) 2026 Shadcn Labs
+Most files in this package are copied from the @niway registry
+(https://ui.niway.dev, https://github.com/niway-dev/niway-ui):
+
+niway-ui
+  Copyright (c) 2026 niway-dev
+
+Those components, and src/components/ui/sidebar.tsx, derive from:
+
+shadcn/ui
+  https://github.com/shadcn-ui/ui
+  Copyright (c) 2023 shadcn
+
+shadcn-labs/shadcn-cssinjs
+  https://github.com/shadcn-labs/shadcn-cssinjs
+  Copyright (c) 2026 Shadcn Labs
+
+All three are distributed under the MIT License:
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal

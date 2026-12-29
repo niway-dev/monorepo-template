@@ -1,21 +1,26 @@
 /*
- * shadcn CSS variables for the shadcn-cssinjs components in web-ui.
+ * The Niway look: values for the CSS variables the web-ui components read, set over the
+ * @niway/theme defaults (packages/web-ui/src/lib/tokens.css), which this file is imported after.
  *
- * Values come from the Niway StyleX tokens in ../stylex/tokens.stylex.ts (light)
- * and its `darkTheme` (dark). The mapping is:
+ * Colors and shadows come from the Niway StyleX tokens in ../stylex/tokens.stylex.ts (light) and
+ * its `darkTheme` (dark). The mapping is:
  *   background -> --background        text -> --foreground
  *   surface -> --card, --popover      textOnPrimary -> --primary-foreground
  *   surfaceMuted -> --muted, --secondary
  *   textMuted -> --muted-foreground   surfaceHover -> --accent
- *   danger -> --destructive (light: dangerFill, same value)
- *   border -> --border, --input (borderStrong is not mapped)
- *   focus -> --ring                   radiusControl -> --radius
- *   sidebar: surfaceMuted, text, primary, textOnPrimary, surfaceHover, border, focus
+ *   danger -> --destructive           border -> --border, --input
+ *   primary -> --primary, --ring      link -> --primary-text (dark --ring too)
+ *   shadowCard, shadowPopover, shadowDialog -> --shadow-sm, -md, -lg
  *
- * Dark mode is the `.dark` class, as the registry expects. Change a value here
- * and every component follows, because the components only read these variables.
+ * The blocks use the same selectors as tokens.css, and the dark values live in TWO of them
+ * (`.dark` and the system preference): change both. Every color or shadow set for light must be
+ * set for dark too, or the light value also wins in dark mode. To use another @niway theme,
+ * web-ui's styles.css imports the theme instead of this file.
  */
-:root {
+
+:root,
+.light,
+[data-theme="light"] {
   --background: #ffffff;
   --foreground: #111111;
   --card: #ffffff;
@@ -24,6 +29,7 @@
   --popover-foreground: #111111;
   --primary: #6c2bff;
   --primary-foreground: #ffffff;
+  --primary-text: #6c2bff;
   --secondary: #f5f5f7;
   --secondary-foreground: #111111;
   --muted: #f5f5f7;
@@ -33,19 +39,21 @@
   --destructive: #c62a2f;
   --border: #e5e5e5;
   --input: #e5e5e5;
-  --ring: rgba(108, 43, 255, 0.2);
-  --radius: 8px;
-  --sidebar: #f5f5f7;
-  --sidebar-foreground: #111111;
-  --sidebar-primary: #6c2bff;
-  --sidebar-primary-foreground: #ffffff;
-  --sidebar-accent: #f2f2f2;
-  --sidebar-accent-foreground: #111111;
-  --sidebar-border: #e5e5e5;
-  --sidebar-ring: rgba(108, 43, 255, 0.2);
+  --ring: #6c2bff;
+  --shadow-sm: 0 1px 2px rgba(17, 17, 17, 0.04);
+  --shadow-md: 0 4px 16px rgba(17, 17, 17, 0.07);
+  --shadow-lg: 0 24px 64px rgba(17, 17, 17, 0.14), 0 2px 8px rgba(17, 17, 17, 0.06);
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 8px;
+  --radius-xl: 12px;
+  --font-sans:
+    "Geist", "SF Pro Text", -apple-system, BlinkMacSystemFont, "Helvetica Neue", sans-serif;
+  --font-mono: "Geist Mono", "SF Mono", ui-monospace, Menlo, monospace;
 }
 
-.dark {
+.dark,
+[data-theme="dark"] {
   --background: #0b0b0d;
   --foreground: #f4f4f6;
   --card: #151518;
@@ -54,6 +62,7 @@
   --popover-foreground: #f4f4f6;
   --primary: #6c2bff;
   --primary-foreground: #ffffff;
+  --primary-text: #a98bff;
   --secondary: #1c1c21;
   --secondary-foreground: #f4f4f6;
   --muted: #1c1c21;
@@ -63,14 +72,35 @@
   --destructive: #ff8a8d;
   --border: #2a2a30;
   --input: #2a2a30;
-  --ring: rgba(169, 139, 255, 0.35);
-  --radius: 8px;
-  --sidebar: #1c1c21;
-  --sidebar-foreground: #f4f4f6;
-  --sidebar-primary: #6c2bff;
-  --sidebar-primary-foreground: #ffffff;
-  --sidebar-accent: #232329;
-  --sidebar-accent-foreground: #f4f4f6;
-  --sidebar-border: #2a2a30;
-  --sidebar-ring: rgba(169, 139, 255, 0.35);
+  --ring: #a98bff;
+  --shadow-sm: none;
+  --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.5);
+  --shadow-lg: 0 24px 64px rgba(0, 0, 0, 0.6);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not(.light):not([data-theme="light"]) {
+    --background: #0b0b0d;
+    --foreground: #f4f4f6;
+    --card: #151518;
+    --card-foreground: #f4f4f6;
+    --popover: #151518;
+    --popover-foreground: #f4f4f6;
+    --primary: #6c2bff;
+    --primary-foreground: #ffffff;
+    --primary-text: #a98bff;
+    --secondary: #1c1c21;
+    --secondary-foreground: #f4f4f6;
+    --muted: #1c1c21;
+    --muted-foreground: #a1a1aa;
+    --accent: #232329;
+    --accent-foreground: #f4f4f6;
+    --destructive: #ff8a8d;
+    --border: #2a2a30;
+    --input: #2a2a30;
+    --ring: #a98bff;
+    --shadow-sm: none;
+    --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.5);
+    --shadow-lg: 0 24px 64px rgba(0, 0, 0, 0.6);
+  }
 }

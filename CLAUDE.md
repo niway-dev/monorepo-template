@@ -60,12 +60,6 @@ them here):
 
 <!-- <<< -->
 
-<!-- >>> packages/web-ui -->
-
-- **web-ui `dist/` build strategy** — [web/web-ui-package.md](https://github.com/csdev19/general-knowledge/blob/main/web/web-ui-package.md).
-
-<!-- <<< -->
-
 <!-- >>> apps/server-hono apps/server-elysia apps/fullstack-fn-only apps/fullstack-fn-and-convex -->
 
 - **Cloudflare Wrangler & env config** — [monorepos/wrangler-env-config.md](https://github.com/csdev19/general-knowledge/blob/main/monorepos/wrangler-env-config.md).
@@ -203,25 +197,27 @@ them here):
 <!-- >>> packages/web-ui -->
 
 - **StyleX: every app's PostCSS `include` must cover web-ui (sharp gotcha):** each web app's
-  `postcss.config.cjs` lists `../../packages/web-ui/src/components/**/*.tsx`,
-  `../../packages/web-ui/src/lib/**/*.stylex.ts` and `../../packages/tokens/stylex/*.stylex.ts`.
-  Drop the `lib` glob and the `defineConsts` that registry components read are never compiled:
-  their rules point at undefined variables, and buttons and inputs render unstyled, while build,
-  type-check and tests stay green. A new web app copies these globs. Reasoning in
-  `docs/adr/0004-stylex-and-shadcn-cssinjs-for-web-styling.md`.
+  `postcss.config.cjs` lists `../../packages/web-ui/src/{components,lib}/**/*.{ts,tsx}` and
+  `../../packages/tokens/stylex/*.stylex.ts`. Drop `lib` and the constants that registry components
+  read are never compiled: their rules point at undefined variables and components render
+  unstyled, while build and type-check stay green. `packages/web-ui/src/stylex-css.test.tsx` checks
+  every app's compiled stylesheet for this.
+- **web-ui ships source, so import by package name:** its files import each other as
+  `@monorepo-template/web-ui/...`, and `@/*` in an app means that app only. An alias shared by both
+  resolves a token import to the wrong file.
 - **Global CSS goes inside `@layer` (sharp gotcha):** the StyleX PostCSS plugin writes its rules
   into CSS layers, and unlayered CSS beats every layer. A plain global rule (`a { color: inherit }`,
   `* { border-color }`) silently overrides component styles. Put base rules in the `reset` layer of
   `packages/web-ui/src/styles.css`, which is declared before StyleX's layers.
-- **Do not re-run `shadcn add` over an existing web-ui component:** the registry files in
-  `packages/web-ui/src/components/ui` are vendored and carry our fixes, so regenerating one
-  overwrites them. Add new components with
-  `bunx shadcn@latest add https://shadcn-cssinjs.com/r/<name>.json`, and diff before replacing an
-  existing one. Their upstream MIT license sits in that folder's `LICENSE`; keep it.
-- **web-ui needs `dist/`:** `@monorepo-template/web-ui` exports point to built files, and `dist/` is
-  NOT committed — a fresh clone has none. Run `bun run build --filter='@monorepo-template/*'` before
-  `bun run check-types`, or the apps that import web-ui fail with "Cannot find module". CI already
-  builds packages first. Rebuild after editing web-ui components.
+- **Override web-ui components with `style`, never a `stylex.props` spread:** spreading
+  `{...stylex.props(x)}` onto a component replaces its own classes, and TypeScript accepts it. A
+  component sets `paddingBlock`/`paddingInline`, so `padding` on it does nothing.
+- **Add web-ui components from the `@niway` registry:** `bunx shadcn@4.24.1 add @niway/<name>` in
+  `packages/web-ui`, export it from `src/index.ts`, and restore the `catalog:` versions the CLI
+  replaced. If it asks to overwrite a file, answer no and merge by hand; run it in a terminal,
+  because without one it exits 0 and creates nothing. The copied files are excluded from `oxfmt`
+  so that unchanged ones do not prompt: keep them that way. Never `--overwrite` `@niway/theme` or
+  a theme: those files hold brand values. See `docs/features/stylex-web-ui.md`.
 
 <!-- <<< -->
 

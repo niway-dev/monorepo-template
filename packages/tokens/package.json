@@ -1,7 +1,7 @@
 {
   "name": "@monorepo-template/tokens",
   "version": "1.0.0",
-  "description": "Design tokens: Niway StyleX tokens (stylex/tokens.stylex.ts) and the shadcn CSS variables (css/theme.css) that web-ui components read, light and dark",
+  "description": "Design tokens: Niway StyleX tokens (stylex/tokens.stylex.ts) and the CSS variables (css/theme.css) that web-ui components read, light and dark",
   "files": [
     "css",
     "dist",

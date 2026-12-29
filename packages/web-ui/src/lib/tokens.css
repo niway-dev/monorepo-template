@@ -1,0 +1,149 @@
+/* niway-ui theme @ 672d6170cb38 */
+/*
+ * @niway/theme — the default light and dark values for niway-ui.
+ *
+ * This file is yours: edit the values below to brand your app. Component
+ * updates leave it alone, so you only install @niway/theme once.
+ *
+ * These are the defaults shipped by the niway-ui repository. :root holds the
+ * light theme; dark applies through `.dark`, [data-theme="dark"], or the system
+ * preference when neither `.light` nor [data-theme="light"] is set.
+ *
+ * Dark values live in TWO blocks: `.dark` / [data-theme="dark"] and the
+ * `prefers-color-scheme: dark` media block. When you change a dark value,
+ * edit both.
+ *
+ * Components also read optional tokens that are not declared here. Each has a
+ * fallback that gives the default look, so declare one only to change it:
+ *   --primary-border, --filled-border, --primary-text, --switch-track,
+ *   --shadow-card, --button-shadow, --button-shadow-hover,
+ *   --button-shadow-active, --button-shift-hover, --button-shift-active,
+ *   --primary-button-shadow, --primary-button-shadow-hover,
+ *   --primary-button-shadow-active, --primary-button-shift-hover,
+ *   --primary-button-shift-active, --radius-full, --radius-badge,
+ *   --font-badge, --font-weight-button, --font-weight-title, --overlay-blur,
+ *   --chart-stroke-width, --surface-filter, --background-image,
+ *   --background-size, --font-title, --title-transform,
+ *   --title-letter-spacing, --label-transform, --label-letter-spacing,
+ *   --label-caps, --radius-button, --radius-field, --control-height,
+ *   --press-scale, --card-border-style, --card-border-width,
+ *   --field-border-width, --field-background, --field-shadow.
+ */
+
+:root,
+.light,
+[data-theme="light"] {
+  color-scheme: light;
+  --background: #ffffff;
+  --foreground: #09090b;
+  --card: #ffffff;
+  --card-foreground: #09090b;
+  --popover: #ffffff;
+  --popover-foreground: #09090b;
+  --primary: #18181b;
+  --primary-foreground: #fafafa;
+  --secondary: #f4f4f5;
+  --secondary-foreground: #18181b;
+  --muted: #f4f4f5;
+  --muted-foreground: #52525b;
+  --accent: #f4f4f5;
+  --accent-foreground: #18181b;
+  --destructive: #b91c1c;
+  --border: #e4e4e7;
+  --input: #e4e4e7;
+  --ring: #71717a;
+  --overlay: rgba(9, 9, 11, 0.45);
+  --chart-1: #2563eb;
+  --chart-2: #16a34a;
+  --chart-3: #d97706;
+  --chart-4: #7c3aed;
+  --chart-5: #0891b2;
+  --shadow-sm: 0 1px 2px 0 rgba(9, 9, 11, 0.06);
+  --shadow-md: 0 4px 12px -2px rgba(9, 9, 11, 0.1);
+  --shadow-lg: 0 16px 40px -12px rgba(9, 9, 11, 0.22);
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 8px;
+  --radius-xl: 12px;
+  --border-width: 1px;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-7: 28px;
+  --space-8: 32px;
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --duration-fast: 120ms;
+  --duration-base: 160ms;
+  --duration-slow: 240ms;
+  --ease-standard: cubic-bezier(0.4, 0, 0.2, 1);
+  --ease-emphasized: cubic-bezier(0.2, 0, 0, 1);
+}
+
+.dark,
+[data-theme="dark"] {
+  color-scheme: dark;
+  --background: #09090b;
+  --foreground: #fafafa;
+  --card: #121214;
+  --card-foreground: #fafafa;
+  --popover: #18181b;
+  --popover-foreground: #fafafa;
+  --primary: #fafafa;
+  --primary-foreground: #18181b;
+  --secondary: #27272a;
+  --secondary-foreground: #fafafa;
+  --muted: #27272a;
+  --muted-foreground: #a1a1aa;
+  --accent: #27272a;
+  --accent-foreground: #fafafa;
+  --destructive: #f87171;
+  --border: #27272a;
+  --input: #3f3f46;
+  --ring: #a1a1aa;
+  --overlay: rgba(0, 0, 0, 0.65);
+  --chart-1: #60a5fa;
+  --chart-2: #4ade80;
+  --chart-3: #fbbf24;
+  --chart-4: #a78bfa;
+  --chart-5: #22d3ee;
+  --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.4);
+  --shadow-md: 0 6px 16px -4px rgba(0, 0, 0, 0.5);
+  --shadow-lg: 0 24px 60px -18px rgba(0, 0, 0, 0.75);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not(.light):not([data-theme="light"]) {
+    color-scheme: dark;
+    --background: #09090b;
+    --foreground: #fafafa;
+    --card: #121214;
+    --card-foreground: #fafafa;
+    --popover: #18181b;
+    --popover-foreground: #fafafa;
+    --primary: #fafafa;
+    --primary-foreground: #18181b;
+    --secondary: #27272a;
+    --secondary-foreground: #fafafa;
+    --muted: #27272a;
+    --muted-foreground: #a1a1aa;
+    --accent: #27272a;
+    --accent-foreground: #fafafa;
+    --destructive: #f87171;
+    --border: #27272a;
+    --input: #3f3f46;
+    --ring: #a1a1aa;
+    --overlay: rgba(0, 0, 0, 0.65);
+    --chart-1: #60a5fa;
+    --chart-2: #4ade80;
+    --chart-3: #fbbf24;
+    --chart-4: #a78bfa;
+    --chart-5: #22d3ee;
+    --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.4);
+    --shadow-md: 0 6px 16px -4px rgba(0, 0, 0, 0.5);
+    --shadow-lg: 0 24px 60px -18px rgba(0, 0, 0, 0.75);
+  }
+}

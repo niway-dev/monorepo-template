@@ -1,130 +1,128 @@
 "use client";
 
+/*
+ * Derived from shadcn/ui (MIT, Copyright (c) 2023 shadcn) and
+ * shadcn-labs/shadcn-cssinjs (MIT, Copyright (c) 2026 Shadcn Labs).
+ * License texts: https://github.com/niway-dev/niway-ui/blob/main/NOTICE
+ */
+
 import { mergeProps } from "@base-ui/react/merge-props";
 import { useRender } from "@base-ui/react/use-render";
 import * as stylex from "@stylexjs/stylex";
 import type { StyleXStyles } from "@stylexjs/stylex";
 
-import { colors, radius } from "@/lib/tokens.stylex";
-import { customClassName } from "@/lib/utils.stylex";
+import { colors, layout, motion, radius, typography } from "@monorepo-template/web-ui/lib/tokens.stylex";
+/* niway-ui badge @ 4aae13e108b9 */
 
 const styles = stylex.create({
-  badgeBase: {
-    ":is(svg)": {
-      flexShrink: 0,
-      height: "0.75rem",
-      pointerEvents: "none",
-      width: "0.75rem",
-    },
+  base: {
     alignItems: "center",
-    borderColor: {
-      ":focus-visible": colors.ring,
-      default: null,
-    },
-    borderRadius: radius.full,
-    borderStyle: "none",
-    borderWidth: 0,
-    boxShadow: {
-      ":focus-visible": `0 0 0 3px color-mix(in oklab, ${colors.ring} 50%, transparent)`,
-      default: null,
-    },
+    borderColor: "transparent",
+    borderRadius: radius.badge,
+    borderStyle: "solid",
+    borderWidth: layout.borderWidth,
     boxSizing: "border-box",
     display: "inline-flex",
     flexShrink: 0,
-    fontFamily: "inherit",
-    fontSize: "0.75rem",
+    fontFamily: typography.fontBadge,
+    fontSize: 12,
     fontWeight: 500,
-    gap: "0.25rem",
-    height: "1.25rem",
+    fontVariantCaps: typography.labelCaps,
+    letterSpacing: typography.labelLetterSpacing,
+    textTransform: typography.labelTransform,
+    gap: layout.space1,
+    // Grows with the border width, so a thick-bordered theme keeps the text inside.
+    height: `calc(18px + 2 * ${layout.borderWidth})`,
     justifyContent: "center",
-    lineHeight: "1rem",
-    outline: "none",
+    lineHeight: "16px",
+    outlineColor: colors.ring,
+    outlineOffset: 2,
+    outlineStyle: {
+      ":focus-visible": "solid",
+      default: "none",
+    },
+    outlineWidth: 2,
     overflow: "hidden",
     paddingBlock: 0,
-    paddingInline: "0.5rem",
-    transitionDuration: "150ms",
-    transitionProperty:
-      "color, background-color, border-color, text-decoration-color, fill, stroke",
-    transitionTimingFunction: "cubic-bezier(0.4, 0, 0.2, 1)",
+    paddingInline: layout.space2,
+    textDecorationLine: "none",
+    transitionDuration: {
+      "@media (prefers-reduced-motion: reduce)": "0s",
+      default: motion.durationFast,
+    },
+    transitionProperty: "background-color, border-color, color",
+    transitionTimingFunction: motion.easeStandard,
     whiteSpace: "nowrap",
     width: "fit-content",
   },
-  variantDefault: {
+  default: {
     backgroundColor: colors.primary,
+    borderColor: colors.primaryBorder,
     color: colors.primaryForeground,
   },
-  variantDestructive: {
+  secondary: {
+    borderColor: colors.filledBorder,
+    backgroundColor: colors.secondary,
+    color: colors.secondaryForeground,
+  },
+  destructive: {
+    borderColor: colors.filledBorder,
     backgroundColor: `color-mix(in oklab, ${colors.destructive} 10%, transparent)`,
-    boxShadow: {
-      ":focus-visible": `0 0 0 3px color-mix(in oklab, ${colors.destructive} 20%, transparent)`,
-      default: null,
-    },
     color: colors.destructive,
   },
-  variantGhost: {
+  outline: {
+    borderColor: colors.border,
+    color: colors.foreground,
+  },
+  ghost: {
     backgroundColor: {
-      ":hover": colors.muted,
+      ":hover": colors.accent,
       default: "transparent",
     },
     color: {
-      ":hover": colors.mutedForeground,
-      default: "inherit",
+      ":hover": colors.accentForeground,
+      default: colors.foreground,
     },
   },
-  variantLink: {
+  link: {
     backgroundColor: "transparent",
-    color: colors.primary,
+    color: colors.primaryText,
     textDecorationLine: {
       ":hover": "underline",
       default: "none",
     },
-    textUnderlineOffset: "4px",
-  },
-  variantOutline: {
-    borderColor: colors.border,
-    borderStyle: "solid",
-    borderWidth: "1px",
-    color: colors.foreground,
-  },
-  variantSecondary: {
-    backgroundColor: colors.secondary,
-    color: colors.secondaryForeground,
+    textUnderlineOffset: 4,
   },
 });
 
 export type BadgeVariant = "default" | "secondary" | "destructive" | "outline" | "ghost" | "link";
 
 const variantStyles: Record<BadgeVariant, StyleXStyles> = {
-  default: styles.variantDefault,
-  destructive: styles.variantDestructive,
-  ghost: styles.variantGhost,
-  link: styles.variantLink,
-  outline: styles.variantOutline,
-  secondary: styles.variantSecondary,
+  default: styles.default,
+  secondary: styles.secondary,
+  destructive: styles.destructive,
+  outline: styles.outline,
+  ghost: styles.ghost,
+  link: styles.link,
 };
 
-export type BadgeProps = Omit<useRender.ComponentProps<"span">, "style"> & {
+export type BadgeProps = Omit<useRender.ComponentProps<"span">, "className" | "style"> & {
   variant?: BadgeVariant;
-  className?: string;
+  /** Consumer overrides. StyleX styles, never a className string. */
   style?: StyleXStyles;
 };
 
-const Badge = ({ className, variant = "default", render, style, ...props }: BadgeProps) => {
-  const styleProps = stylex.props(
-    styles.badgeBase,
-    variantStyles[variant],
-    customClassName(className),
-    style as StyleXStyles,
-  );
+const Badge = ({ variant = "default", render, style, ...props }: BadgeProps) => {
+  const styleProps = stylex.props(styles.base, variantStyles[variant], style);
 
   return useRender({
     defaultTagName: "span",
     props: mergeProps(
       {
-        className: styleProps.className,
         "data-slot": "badge",
         "data-variant": variant,
         style: styleProps.style,
+        className: styleProps.className,
       },
       props,
     ),
@@ -136,4 +134,5 @@ const Badge = ({ className, variant = "default", render, style, ...props }: Badg
   });
 };
 
-export { Badge, styles as badgeStyles };
+export { Badge };
+export type { BadgeProps as BadgeComponentProps };

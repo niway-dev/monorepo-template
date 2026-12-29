@@ -29,7 +29,7 @@ const styles = stylex.create({
     color: "var(--muted-foreground)",
   },
   link: {
-    color: "var(--primary)",
+    color: "var(--primary-text, var(--primary))",
     textDecoration: "none",
     ":hover": { textDecoration: "underline" },
   },

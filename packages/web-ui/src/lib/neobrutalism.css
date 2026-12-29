@@ -1,0 +1,192 @@
+/* niway-ui theme-neobrutalism @ 5ce5388e9917 */
+/*
+ * @niway/theme-neobrutalism — the neobrutalism token values for niway-ui.
+ *
+ * It only sets token values, and only on top of tokens.css: import it after
+ * that file. This file is yours too, edit it as you like.
+ *
+ *   import "./lib/tokens.css";
+ *   import "./lib/neobrutalism.css";
+ *
+ * Light and dark follow the same selectors as tokens.css, and dark values live
+ * in the same TWO blocks: change both.
+ */
+
+:root,
+.light,
+[data-theme="light"] {
+  --background: #fafaf8;
+  --foreground: #0e0e10;
+  --card: #ffffff;
+  --card-foreground: #0e0e10;
+  --popover: #ffffff;
+  --popover-foreground: #0e0e10;
+  --primary: #feee03;
+  --primary-foreground: #060607;
+  --secondary: #ffffff;
+  --secondary-foreground: #0e0e10;
+  --muted: #f3f1ea;
+  --muted-foreground: #5c5c66;
+  --accent: #f3f1ea;
+  --accent-foreground: #0e0e10;
+  --destructive: #b8301a;
+  --border: #0e0e10;
+  --input: #0e0e10;
+  --ring: #0e0e10;
+  --overlay: rgba(14, 14, 16, 0.5);
+  --chart-1: #feee03;
+  --chart-2: #b8301a;
+  --chart-3: #c26400;
+  --chart-4: #2e7d4f;
+  --chart-5: #6b6256;
+  --shadow-sm: 2px 2px 0 #0e0e10;
+  --shadow-md: 5px 5px 0 #0e0e10;
+  --shadow-lg: 8px 8px 0 #0e0e10;
+  --radius-sm: 4px;
+  --radius-md: 4px;
+  --radius-lg: 6px;
+  --radius-xl: 6px;
+  --border-width: 3px;
+  --font-sans: "Archivo Variable", "Archivo", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  --primary-border: #060607;
+  --filled-border: #0e0e10;
+  --primary-text: #0e0e10;
+  --switch-track: #ffffff;
+  --shadow-card: 5px 5px 0 #0e0e10;
+  --button-shadow: 5px 5px 0 #0e0e10;
+  --button-shadow-hover: 3px 3px 0 #0e0e10;
+  --button-shadow-active: 0px 0px 0 #0e0e10;
+  --button-shift-hover: 2px;
+  --button-shift-active: 5px;
+  --primary-button-shadow: 5px 5px 0 #0e0e10;
+  --primary-button-shadow-hover: 3px 3px 0 #0e0e10;
+  --primary-button-shadow-active: 0px 0px 0 #0e0e10;
+  --primary-button-shift-hover: 2px;
+  --primary-button-shift-active: 5px;
+  --radius-badge: 4px;
+  --font-badge: var(--font-mono);
+  --font-weight-button: 700;
+  --font-weight-title: 750;
+  --overlay-blur: 0px;
+  --chart-stroke-width: 2px;
+}
+
+.dark,
+[data-theme="dark"] {
+  --background: #060607;
+  --foreground: #e8e8ed;
+  --card: #0e0e10;
+  --card-foreground: #e8e8ed;
+  --popover: #0e0e10;
+  --popover-foreground: #e8e8ed;
+  --primary: #feee03;
+  --primary-foreground: #060607;
+  --secondary: #0e0e10;
+  --secondary-foreground: #e8e8ed;
+  --muted: #202024;
+  --muted-foreground: #a1a1aa;
+  --accent: #202024;
+  --accent-foreground: #e8e8ed;
+  --destructive: #f0705a;
+  --border: #e8e8ed;
+  --input: #e8e8ed;
+  --ring: #e8e8ed;
+  --overlay: rgba(0, 0, 0, 0.7);
+  --chart-1: #feee03;
+  --chart-2: #f0705a;
+  --chart-3: #f0a050;
+  --chart-4: #6fcb8f;
+  --chart-5: #b5aa9a;
+  --shadow-sm: none;
+  --shadow-md: none;
+  --shadow-lg: none;
+  --radius-sm: 4px;
+  --radius-md: 4px;
+  --radius-lg: 6px;
+  --radius-xl: 6px;
+  --border-width: 3px;
+  --font-sans: "Archivo Variable", "Archivo", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  --primary-border: #060607;
+  --filled-border: #e8e8ed;
+  --primary-text: #e8e8ed;
+  --switch-track: #0e0e10;
+  --shadow-card: none;
+  --button-shadow: none;
+  --button-shadow-hover: none;
+  --button-shadow-active: none;
+  --button-shift-hover: 0px;
+  --button-shift-active: 0px;
+  --primary-button-shadow: 5px 5px 0 #feee03;
+  --primary-button-shadow-hover: 3px 3px 0 #feee03;
+  --primary-button-shadow-active: 0px 0px 0 #feee03;
+  --primary-button-shift-hover: 2px;
+  --primary-button-shift-active: 5px;
+  --radius-badge: 4px;
+  --font-badge: var(--font-mono);
+  --font-weight-button: 700;
+  --font-weight-title: 750;
+  --overlay-blur: 0px;
+  --chart-stroke-width: 2px;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not(.light):not([data-theme="light"]) {
+    --background: #060607;
+    --foreground: #e8e8ed;
+    --card: #0e0e10;
+    --card-foreground: #e8e8ed;
+    --popover: #0e0e10;
+    --popover-foreground: #e8e8ed;
+    --primary: #feee03;
+    --primary-foreground: #060607;
+    --secondary: #0e0e10;
+    --secondary-foreground: #e8e8ed;
+    --muted: #202024;
+    --muted-foreground: #a1a1aa;
+    --accent: #202024;
+    --accent-foreground: #e8e8ed;
+    --destructive: #f0705a;
+    --border: #e8e8ed;
+    --input: #e8e8ed;
+    --ring: #e8e8ed;
+    --overlay: rgba(0, 0, 0, 0.7);
+    --chart-1: #feee03;
+    --chart-2: #f0705a;
+    --chart-3: #f0a050;
+    --chart-4: #6fcb8f;
+    --chart-5: #b5aa9a;
+    --shadow-sm: none;
+    --shadow-md: none;
+    --shadow-lg: none;
+    --radius-sm: 4px;
+    --radius-md: 4px;
+    --radius-lg: 6px;
+    --radius-xl: 6px;
+    --border-width: 3px;
+    --font-sans: "Archivo Variable", "Archivo", ui-sans-serif, system-ui, sans-serif;
+    --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+    --primary-border: #060607;
+    --filled-border: #e8e8ed;
+    --primary-text: #e8e8ed;
+    --switch-track: #0e0e10;
+    --shadow-card: none;
+    --button-shadow: none;
+    --button-shadow-hover: none;
+    --button-shadow-active: none;
+    --button-shift-hover: 0px;
+    --button-shift-active: 0px;
+    --primary-button-shadow: 5px 5px 0 #feee03;
+    --primary-button-shadow-hover: 3px 3px 0 #feee03;
+    --primary-button-shadow-active: 0px 0px 0 #feee03;
+    --primary-button-shift-hover: 2px;
+    --primary-button-shift-active: 5px;
+    --radius-badge: 4px;
+    --font-badge: var(--font-mono);
+    --font-weight-button: 700;
+    --font-weight-title: 750;
+    --overlay-blur: 0px;
+    --chart-stroke-width: 2px;
+  }
+}

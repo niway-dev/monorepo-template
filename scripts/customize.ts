@@ -441,6 +441,8 @@ function envOf(app: string): EnvItem[] {
 function deleteFiles(plan: Plan): void {
   for (const { dir } of plan.removed) remove(dir);
   for (const file of TEMPLATE_ONLY) remove(file);
+  // A feature doc goes with the code its `paths` name.
+  if (!exists("packages/web-ui")) remove("docs/features/stylex-web-ui.md");
   if (exists("docs/features") && readdirSync(abs("docs/features")).length === 0) {
     remove("docs/features");
   }
@@ -537,8 +539,8 @@ from ${TEMPLATE_LINK}.
   for (const file of [".oxlintrc.json", ".oxfmtrc.json"]) {
     const config = readJson(file);
     config.ignorePatterns = config.ignorePatterns.filter((pattern: string) => {
-      const app = /^apps\/[^/*]+/.exec(pattern)?.[0];
-      return !app || exists(app);
+      const workspace = /^!?((?:apps|packages)\/[^/*]+)/.exec(pattern)?.[1];
+      return !workspace || exists(workspace);
     });
     writeJson(file, config);
   }
@@ -634,7 +636,7 @@ const PACKAGE_PURPOSE: Record<string, string> = {
   "infra-cloudflare": "Service Binding fetch + proxy handler",
   "convex-api": "Convex functions for the web app",
   "convex-auth-api": "Convex functions + Better Auth hosted in Convex, for the mobile app",
-  "web-ui": "Shared React UI (shadcn-cssinjs on StyleX); exports its built `dist/`",
+  "web-ui": "Shared React UI: @niway registry components (StyleX), exported as source",
   i18n: "Message catalogs, a React provider and a non-React `core` export for email and push copy",
   tokens: "Design tokens: one TypeScript source that generates the stylesheets",
   config: "Shared tsconfig",

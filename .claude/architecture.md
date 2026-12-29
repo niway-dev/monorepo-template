@@ -22,7 +22,7 @@ packages/
 ├── infra-cloudflare/# Service Binding fetch + proxy handler (client-server web apps)
 ├── convex-api/      # Convex functions for the web app (Convex pattern)
 ├── convex-auth-api/ # Convex functions + Better-Auth-in-Convex (mobile-convex)
-├── web-ui/          # Shared React UI (shadcn-cssinjs on StyleX) — exports built dist/
+├── web-ui/          # Shared React UI (@niway registry on StyleX) — exports its source
 ├── tokens/          # Design tokens: one TypeScript source that generates the stylesheets
 ├── i18n/            # Message catalogs, a React provider and a non-React `core` export
 └── config/          # Shared tsconfig

@@ -1,169 +1,123 @@
 "use client";
 
+/*
+ * Derived from shadcn/ui (MIT, Copyright (c) 2023 shadcn) and
+ * shadcn-labs/shadcn-cssinjs (MIT, Copyright (c) 2026 Shadcn Labs).
+ * License texts: https://github.com/niway-dev/niway-ui/blob/main/NOTICE
+ *
+ * A message in the flow of the page. A direct child `<svg>` is laid out as its
+ * icon, in a column of its own (`:has(> svg)`); size it at the call site.
+ *
+ * It has `role="alert"`, which screen readers announce at once. For a message
+ * that is part of the page from the start, pass `role="note"` or `"status"`.
+ */
+
 import * as stylex from "@stylexjs/stylex";
 import type { StyleXStyles } from "@stylexjs/stylex";
-import * as React from "react";
+import type * as React from "react";
 
-import { colors, radius } from "@/lib/tokens.stylex";
-import { customClassName } from "@/lib/utils.stylex";
+import { colors, layout, radius, typography } from "@monorepo-template/web-ui/lib/tokens.stylex";
+/* niway-ui alert @ 9eeb256d1d8f */
 
 const styles = stylex.create({
-  action: {
-    position: "absolute",
-    right: "0.5rem",
-    top: "0.5rem",
-  },
-  base: {
-    // Icon sizing is not set here: StyleX has no descendant selectors, so size the
-    // icon at the call site (for example lucide's `size={16}`).
-    borderColor: colors.border,
-    borderRadius: radius.md,
-    borderStyle: "solid",
-    borderWidth: "1px",
+  root: {
+    "--alert-text-column": {
+      ":has(> svg)": "2",
+      default: "1",
+    },
+    borderRadius: radius.lg,
+    borderStyle: layout.cardBorderStyle,
+    borderWidth: layout.borderWidth,
+    boxSizing: "border-box",
+    columnGap: layout.space3,
     display: "grid",
-    fontSize: "0.875rem",
-    lineHeight: "1.25rem",
-    paddingBlock: "0.5rem",
-    paddingInline: "0.625rem",
-    position: "relative",
-    rowGap: "0.125rem",
-    textAlign: "left",
+    fontFamily: typography.fontSans,
+    fontSize: 13,
+    gridTemplateColumns: {
+      ":has(> svg)": "auto minmax(0, 1fr)",
+      default: "minmax(0, 1fr)",
+    },
+    lineHeight: "20px",
+    // A long word, such as a URL, breaks instead of widening the page.
+    overflowWrap: "anywhere",
+    paddingBlock: layout.space3,
+    paddingInline: layout.space4,
+    rowGap: layout.space1,
     width: "100%",
   },
-  default: {
-    backgroundColor: colors.card,
-    color: colors.cardForeground,
+  title: {
+    fontFamily: typography.fontTitle,
+    letterSpacing: typography.titleLetterSpacing,
+    textTransform: typography.titleTransform,
+    fontWeight: typography.weightTitle,
+    gridColumnStart: "var(--alert-text-column)",
   },
   description: {
-    color: colors.mutedForeground,
-    fontSize: "0.875rem",
-    lineHeight: "1.25rem",
-    textWrap: "balance",
+    gridColumnStart: "var(--alert-text-column)",
+    textWrap: "pretty",
   },
-  descriptionDestructive: {
-    color: `color-mix(in oklab, ${colors.destructive} 90%, transparent)`,
+  action: {
+    display: "flex",
+    flexWrap: "wrap",
+    gap: layout.space2,
+    gridColumnStart: "var(--alert-text-column)",
+    marginTop: layout.space2,
   },
-  descriptionWithIcon: {
-    gridColumnStart: 2,
+});
+
+const variants = stylex.create({
+  default: {
+    backgroundColor: colors.card,
+    borderColor: colors.border,
+    color: colors.cardForeground,
   },
   destructive: {
-    backgroundColor: colors.card,
+    backgroundColor: `color-mix(in oklab, ${colors.destructive} 6%, ${colors.card})`,
+    borderColor: `color-mix(in oklab, ${colors.destructive} 40%, transparent)`,
     color: colors.destructive,
   },
-  title: {
-    fontWeight: 500,
-    lineHeight: "1rem",
-  },
-  titleWithIcon: {
-    gridColumnStart: 2,
-  },
-  withIcon: {
-    columnGap: "0.625rem",
-    gridTemplateColumns: "auto 1fr",
-  },
 });
 
-export type AlertVariant = "default" | "destructive";
+export type AlertVariant = keyof typeof variants;
 
-const AlertContext = React.createContext<{
+export type AlertProps = Omit<React.ComponentProps<"div">, "className" | "style"> & {
   variant?: AlertVariant;
-  hasIcon?: boolean;
-}>({
-  hasIcon: false,
-  variant: "default",
-});
-
-// A direct child counts as the icon when it is an <svg> or any component other than the
-// alert's own parts. Icon libraries (lucide's forwardRef objects) carry no reliable name,
-// so excluding AlertTitle, AlertDescription and AlertAction is the robust test.
-const hasDirectIconChild = (children: React.ReactNode): boolean =>
-  React.Children.toArray(children).some((child) => {
-    if (!React.isValidElement(child)) return false;
-    if (typeof child.type === "string") return child.type === "svg";
-    return (
-      child.type !== AlertTitle && child.type !== AlertDescription && child.type !== AlertAction
-    );
-  });
-
-export type AlertProps = Omit<React.ComponentProps<"div">, "style"> & {
-  variant?: AlertVariant;
+  /** Consumer overrides. StyleX styles, never a className string. */
   style?: StyleXStyles;
 };
 
-const Alert = ({ variant = "default", className, style, children, ...props }: AlertProps) => {
-  const hasIcon = hasDirectIconChild(children);
-  return (
-    <AlertContext.Provider value={{ hasIcon, variant }}>
-      <div
-        data-slot="alert"
-        data-variant={variant}
-        role="alert"
-        {...stylex.props(
-          styles.base,
-          hasIcon && styles.withIcon,
-          styles[variant],
-          customClassName(className),
-          style,
-        )}
-        {...props}
-      >
-        {children}
-      </div>
-    </AlertContext.Provider>
-  );
-};
-
-export type AlertTitleProps = Omit<React.ComponentProps<"div">, "style"> & {
-  style?: StyleXStyles;
-};
-
-const AlertTitle = ({ className, style, ...props }: AlertTitleProps) => {
-  const { hasIcon } = React.useContext(AlertContext);
-  return (
-    <div
-      data-slot="alert-title"
-      {...stylex.props(
-        styles.title,
-        hasIcon && styles.titleWithIcon,
-        customClassName(className),
-        style,
-      )}
-      {...props}
-    />
-  );
-};
-
-export type AlertDescriptionProps = Omit<React.ComponentProps<"div">, "style"> & {
-  style?: StyleXStyles;
-};
-
-const AlertDescription = ({ className, style, ...props }: AlertDescriptionProps) => {
-  const { variant, hasIcon } = React.useContext(AlertContext);
-  return (
-    <div
-      data-slot="alert-description"
-      {...stylex.props(
-        styles.description,
-        hasIcon && styles.descriptionWithIcon,
-        variant === "destructive" && styles.descriptionDestructive,
-        customClassName(className),
-        style,
-      )}
-      {...props}
-    />
-  );
-};
-
-export type AlertActionProps = Omit<React.ComponentProps<"div">, "style"> & {
-  style?: StyleXStyles;
-};
-
-const AlertAction = ({ className, style, ...props }: AlertActionProps) => (
+const Alert = ({ variant = "default", style, ...props }: AlertProps) => (
   <div
-    data-slot="alert-action"
-    {...stylex.props(styles.action, customClassName(className), style)}
+    data-slot="alert"
+    data-variant={variant}
+    role="alert"
+    {...stylex.props(styles.root, variants[variant], style)}
     {...props}
   />
 );
 
-export { Alert, AlertTitle, AlertDescription, AlertAction, styles as alertStyles };
+export type AlertTitleProps = Omit<React.ComponentProps<"div">, "className" | "style"> & {
+  style?: StyleXStyles;
+};
+
+const AlertTitle = ({ style, ...props }: AlertTitleProps) => (
+  <div data-slot="alert-title" {...stylex.props(styles.title, style)} {...props} />
+);
+
+export type AlertDescriptionProps = Omit<React.ComponentProps<"div">, "className" | "style"> & {
+  style?: StyleXStyles;
+};
+
+const AlertDescription = ({ style, ...props }: AlertDescriptionProps) => (
+  <div data-slot="alert-description" {...stylex.props(styles.description, style)} {...props} />
+);
+
+export type AlertActionProps = Omit<React.ComponentProps<"div">, "className" | "style"> & {
+  style?: StyleXStyles;
+};
+
+const AlertAction = ({ style, ...props }: AlertActionProps) => (
+  <div data-slot="alert-action" {...stylex.props(styles.action, style)} {...props} />
+);
+
+export { Alert, AlertAction, AlertDescription, AlertTitle };

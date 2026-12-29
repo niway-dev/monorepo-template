@@ -1,38 +1,43 @@
 "use client";
 
+/*
+ * Derived from shadcn/ui (MIT, Copyright (c) 2023 shadcn) and
+ * shadcn-labs/shadcn-cssinjs (MIT, Copyright (c) 2026 Shadcn Labs).
+ * License texts: https://github.com/niway-dev/niway-ui/blob/main/NOTICE
+ */
+
 import * as stylex from "@stylexjs/stylex";
 import type { StyleXStyles } from "@stylexjs/stylex";
-import * as React from "react";
+import type * as React from "react";
 
-import { colors } from "@/lib/tokens.stylex";
-import { customClassName } from "@/lib/utils.stylex";
+import { colors, layout, motion, typography } from "@monorepo-template/web-ui/lib/tokens.stylex";
+/* niway-ui table @ c6944f407634 */
 
+/*
+ * StyleX has no bare descendant selectors. A `:nth-child(n) > tr...` key on a
+ * container's style compiles to a child selector (the `:nth-child(n)` matches
+ * any element and raises specificity), so tbody/tfoot above can own their
+ * rows' last-child border rule.
+ */
 const styles = stylex.create({
+  container: {
+    overflowX: "auto",
+    position: "relative",
+    width: "100%",
+  },
+  table: {
+    borderCollapse: "collapse",
+    captionSide: "bottom",
+    fontFamily: typography.fontSans,
+    fontSize: 13,
+    lineHeight: "20px",
+    width: "100%",
+  },
   body: {
     borderBottomWidth: {
       ":nth-child(n) > tr:last-child": 0,
       default: null,
     },
-  },
-  caption: {
-    color: colors.mutedForeground,
-    fontSize: "0.875rem",
-    lineHeight: "1.25rem",
-    marginTop: "1rem",
-  },
-  cell: {
-    padding: "0.5rem",
-    paddingRight: {
-      ":has([role=checkbox])": 0,
-      default: null,
-    },
-    verticalAlign: "middle",
-    whiteSpace: "nowrap",
-  },
-  container: {
-    overflowX: "auto",
-    position: "relative",
-    width: "100%",
   },
   footer: {
     backgroundColor: `color-mix(in oklab, ${colors.muted} 50%, transparent)`,
@@ -42,35 +47,8 @@ const styles = stylex.create({
     },
     borderTopColor: colors.border,
     borderTopStyle: "solid",
-    borderTopWidth: "1px",
+    borderTopWidth: layout.borderWidth,
     fontWeight: 500,
-  },
-  head: {
-    color: colors.foreground,
-    fontWeight: 500,
-    height: "2.5rem",
-    paddingInline: "0.5rem",
-    paddingRight: {
-      ":has([role=checkbox])": 0,
-      default: null,
-    },
-    textAlign: "left",
-    verticalAlign: "middle",
-    whiteSpace: "nowrap",
-  },
-  header: {
-    borderBottomColor: {
-      ":nth-child(n) > tr": colors.border,
-      default: null,
-    },
-    borderBottomStyle: {
-      ":nth-child(n) > tr": "solid",
-      default: null,
-    },
-    borderBottomWidth: {
-      ":nth-child(n) > tr": "1px",
-      default: null,
-    },
   },
   row: {
     backgroundColor: {
@@ -81,122 +59,103 @@ const styles = stylex.create({
     },
     borderBottomColor: colors.border,
     borderBottomStyle: "solid",
-    borderBottomWidth: "1px",
-    transitionDuration: "150ms",
+    borderBottomWidth: layout.borderWidth,
+    transitionDuration: {
+      "@media (prefers-reduced-motion: reduce)": "0s",
+      default: motion.durationFast,
+    },
     transitionProperty: "color, background-color, border-color",
+    transitionTimingFunction: motion.easeStandard,
   },
-  table: {
-    captionSide: "bottom",
-    fontSize: "0.875rem",
-    lineHeight: "1.25rem",
-    width: "100%",
+  head: {
+    color: colors.foreground,
+    fontSize: 13,
+    fontWeight: 500,
+    height: 40,
+    lineHeight: "20px",
+    paddingInline: layout.space2,
+    paddingRight: {
+      ":has([role=checkbox])": 0,
+      default: null,
+    },
+    textAlign: "left",
+    verticalAlign: "middle",
+    whiteSpace: "nowrap",
+  },
+  cell: {
+    paddingBlock: layout.space2,
+    paddingInline: layout.space2,
+    paddingRight: {
+      ":has([role=checkbox])": 0,
+      default: null,
+    },
+    verticalAlign: "middle",
+  },
+  caption: {
+    color: colors.mutedForeground,
+    fontSize: 12,
+    lineHeight: "16px",
+    marginTop: layout.space4,
   },
 });
 
-export type TableProps = Omit<React.ComponentProps<"table">, "style"> & {
-  className?: string;
+type PartProps<T extends React.ElementType> = Omit<
+  React.ComponentProps<T>,
+  "className" | "style"
+> & {
+  /** Consumer overrides. StyleX styles, never a className string. */
   style?: StyleXStyles;
 };
 
-const Table = ({ className, style, ...props }: TableProps) => (
+export type TableProps = PartProps<"table">;
+
+const Table = ({ style, ...props }: TableProps) => (
   <div data-slot="table-container" {...stylex.props(styles.container)}>
-    <table
-      data-slot="table"
-      {...stylex.props(styles.table, customClassName(className), style as StyleXStyles)}
-      {...props}
-    />
+    <table data-slot="table" {...stylex.props(styles.table, style)} {...props} />
   </div>
 );
 
-export type TableHeaderProps = Omit<React.ComponentProps<"thead">, "style"> & {
-  className?: string;
-  style?: StyleXStyles;
-};
+export type TableHeaderProps = PartProps<"thead">;
 
-const TableHeader = ({ className, style, ...props }: TableHeaderProps) => (
-  <thead
-    data-slot="table-header"
-    {...stylex.props(styles.header, customClassName(className), style as StyleXStyles)}
-    {...props}
-  />
+const TableHeader = ({ style, ...props }: TableHeaderProps) => (
+  // Header rows already get their bottom border from TableRow; no extra rule.
+  <thead data-slot="table-header" {...stylex.props(style)} {...props} />
 );
 
-export type TableBodyProps = Omit<React.ComponentProps<"tbody">, "style"> & {
-  className?: string;
-  style?: StyleXStyles;
-};
+export type TableBodyProps = PartProps<"tbody">;
 
-const TableBody = ({ className, style, ...props }: TableBodyProps) => (
-  <tbody
-    data-slot="table-body"
-    {...stylex.props(styles.body, customClassName(className), style as StyleXStyles)}
-    {...props}
-  />
+const TableBody = ({ style, ...props }: TableBodyProps) => (
+  <tbody data-slot="table-body" {...stylex.props(styles.body, style)} {...props} />
 );
 
-export type TableFooterProps = Omit<React.ComponentProps<"tfoot">, "style"> & {
-  className?: string;
-  style?: StyleXStyles;
-};
+export type TableFooterProps = PartProps<"tfoot">;
 
-const TableFooter = ({ className, style, ...props }: TableFooterProps) => (
-  <tfoot
-    data-slot="table-footer"
-    {...stylex.props(styles.footer, customClassName(className), style as StyleXStyles)}
-    {...props}
-  />
+const TableFooter = ({ style, ...props }: TableFooterProps) => (
+  <tfoot data-slot="table-footer" {...stylex.props(styles.footer, style)} {...props} />
 );
 
-export type TableRowProps = Omit<React.ComponentProps<"tr">, "style"> & {
-  className?: string;
-  style?: StyleXStyles;
-};
+export type TableRowProps = PartProps<"tr">;
 
-const TableRow = ({ className, style, ...props }: TableRowProps) => (
-  <tr
-    data-slot="table-row"
-    {...stylex.props(styles.row, customClassName(className), style as StyleXStyles)}
-    {...props}
-  />
+const TableRow = ({ style, ...props }: TableRowProps) => (
+  <tr data-slot="table-row" {...stylex.props(styles.row, style)} {...props} />
 );
 
-export type TableHeadProps = Omit<React.ComponentProps<"th">, "style"> & {
-  className?: string;
-  style?: StyleXStyles;
-};
+export type TableHeadProps = PartProps<"th">;
 
-const TableHead = ({ className, style, ...props }: TableHeadProps) => (
-  <th
-    data-slot="table-head"
-    {...stylex.props(styles.head, customClassName(className), style as StyleXStyles)}
-    {...props}
-  />
+const TableHead = ({ style, ...props }: TableHeadProps) => (
+  <th data-slot="table-head" {...stylex.props(styles.head, style)} {...props} />
 );
 
-export type TableCellProps = Omit<React.ComponentProps<"td">, "style"> & {
-  className?: string;
-  style?: StyleXStyles;
-};
+export type TableCellProps = PartProps<"td">;
 
-const TableCell = ({ className, style, ...props }: TableCellProps) => (
-  <td
-    data-slot="table-cell"
-    {...stylex.props(styles.cell, customClassName(className), style as StyleXStyles)}
-    {...props}
-  />
+const TableCell = ({ style, ...props }: TableCellProps) => (
+  <td data-slot="table-cell" {...stylex.props(styles.cell, style)} {...props} />
 );
 
-export type TableCaptionProps = Omit<React.ComponentProps<"caption">, "style"> & {
-  className?: string;
-  style?: StyleXStyles;
-};
+export type TableCaptionProps = PartProps<"caption">;
 
-const TableCaption = ({ className, style, ...props }: TableCaptionProps) => (
-  <caption
-    data-slot="table-caption"
-    {...stylex.props(styles.caption, customClassName(className), style as StyleXStyles)}
-    {...props}
-  />
+const TableCaption = ({ style, ...props }: TableCaptionProps) => (
+  <caption data-slot="table-caption" {...stylex.props(styles.caption, style)} {...props} />
 );
 
-export { Table, TableHeader, TableBody, TableFooter, TableHead, TableRow, TableCell, TableCaption };
+export { Table, TableBody, TableCaption, TableCell, TableFooter, TableHead, TableHeader, TableRow };
