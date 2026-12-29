@@ -1,5 +1,5 @@
 import { useForm } from "@tanstack/react-form";
-import { useNavigate } from "@tanstack/react-router";
+import { useNavigate, useRouter } from "@tanstack/react-router";
 import * as stylex from "@stylexjs/stylex";
 import z from "zod";
 import { Button, Field, FieldError, FieldLabel, Input, toast } from "@monorepo-template/web-ui";
@@ -19,6 +19,7 @@ const styles = stylex.create({
 
 export default function SignInForm() {
   const navigate = useNavigate();
+  const router = useRouter();
 
   const form = useForm({
     defaultValues: {
@@ -32,10 +33,9 @@ export default function SignInForm() {
           password: value.password,
         },
         {
-          onSuccess: () => {
-            navigate({
-              to: "/todos",
-            });
+          onSuccess: async () => {
+            await router.invalidate();
+            navigate({ to: "/todos" });
             toast.success("Sign in successful");
           },
           onError: (error) => {

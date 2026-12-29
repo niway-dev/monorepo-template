@@ -256,6 +256,9 @@ beforeAll(() => {
     cpSync(src, dest);
   }
   git(snapshot, "init", "-q");
+  // The commit below would start `git maintenance` in the background, which repacks the objects
+  // while the first test is cloning them ("unable to read tree").
+  git(snapshot, "config", "maintenance.auto", "false");
   git(snapshot, "add", "-A");
   const identity = ["-c", "user.name=test", "-c", "user.email=test@example.com"];
   git(snapshot, ...identity, "-c", "core.hooksPath=/dev/null", "commit", "-qm", "snapshot");

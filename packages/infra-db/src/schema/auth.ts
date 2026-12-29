@@ -75,6 +75,20 @@ export const verificationTable = createTable(
   (table) => [index("verification_identifier_idx").on(table.identifier)],
 );
 
+/**
+ * Signing keys of Better Auth's `jwt` plugin. The Convex app serves its key pair from the
+ * environment and leaves this table empty, but Better Auth still requires the model to exist.
+ */
+export const jwksTable = createTable("jwks", {
+  id: text("id").primaryKey(),
+  publicKey: text("public_key").notNull(),
+  privateKey: text("private_key").notNull(),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  expiresAt: timestamp("expires_at"),
+  alg: text("alg"),
+  crv: text("crv"),
+});
+
 export const userRelations = relations(userTable, ({ many }) => ({
   sessions: many(sessionTable),
   accounts: many(accountTable),

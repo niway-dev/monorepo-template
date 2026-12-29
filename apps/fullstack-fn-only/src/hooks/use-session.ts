@@ -1,6 +1,6 @@
 import { authClient } from "@/lib/auth/auth-client";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { useNavigate } from "@tanstack/react-router";
+import { useNavigate, useRouter } from "@tanstack/react-router";
 
 export const sessionKeys = {
   all: ["auth"] as const,
@@ -34,16 +34,18 @@ export const useSession = () => {
 export const useSignOut = () => {
   const queryClient = useQueryClient();
   const navigate = useNavigate();
+  const router = useRouter();
 
   return useMutation({
     mutationFn: async () => {
       await authClient.signOut();
     },
-    onSuccess: () => {
-      // Clear session cache
-      queryClient.setQueryData(sessionKeys.session(), null);
-      queryClient.invalidateQueries({ queryKey: sessionKeys.all });
-      navigate({ to: "/" });
+    onSuccess: async () => {
+      // Leave the signed-in pages first, so no mounted query refetches what is about to go.
+      await router.invalidate();
+      await navigate({ to: "/" });
+      // Drop everything cached for this user: the next one to sign in on this tab must not see it.
+      queryClient.removeQueries();
     },
   });
 };

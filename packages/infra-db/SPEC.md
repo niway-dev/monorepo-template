@@ -60,6 +60,7 @@ src/
 | `sessionTable`      | table     | Sessions (id, expiresAt, token, ipAddress, userAgent, userId FK) |
 | `accountTable`      | table     | OAuth accounts (accountId, providerId, tokens, userId FK)        |
 | `verificationTable` | table     | Verification codes (identifier, value, expiresAt)                |
+| `jwksTable`         | table     | Signing keys of Better Auth's `jwt` plugin (Convex app)          |
 | `userRelations`     | relations | User → many sessions, accounts, todos                            |
 | `sessionRelations`  | relations | Session → one user                                               |
 | `accountRelations`  | relations | Account → one user                                               |

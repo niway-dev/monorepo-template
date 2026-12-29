@@ -498,6 +498,7 @@
         "@monorepo-template/config": "workspace:*",
         "tsdown": "catalog:",
         "typescript": "catalog:",
+        "vitest": "catalog:",
       },
     },
     "packages/infra-cloudflare": {

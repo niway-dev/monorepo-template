@@ -38,8 +38,9 @@ export type CoercedEnvSchema = {
   JWT_PRIVATE_JWK: string;
   
   /**
-   * **JWT_KID** 🔐 _sensitive_  
-   * Key id (kid) published with the matching public key.  
+   * **JWT_KID**  
+   * Key id (kid) published with the matching public key. Public: /api/auth/jwks returns it, and  
+   * Varlock would block that response if it were sensitive.  
    */
   JWT_KID: string;
   
@@ -55,7 +56,7 @@ export type EnvSchemaAsStrings = {
 
 type _EnvSchemaAsStrings_a1674687 = EnvSchemaAsStrings;
 
-export type PublicCoercedEnvSchema = Readonly<Pick<CoercedEnvSchema, 'BETTER_AUTH_URL' | 'VITE_CONVEX_URL'>>;
+export type PublicCoercedEnvSchema = Readonly<Pick<CoercedEnvSchema, 'BETTER_AUTH_URL' | 'VITE_CONVEX_URL' | 'JWT_KID'>>;
 
 // re-export of the runtime ENV proxy, typed to this package's schema
 export const ENV = _ENV as unknown as Readonly<CoercedEnvSchema>;
