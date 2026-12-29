@@ -51,6 +51,10 @@ apply.
 App screens take spacing, type sizes and some radii from `packages/tokens/stylex`, so those stay
 Niway's under any theme.
 
+Kaipu's field and checkbox outlines are faint: about 1.46:1 against a card in dark mode and 1.36:1 in
+light mode, below the 3:1 that WCAG asks of a control's boundary. That is the registry theme's
+`--input` value, so change it there and not in `src/lib/kaipu.css`.
+
 To rebrand instead, change the values in `packages/tokens/css/theme.css`.
 
 ## Adding and updating components

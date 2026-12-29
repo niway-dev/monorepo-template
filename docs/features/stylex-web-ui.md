@@ -49,6 +49,4 @@ type sizes of app screens stay Niway's.
 - The shadcn CLI writes version ranges over `catalog:`. Restore them after `add`.
 - Reformatting a copied file makes `add` ask to overwrite it; without a terminal it then creates
   nothing and exits 0. `.oxfmtrc.json` excludes the copied files.
-- `theme-neobrutalism` gives success and error toasts the same colors (`--chart-2` equals
-  `--destructive`). The fix belongs in the registry.
 - Never `--overwrite` `@niway/theme` or a theme: they hold brand values.
