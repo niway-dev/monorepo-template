@@ -1,6 +1,7 @@
 /* Token values: the @niway defaults, then the brand over them. */
 @import "./lib/tokens.css";
-/* The brand is this one line. To use another @niway theme, replace it, for example with:
+/* The brand is this one line. To use another @niway theme, replace it with one of:
+   @import "./lib/kaipu.css";
    @import "./lib/neobrutalism.css"; */
 @import "@monorepo-template/tokens/css/theme.css";
 

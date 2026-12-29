@@ -1,4 +1,4 @@
-/* niway-ui theme-neobrutalism @ 5ce5388e9917 */
+/* niway-ui theme-neobrutalism @ b7d1ad023f5b */
 /*
  * @niway/theme-neobrutalism — the neobrutalism token values for niway-ui.
  *
@@ -35,9 +35,9 @@
   --ring: #0e0e10;
   --overlay: rgba(14, 14, 16, 0.5);
   --chart-1: #feee03;
-  --chart-2: #b8301a;
+  --chart-2: #2e7d4f;
   --chart-3: #c26400;
-  --chart-4: #2e7d4f;
+  --chart-4: #b8301a;
   --chart-5: #6b6256;
   --shadow-sm: 2px 2px 0 #0e0e10;
   --shadow-md: 5px 5px 0 #0e0e10;
@@ -94,9 +94,9 @@
   --ring: #e8e8ed;
   --overlay: rgba(0, 0, 0, 0.7);
   --chart-1: #feee03;
-  --chart-2: #f0705a;
+  --chart-2: #6fcb8f;
   --chart-3: #f0a050;
-  --chart-4: #6fcb8f;
+  --chart-4: #f0705a;
   --chart-5: #b5aa9a;
   --shadow-sm: none;
   --shadow-md: none;
@@ -153,9 +153,9 @@
     --ring: #e8e8ed;
     --overlay: rgba(0, 0, 0, 0.7);
     --chart-1: #feee03;
-    --chart-2: #f0705a;
+    --chart-2: #6fcb8f;
     --chart-3: #f0a050;
-    --chart-4: #6fcb8f;
+    --chart-4: #f0705a;
     --chart-5: #b5aa9a;
     --shadow-sm: none;
     --shadow-md: none;

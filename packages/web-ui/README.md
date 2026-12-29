@@ -39,20 +39,17 @@ file, the Niway one. To use another `@niway` theme, replace that line:
 
 ```css
 @import "./lib/tokens.css";
-@import "./lib/neobrutalism.css"; /* was @monorepo-template/tokens/css/theme.css */
+@import "./lib/kaipu.css"; /* was @monorepo-template/tokens/css/theme.css */
 ```
 
 Replace the line rather than adding one after it: most themes leave some variables to the defaults,
-so the Niway values would show through. `theme-neobrutalism` is installed; add another with the
-command below. Themes name fonts that this package does not ship, so load them in the app or the
-fallback fonts apply.
+so the Niway values would show through. `theme-kaipu` (`./lib/kaipu.css`) and
+`theme-neobrutalism` (`./lib/neobrutalism.css`) are installed; add another with the command below.
+Themes name fonts that this package does not ship, so load them in the app or the fallback fonts
+apply.
 
 App screens take spacing, type sizes and some radii from `packages/tokens/stylex`, so those stay
 Niway's under any theme.
-
-**Known limitation of `theme-neobrutalism`:** success and error toasts have the same colors, because
-the theme gives `--chart-2` (the success tone) the value of `--destructive`. Only the icon tells them
-apart. The fix belongs in the registry's theme; do not patch the copy here.
 
 To rebrand instead, change the values in `packages/tokens/css/theme.css`.
 
