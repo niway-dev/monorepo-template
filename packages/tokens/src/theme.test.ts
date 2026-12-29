@@ -83,6 +83,20 @@ describe("theme.css", () => {
     expect(valueOf(dark, "--foreground")).toBe("#f4f4f6");
   });
 
+  // --input outlines fields and the unchecked checkbox: WCAG 1.4.11 asks 3:1 for a control.
+  it.each(["--card", "--background"])("keeps dark --input visible against %s", (surface) => {
+    const luminance = (hex: string) => {
+      const [r = 0, g = 0, b = 0] = [1, 3, 5].map((i) => {
+        const channel = Number.parseInt(hex.slice(i, i + 2), 16) / 255;
+        return channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4;
+      });
+      return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+    };
+    const input = luminance(valueOf(dark, "--input") ?? "");
+    const behind = luminance(valueOf(dark, surface) ?? "");
+    expect((input + 0.05) / (behind + 0.05)).toBeGreaterThanOrEqual(3);
+  });
+
   it("uses the text-safe danger color for dark --destructive", () => {
     // web-ui reads --destructive as text color (alerts, field errors), so dark
     // mode needs the readable `danger` token, not the darker `dangerFill` fill.

@@ -59,16 +59,14 @@
   padding-left: 1.5rem;
 }
 
-.markdown-content li {
-  position: relative;
+/* Color the browser's own bullet. Do not draw one and hide this with `list-style: none`: Safari's
+   VoiceOver then stops announcing the list as a list. */
+.markdown-content ul {
+  list-style-type: disc;
 }
 
-.markdown-content ul > li::before {
-  content: "•";
-  position: absolute;
-  left: -1.5rem;
+.markdown-content ul > li::marker {
   color: var(--primary-text, var(--primary));
-  font-weight: 700;
 }
 
 .markdown-content a {
@@ -89,19 +87,18 @@
 .markdown-content code {
   background-color: var(--muted);
   padding: 0.125rem 0.375rem;
-  border-radius: 0.25rem;
+  border-radius: var(--radius-sm);
   font-size: 0.75rem;
-  font-family:
-    ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+  font-family: var(--font-mono);
   color: var(--foreground);
-  border: 1px solid color-mix(in oklab, var(--border) 50%, transparent);
+  border: var(--border-width) solid color-mix(in oklab, var(--border) 50%, transparent);
 }
 
 .markdown-content pre {
   background-color: color-mix(in oklab, var(--muted) 50%, transparent);
   padding: 0.75rem;
-  border-radius: 0.5rem;
-  border: 1px solid color-mix(in oklab, var(--border) 50%, transparent);
+  border-radius: var(--radius-lg);
+  border: var(--border-width) solid color-mix(in oklab, var(--border) 50%, transparent);
   overflow-x: auto;
   margin-top: 0.75rem;
   margin-bottom: 0.75rem;
@@ -122,7 +119,7 @@
   margin-top: 0.75rem;
   margin-bottom: 0.75rem;
   background-color: color-mix(in oklab, var(--muted) 30%, transparent);
-  border-radius: 0 0.375rem 0.375rem 0;
+  border-radius: 0 var(--radius-md) var(--radius-md) 0;
   font-style: italic;
   color: var(--muted-foreground);
 }
@@ -141,7 +138,8 @@
   margin-top: 1rem;
   margin-bottom: 1rem;
   border-color: color-mix(in oklab, var(--border) 50%, transparent);
-  border-top-width: 1px;
+  border-top-style: solid;
+  border-top-width: var(--border-width);
   border-bottom: 0;
   border-left: 0;
   border-right: 0;
@@ -156,7 +154,7 @@
 
 .markdown-content th,
 .markdown-content td {
-  border: 1px solid var(--border);
+  border: var(--border-width) solid var(--border);
   padding: 0.5rem 0.75rem;
   font-size: 0.75rem;
 }
@@ -168,10 +166,10 @@
 }
 
 .markdown-content img {
-  border-radius: 0.5rem;
+  border-radius: var(--radius-lg);
   margin-top: 0.75rem;
   margin-bottom: 0.75rem;
-  border: 1px solid color-mix(in oklab, var(--border) 50%, transparent);
+  border: var(--border-width) solid color-mix(in oklab, var(--border) 50%, transparent);
 }
 
 .markdown-content input[type="checkbox"] {
@@ -192,7 +190,7 @@
   color: var(--muted-foreground);
   background-color: color-mix(in oklab, var(--background) 80%, transparent);
   padding: 0.125rem 0.5rem;
-  border-radius: 0.25rem;
+  border-radius: var(--radius-sm);
   text-transform: uppercase;
   font-weight: 500;
 }
@@ -214,7 +212,7 @@
   margin-top: 0.625rem;
   margin-bottom: 0.375rem;
   padding-bottom: 0.25rem;
-  border-bottom: 1px solid color-mix(in oklab, var(--border) 30%, transparent);
+  border-bottom: var(--border-width) solid color-mix(in oklab, var(--border) 30%, transparent);
 }
 
 .markdown-content-compact h3 {
@@ -249,11 +247,6 @@
 .markdown-content-compact li {
   font-size: 0.8125rem;
   line-height: 1.5;
-}
-
-.markdown-content-compact ul > li::before {
-  left: -1.25rem;
-  font-size: 0.75rem;
 }
 
 .markdown-content-compact strong {

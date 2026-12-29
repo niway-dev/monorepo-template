@@ -19,15 +19,16 @@ Override it with `style`, a StyleX style. Components take no `className`.
 
 ## Switch the theme
 
-The default is the Niway brand. To use another `@niway` theme, replace the brand line in
-`packages/web-ui/src/styles.css`:
+The default is the Niway brand. Two other `@niway` themes are installed. To use one, replace the
+brand line in `packages/web-ui/src/styles.css`:
 
 ```css
-@import "./lib/neobrutalism.css"; /* was @monorepo-template/tokens/css/theme.css */
+@import "./lib/kaipu.css"; /* was @monorepo-template/tokens/css/theme.css */
 ```
 
+or with `./lib/neobrutalism.css`.
+
 The theme changes colors and component shapes. Spacing and type sizes of app screens stay Niway's.
-With `neobrutalism`, success and error toasts have the same colors and differ only by icon.
 
 ## Add a component
 
