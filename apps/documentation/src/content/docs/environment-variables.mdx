@@ -27,13 +27,13 @@ generates the typed `ENV` object in `src/env.generated.ts` (committed; `bun run 
 
 Each app's `.env.schema` is the full list. Today they declare:
 
-| App                            | Variables                                                                                                | Public (`@public`)                   |
-| ------------------------------ | -------------------------------------------------------------------------------------------------------- | ------------------------------------ |
-| `server-hono`, `server-elysia` | `DATABASE_URL`, `BETTER_AUTH_SECRET`, `CORS_ORIGIN`                                                      | `CORS_ORIGIN`                        |
-| `web-hono`, `web-elysia`       | `VITE_SERVER_URL`                                                                                        | `VITE_SERVER_URL`                    |
-| `fullstack-fn-only`            | `DATABASE_URL`, `BETTER_AUTH_SECRET`, `BETTER_AUTH_URL`                                                  | `BETTER_AUTH_URL`                    |
-| `fullstack-fn-and-convex`      | `DATABASE_URL`, `BETTER_AUTH_SECRET`, `BETTER_AUTH_URL`, `VITE_CONVEX_URL`, `JWT_PRIVATE_JWK`, `JWT_KID` | `BETTER_AUTH_URL`, `VITE_CONVEX_URL` |
-| `mobile`, `mobile-convex`      | `EXPO_PUBLIC_*` (Expo, not Varlock)                                                                      | all                                  |
+| App                            | Variables                                                                                                | Public (`@public`)                              |
+| ------------------------------ | -------------------------------------------------------------------------------------------------------- | ----------------------------------------------- |
+| `server-hono`, `server-elysia` | `DATABASE_URL`, `BETTER_AUTH_SECRET`, `CORS_ORIGIN`                                                      | `CORS_ORIGIN`                                   |
+| `web-hono`, `web-elysia`       | `VITE_SERVER_URL`                                                                                        | `VITE_SERVER_URL`                               |
+| `fullstack-fn-only`            | `DATABASE_URL`, `BETTER_AUTH_SECRET`, `BETTER_AUTH_URL`                                                  | `BETTER_AUTH_URL`                               |
+| `fullstack-fn-and-convex`      | `DATABASE_URL`, `BETTER_AUTH_SECRET`, `BETTER_AUTH_URL`, `VITE_CONVEX_URL`, `JWT_PRIVATE_JWK`, `JWT_KID` | `BETTER_AUTH_URL`, `VITE_CONVEX_URL`, `JWT_KID` |
+| `mobile`, `mobile-convex`      | `EXPO_PUBLIC_*` (Expo, not Varlock)                                                                      | all                                             |
 
 Everything not marked `@public` is sensitive: Varlock redacts it from logs, never inlines it into a
 client bundle, and uploads it as a Cloudflare secret on deploy.
