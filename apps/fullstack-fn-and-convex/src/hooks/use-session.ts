@@ -41,11 +41,11 @@ export const useSignOut = () => {
       await authClient.signOut();
     },
     onSuccess: async () => {
-      // Clear session cache
-      queryClient.setQueryData(sessionKeys.session(), null);
-      queryClient.invalidateQueries({ queryKey: sessionKeys.all });
+      // Leave the signed-in pages first, so no mounted query refetches what is about to go.
       await router.invalidate();
-      navigate({ to: "/" });
+      await navigate({ to: "/" });
+      // Drop everything cached for this user: the next one to sign in on this tab must not see it.
+      queryClient.removeQueries();
     },
   });
 };
